@@ -18,10 +18,26 @@ const readJSON = (p, fallback) => {
 };
 
 const site = readJSON('src/data/site.json');
-const programs = [...readJSON('src/data/programs.json')].sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
-const events = readJSON('src/data/events.json');
-const announcements = readJSON('src/data/announcements.json');
-const videos = readJSON('src/data/videos.json');
+/* Admin panel (Pages CMS) content: draft:true is hidden everywhere
+   (pages, sitemap, search, home, display all read these arrays). */
+const live = (a) => (Array.isArray(a) ? a : []).filter((x) => x && x.draft !== true);
+const programs = live(readJSON('src/data/programs.json')).sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
+const events = live(readJSON('src/data/events.json'));
+const announcements = live(readJSON('src/data/announcements.json'));
+const videos = live(readJSON('src/data/videos.json'));
+const COPY = readJSON('src/data/pages.json', {});
+const headlines = readJSON('src/data/headlines.json', {});
+const iqamahData = readJSON('src/data/iqamah.json', { periods: [] });
+/* Slug safety in the generator too, not only CI: a panel slug can never
+   write outside its route. */
+for (const x of [...programs, ...events, ...announcements, ...videos]) {
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(String(x.slug || '')))
+    throw new Error('Unsafe slug in content data: ' + JSON.stringify(x.slug));
+}
+/* Phone link derived from the one phone the panel edits. */
+{ const d = String(site.phoneDisplay || '').replace(/\D/g, '');
+  if (d.length === 10) site.phoneHref = 'tel:+1' + d;
+  else if (d.length === 11) site.phoneHref = 'tel:+' + d; }
 const redirects = readJSON('src/data/redirects.json', []);
 const config = readJSON('src/config/site.config.json', {
   launch: { enabled: false, siteUrl: 'https://torontoislamiccentre.com' },
@@ -31,15 +47,18 @@ const LAUNCH = config.launch?.enabled === true;
 const SITE_URL = String(config.launch?.siteUrl || 'https://torontoislamiccentre.com').replace(/\/+$/, '');
 /* Blank endpoint = no backend. The build must say so above every form
    and disable submission, not leave it to a post-submit JS message. */
+config.headlines = headlines;
+config.iqamahPeriods = Array.isArray(iqamahData.periods) ? iqamahData.periods : [];
 const FORMS_CONNECTED = !!String(config.forms?.endpoint || '').trim();
 const DIRECTIONS_URL = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(site.address.full);
 
 /* ---------------- helpers ---------------- */
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-// Public text: strip markdown bold and drop internal TBD/confirm sentences.
-const pub = (v) => String(v ?? '').replace(/\*\*/g, '')
-  .replace(/[^.!?]*\b(TBD|confirm (the|with|whether|it is)[^.!?]*)\b[^.!?]*[.!?]?/gi, '')
-  .replace(/\s{2,}/g, ' ').trim();
+/* Panel-authored copy is published as written (only markdown bold marks
+   are stripped). The old TBD/confirm sentence deletion is gone: it would
+   silently eat sentences typed in the admin panel. Internal notes live
+   in confirmationNotes, which is never rendered. */
+const pub = (v) => String(v ?? '').replace(/\*\*/g, '').replace(/\s{2,}/g, ' ').trim();
 const has = (v) => { const s = pub(v); return s && !/^(tbd|n\/a|—|-)$/i.test(s) ? s : ''; };
 const slugify = (v) => String(v ?? '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const cleanRoute = (v) => String(v ?? '').replace(/^\/+|\/+$/g, '');
@@ -71,6 +90,32 @@ const stripTags = (h) => h
   .replace(/&amp;/g, '&').replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/\s+/g, ' ').trim();
 const humanLabel = (v) => { const t = String(v ?? '').trim(); return t ? t[0].toUpperCase() + t.slice(1) : ''; };
 const safeJSON = (o) => JSON.stringify(o).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026');
+/* Media from the panel: https passes through; uploads (assets/images/x.jpg,
+   with or without a leading slash) become route-relative so nested pages
+   and the Pages subpath both work. */
+const mediaUrl = (route, value) => { const v = String(value ?? '').trim();
+  if (!v) return '';
+  return /^(https?:)?\/\//i.test(v) || /^data:/i.test(v) ? v : fileUrl(route, v.replace(/^\/+/, '')); };
+const absoluteMedia = (value) => { const v = String(value ?? '').trim();
+  return /^(https?:)?\/\//i.test(v) ? v : SITE_URL + '/' + v.replace(/^\/+/, ''); };
+/* Plain panel text with centre tokens. Everything is escaped first; only
+   known tokens and [[route|label]] internal links become markup. */
+const rich = (route, value, extra = {}) => {
+  const L = site.loan || {};
+  const tokens = { phone: esc(site.phoneDisplay), email: esc(site.email),
+    address: esc(site.address.full), street: esc(site.address.street),
+    officeHours: esc(site.officeHours), charity: esc(site.charityNumber),
+    lent: moneyLong(Number(L.lent) || 0), repaid: moneyLong(Number(L.repaid) || 0),
+    due: moneyLong(Number(L.due) || 0), dueMonth: esc(L.dueMonth || ''),
+    outstanding: moneyLong((Number(L.lent) || 0) - (Number(L.repaid) || 0)),
+    phoneLink: `<a href="${esc(site.phoneHref)}">${esc(site.phoneDisplay)}</a>`,
+    emailLink: `<a href="mailto:${esc(site.email)}">${esc(site.email)}</a>`, ...extra };
+  return esc(String(value ?? ''))
+    .replace(/\[\[([a-z0-9\/-]+)\|([^\]]+)\]\]/g, (m, r, label) => `<a href="${url(route, r)}">${label}</a>`)
+    .replace(/\{(\w+)\}/g, (m, k) => tokens[k] ?? m);
+};
+const plain = (value) => rich('', value).replace(/<[^>]+>/g, '')
+  .replace(/&amp;/g, '&').replace(/&#39;/g, "'").replace(/&quot;/g, '"');
 
 // Order matters: tic-theme (adhan refinement + minute re-check) registers
 // before tic-hero-sky, so the hero always reads the just-updated data-theme.
@@ -113,22 +158,32 @@ const ASSETS = {
   quran: CDN + '6b1877291ce429736665c291_DSC05740%20(1).jpg',
   qr: CDN + '6abce1a21793fd86ae4a8c68_tic-website-qr.svg',
 };
-const YT_THUMBS = { k5pR4sb0WaQ: 'maxresdefault', s1IZpdFA4H8: 'maxresdefault', rOgLcdJ2TL4: 'oardefault', i_M8UyzOnT8: 'oardefault' };
-const thumb = (v) => { const id = (String(v.url||'').match(/[?&]v=([\w-]+)/)||[])[1]; return id && YT_THUMBS[id] ? `https://i.ytimg.com/vi/${id}/${YT_THUMBS[id]}.jpg` : ''; };
-const ARABIC = { 'weekend-school':'مدرسة','quran-class-sisters-7':'قرآن','deen-intensive':'دين','tafsir-of-the-short-surahs':'تفسير','seerah-of-the-prophet':'سيرة','arabic-for-adults':'عربي','islamic-heritage-lessons':'تراث','new-muslim-foundations':'نور','street-dawah-for-brothers':'دعوة','quran-hifz-and-tajweed':'حفظ','sisters-quran-intermediate':'تلاوة','quran-tafsir-for-sisters-18':'تفسير','quran-tafsir-and-islamic-history':'تاريخ','hearts-that-build-ummah':'قلوب','tic-muay-thai':'قوة','youth-night':'شباب','sisters-circle':'أخوات','tafsir-halaqa':'حلقة','quran-circle':'قرآن','hifz-program':'حفظ','nikah-and-marriage':'نكاح','janazah':'رحمة','zakat-clinic':'زكاة','family-counselling':'أسرة' };
+/* Known maxres ids keep their sharper thumb; any NEW video still gets one:
+   watch/youtu.be/shorts/live/embed parsed, hqdefault (always exists),
+   oardefault for portrait. A panel thumbnail upload wins. */
+const YT_MAXRES = new Set(['k5pR4sb0WaQ', 's1IZpdFA4H8']);
+const ytId = (u) => { const s = String(u || '');
+  return (s.match(/[?&]v=([\w-]{6,})/) || s.match(/youtu\.be\/([\w-]{6,})/)
+    || s.match(/youtube\.com\/(?:shorts|live|embed|v)\/([\w-]{6,})/) || [])[1] || ''; };
+const isPortrait = (v) => v.orientation === 'portrait'
+  || (!v.orientation && /short|portrait/i.test([v.badge, v.meta].filter(Boolean).join(' ')));
+const thumb = (route, v) => { if (v.thumbnailUpload) return mediaUrl(route, v.thumbnailUpload);
+  const id = ytId(v.url); if (!id) return '';
+  return `https://i.ytimg.com/vi/${id}/${isPortrait(v) ? 'oardefault' : YT_MAXRES.has(id) ? 'maxresdefault' : 'hqdefault'}.jpg`; };
 const tone = (slug) => [...String(slug)].reduce((a,c)=>a+c.charCodeAt(0),0) % 4;
 /* Real poster: landscape frame, poster contained (never cropped), the same
    image blurred behind as colour-matched side fill. Frame aspect-ratio in CSS
    reserves the space, so no CLS while the CDN image loads. */
-const posterMedia = (item, cls='', { eager=false, overlay='' }={}) => `<div class="card-media card-media--poster ${cls}">
-<img class="card-media__blur" src="${esc(item.poster)}" alt="" aria-hidden="true" width="960" height="600" loading="${eager ? 'eager' : 'lazy'}" decoding="async">
-<img class="card-media__poster" src="${esc(item.poster)}" alt="Poster for ${esc(item.name)}" width="960" height="600" loading="${eager ? 'eager' : 'lazy'}" decoding="async">${overlay}</div>`;
-const programMedia = (p, cls='', opts={}) => p.poster ? posterMedia(p, cls, opts)
+const posterOf = (item) => item.posterUpload || item.poster || '';
+const posterMedia = (route, item, cls='', { eager=false, overlay='' }={}) => `<div class="card-media card-media--poster ${cls}">
+<img class="card-media__blur" src="${esc(mediaUrl(route, posterOf(item)))}" alt="" aria-hidden="true" width="960" height="600" loading="${eager ? 'eager' : 'lazy'}" decoding="async">
+<img class="card-media__poster" src="${esc(mediaUrl(route, posterOf(item)))}" alt="Poster for ${esc(item.name)}" width="960" height="600" loading="${eager ? 'eager' : 'lazy'}" decoding="async">${overlay}</div>`;
+const programMedia = (route, p, cls='', opts={}) => posterOf(p) ? posterMedia(route, p, cls, opts)
   : `<div class="card-media card-media--branded ${cls}" data-tone="${tone(p.slug)}" role="img" aria-label="${esc(p.name)} program artwork">
 <img class="branded__mark" src="${ASSETS.mark}" alt="" width="48" height="48" loading="lazy">
-<p class="branded__arabic" lang="ar" dir="rtl" aria-hidden="true">${esc(ARABIC[p.slug] || 'علم')}</p>
+<p class="branded__arabic" lang="ar" dir="rtl" aria-hidden="true">${esc(p.arabicWord || 'علم')}</p>
 ${has(p.days) ? `<p class="branded__day" aria-hidden="true">${esc(pub(p.days))}</p>` : ''}</div>`;
-const photoFrame = (src, alt, caption='', cls='') => `<figure class="photo-frame ${cls}"><img src="${src}" alt="${esc(alt)}" width="1200" height="900" loading="lazy">${caption ? `<figcaption class="photo-caption">${esc(caption)}</figcaption>` : ''}</figure>`;
+const photoFrame = (route, src, alt, caption='', cls='') => `<figure class="photo-frame ${cls}"><img src="${esc(mediaUrl(route, src))}" alt="${esc(alt)}" width="1200" height="900" loading="lazy">${caption ? `<figcaption class="photo-caption">${esc(caption)}</figcaption>` : ''}</figure>`;
 const ICONS = {
   prayer: '<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3c3 3.5 5 5.5 5 9v9H7v-9c0-3.5 2-5.5 5-9z"/><circle cx="12" cy="2" r="1" fill="currentColor"/></svg>',
   visit: '<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>',
@@ -215,7 +270,7 @@ const submitButton = (label, noticeId, cls = 'button button--primary') =>
 
 function bulletinForm(id, placeholder) {
   return `${formNotice(id + '-notice', { compact: true })}
-<form class="form bulletin-form" method="post" data-tic-form="bulletin" data-contact-email="${esc(site.email)}" data-contact-phone="${esc(site.phoneDisplay)}" novalidate>
+<form class="form bulletin-form" method="post" data-tic-form="bulletin" data-success-message="${esc(COPY.forms?.successMessage || '')}" data-contact-email="${esc(site.email)}" data-contact-phone="${esc(site.phoneDisplay)}" novalidate>
 <div class="field"><label class="field__label" for="${id}">Email address <span class="required-mark" aria-hidden="true">*</span></label>
 <input id="${id}" name="Email" type="email" required autocomplete="email" placeholder="${esc(placeholder)}">
 <p class="field__error" data-field-error hidden></p></div>
@@ -225,22 +280,22 @@ ${honeypot()}${submitButton('Subscribe', id + '-notice')}${formStatus()}</form>`
 function footer(route, { bulletin = true } = {}) {
   const s = site.social || {};
   return `<footer class="footer"><div class="container footer__grid">
-<div class="footer__brand"><img class="footer__logo" src="${ASSETS.logoWhite}" alt="${esc(site.name)}" width="240" height="52" loading="lazy"><p class="footer__heading">Come and pray with us</p>
+<div class="footer__brand"><img class="footer__logo" src="${ASSETS.logoWhite}" alt="${esc(site.name)}" width="240" height="52" loading="lazy"><p class="footer__heading">${esc(COPY.chrome?.footerHeading || '')}</p>
 <p>${esc(site.address.full)}<br>Office: ${esc(site.officeHours)}<br><a href="${esc(site.phoneHref)}">${esc(site.phoneDisplay)}</a><br><a href="mailto:${esc(site.email)}">${esc(site.email)}</a></p>
 <p class="cluster"><a class="button button--donate" href="${url(route, 'donations')}">Donate</a> <a class="button button--secondary" href="${url(route, 'volunteer')}">Volunteer</a></p></div>
-<nav aria-label="Take part"><p class="footer__heading">Take part</p><ul class="footer__links">
+<nav aria-label="Take part"><p class="footer__heading">${esc(COPY.chrome?.takePartHeading || 'Take part')}</p><ul class="footer__links">
 <li><a href="${url(route, 'prayer')}">Prayer times</a></li><li><a href="${url(route, 'programs')}">Programs &amp; Events</a></li><li><a href="${url(route, 'volunteer')}">Volunteer</a></li>
 <li><a href="${url(route, 'live-stream')}">Live stream</a></li><li><a href="${url(route, 'khutbahs')}">Khutbahs and videos</a></li>
 <li><a href="${url(route, 'display')}">Masjid Display</a></li></ul></nav>
-<nav aria-label="About"><p class="footer__heading">About</p><ul class="footer__links">
+<nav aria-label="About"><p class="footer__heading">${esc(COPY.chrome?.aboutHeading || 'About')}</p><ul class="footer__links">
 <li><a href="${url(route, 'about')}">About the centre</a></li><li><a href="${url(route, 'announcements')}">Announcements</a></li>
 <li><a href="${url(route, 'community-loan')}">The community loan</a></li><li><a href="${url(route, 'order-free-quran')}">Order a free Qur'an</a></li>
 <li><a href="${url(route, 'contact')}">Contact</a></li><li><a href="${url(route, 'search')}">Search</a></li></ul></nav>
-${bulletin ? `<div><p class="footer__heading">The weekly bulletin</p><p>Prayer changes, programs and announcements.</p>
+${bulletin ? `<div><p class="footer__heading">${esc(COPY.chrome?.bulletinHeading || '')}</p><p>${rich(route, COPY.chrome?.bulletinBody)}</p>
 ${bulletinForm('footer-bulletin-email', 'Email address')}</div>` : `<div><p class="footer__heading">Visit</p><p>${esc(site.address.full)}<br>Office: ${esc(site.officeHours)}</p><p><a class="text-link" href="${esc(DIRECTIONS_URL)}" rel="noopener">Directions</a></p></div>`}
 </div>
 <div class="container footer__bottom">
-<p>Registered charity ${esc(site.charityNumber)}. Tax receipts issued for every donation.</p>
+<p>${rich(route, COPY.chrome?.charityLine)}</p>
 <p>${esc(site.address.street)}, ${esc(site.address.city)} — ${esc(site.phoneDisplay)} — ${esc(site.email)}</p>
 <p class="social-chips">${s.instagram ? `<a class="social-chip" href="${esc(s.instagram)}" rel="noopener" aria-label="Instagram">${ICONS.instagram}</a>` : ''}${s.youtube ? `<a class="social-chip" href="${esc(s.youtube)}" rel="noopener" aria-label="YouTube">${ICONS.youtube}</a>` : ''}${s.tiktok ? `<a class="social-chip" href="${esc(s.tiktok)}" rel="noopener" aria-label="TikTok">${ICONS.tiktok}</a>` : ''}</p>
 <p>© ${new Date().getFullYear()} ${esc(site.name)}.</p>
@@ -297,12 +352,12 @@ ${LAUNCH && !notFound ? `<link rel="canonical" href="${esc(canonical)}">` : '<me
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:site_name" content="${esc(site.name)}">
-<meta property="og:image" content="${esc(ASSETS.masjid)}">
+<meta property="og:image" content="${esc(absoluteMedia(COPY.home?.visitPhotoUpload || ASSETS.masjid))}">
 <meta property="og:image:alt" content="The Toronto Islamic Centre at ${esc(site.address.street)}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${esc(title)}">
 <meta name="twitter:description" content="${esc(description)}">
-<meta name="twitter:image" content="${esc(ASSETS.masjid)}">
+<meta name="twitter:image" content="${esc(absoluteMedia(COPY.home?.visitPhotoUpload || ASSETS.masjid))}">
 <meta name="theme-color" content="#1f4429">
 ${canonical && !notFound ? `<meta property="og:url" content="${esc(canonical)}">` : ''}
 <link rel="icon" href="${ASSETS.mark}" type="image/png">
@@ -370,7 +425,7 @@ ${has(j.description) ? `<p class="card__body">${esc(pub(j.description))}</p>` : 
 
 /* ---------------- cards ---------------- */
 const programCard = (route, p, opts={}) => `<article class="card program-card" data-filter-item="${esc(slugify(p.group))}" data-filter-category="${esc(slugify(p.group))}">
-<a class="card-media-link" href="${url(route, 'programs/' + p.slug)}" tabindex="-1" aria-hidden="true">${programMedia(p, '', opts)}</a>
+<a class="card-media-link" href="${url(route, 'programs/' + p.slug)}" tabindex="-1" aria-hidden="true">${programMedia(route, p, '', opts)}</a>
 <div class="card__body-wrap">
 ${has(p.days) || has(p.label) ? `<p><span class="card__pill">Program · ${esc(pub(p.days || p.label))}</span></p>` : '<p><span class="card__pill">Program</span></p>'}
 <h3 class="card__title"><a href="${url(route, 'programs/' + p.slug)}">${esc(p.name)}</a></h3>
@@ -384,7 +439,7 @@ const videoType = (v) => ({ khutbah: 'Khutbah', video: 'Video', recitation: 'Rec
 const eventCard = (route, e) => { const d = isoDay(e.date); const [y,m,day] = d.split('-').map(Number);
   const mon = new Intl.DateTimeFormat('en-CA',{timeZone:'UTC',month:'short'}).format(new Date(Date.UTC(y,m-1,day)));
   const chip = `<p class="date-chip" aria-hidden="true"><strong>${day}</strong><span>${esc(mon)} ${y}</span></p>`;
-  const media = e.poster ? posterMedia(e, '', { overlay: chip })
+  const media = posterOf(e) ? posterMedia(route, e, '', { overlay: chip })
     : `<div class="card-media card-media--branded" data-tone="${tone(e.slug)}" role="img" aria-label="${esc(e.name)} event artwork">
 <img class="branded__mark" src="${ASSETS.mark}" alt="" width="48" height="48" loading="lazy">
 <p class="branded__arabic" lang="ar" dir="rtl" aria-hidden="true">أهلاً</p>
@@ -407,12 +462,12 @@ const announcementCard = (route, a) => `<article class="card announcement-card" 
 ${has(a.excerpt) ? `<p class="card__body">${esc(pub(a.excerpt))}</p>` : ''}
 <p class="card__cta"><a class="button button--card" href="${url(route, 'announcements/' + a.slug)}">Read announcement</a></p></div></article>`;
 
-const isShort = (v) => /short|portrait/i.test([v.badge, v.meta].filter(Boolean).join(' '));
-const videoMedia = (v, cls='') => thumb(v) ? `<a class="card-media card-media--video${isShort(v) ? ' card-media--short' : ''} ${cls}" href="${esc(v.url)}" rel="noopener" aria-label="Watch on YouTube: ${esc(v.title)}">
-${isShort(v) ? `<img class="card-media__blur" src="${thumb(v)}" alt="" aria-hidden="true" loading="lazy">` : ''}<img class="${isShort(v) ? 'card-media__poster' : 'card-media__thumb'}" src="${thumb(v)}" alt="" width="${isShort(v) ? 720 : 1280}" height="${isShort(v) ? 1280 : 720}" loading="lazy">
+const isShort = isPortrait;
+const videoMedia = (route, v, cls='') => thumb(route, v) ? `<a class="card-media card-media--video${isShort(v) ? ' card-media--short' : ''} ${cls}" href="${esc(v.url)}" rel="noopener" aria-label="Watch on YouTube: ${esc(v.title)}">
+${isShort(v) ? `<img class="card-media__blur" src="${esc(thumb(route, v))}" alt="" aria-hidden="true" loading="lazy">` : ''}<img class="${isShort(v) ? 'card-media__poster' : 'card-media__thumb'}" src="${esc(thumb(route, v))}" alt="" width="${isShort(v) ? 720 : 1280}" height="${isShort(v) ? 1280 : 720}" loading="lazy">
 <span class="play-chip">${ICONS.play}</span>${v.badge ? `<span class="video-badge">${esc(v.badge)}</span>` : ''}</a>` : '';
 const videoCard = (route, v) => `<article class="card video-card" data-filter-item="${esc(slugify(v.type))}" data-filter-category="${esc(slugify(v.type))}">
-${videoMedia(v)}
+${videoMedia(route, v)}
 <div class="card__body-wrap">
 <p><span class="card__pill">${esc([videoType(v), v.badge].filter(Boolean).join(' · ') || 'Video')}</span></p>
 <h3 class="card__title"><a href="${url(route, 'khutbahs/' + v.slug)}">${esc(v.title)}</a></h3>
@@ -432,7 +487,7 @@ ${values.map((v) => `<button type="button" class="filter-chip" data-filter-value
    content lives on its own page, one tap away in the top buttons. */
 const arrow = '<svg class="home-arrow" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 5l7 7-7 7"/></svg>';
 const homeProgram = (route, p) => `<a class="home-program" href="${url(route, 'programs/' + p.slug)}">
-${programMedia(p, 'home-program__media', { eager: true })}
+${programMedia(route, p, 'home-program__media', { eager: true })}
 <span class="home-program__text">${has(p.days) ? `<span class="home-program__day">${esc(pub(p.days))}</span>` : ''}
 <strong>${esc(p.name)}</strong>${has(p.details) ? `<span class="home-program__meta">${esc(pub(p.details))}</span>` : ''}</span>${arrow}</a>`;
 const exploreTile = (route, target, label, sub) => `<a class="explore-tile" href="${url(route, target)}">
@@ -442,8 +497,8 @@ function loanStrip(route) {
   const lent = Number(L.lent) || 0, repaid = Number(L.repaid) || 0, due = Number(L.due) || 0;
   const pct = lent ? (repaid / lent * 100).toFixed(1) : '0.0';
   return `<div class="loan-strip"><div data-loan-src="1" data-lent="${lent}" data-repaid="${repaid}" data-due="${due}" data-due-label="${esc(L.dueLabel || '')}" data-due-month="${esc(L.dueMonth || '')}" data-asof="${esc(L.asOf || '')}" hidden></div>
-<div class="loan-strip__text"><p class="eyebrow">The community loan</p>
-<h2>More than 400 families. No bank loan, no interest.</h2>
+<div class="loan-strip__text"><p class="eyebrow">${esc(COPY.home?.loanStripEyebrow || '')}</p>
+<h2>${esc(COPY.home?.loanStripHeading || '')}</h2>
 <p><span data-loan="repaid-long">${moneyLong(repaid)}</span> of <span data-loan="lent-long">${moneyLong(lent)}</span> repaid · <span data-loan="due">${moneyLong(due)}</span> due <span data-loan="due-month">${esc(L.dueMonth || '')}</span> · figures as of <span data-loan="asof">${esc(L.asOf || '')}</span></p></div>
 <p class="loan-strip__pct"><span data-loan="percent">${pct}%</span><span>repaid</span></p>
 <div class="progress"><div class="progress__bar" id="repaid-progress" data-loan-bar style="width:${pct}%"></div></div>
@@ -491,10 +546,9 @@ const past = sortedEvents.filter((e) => !isFuture(e));
 /* ---- Home ---- */
 {
   const r = '';
-  const featured = (programs.filter((p) => p.featured).length ? programs.filter((p) => p.featured) : programs).slice(0, 3);
+  const featured = (programs.filter((p) => p.featured).length ? programs.filter((p) => p.featured) : programs).slice(0, Number(COPY.home?.featuredCount) || 3);
   const homeAnn = sortedAnn.filter((a) => a.showOnHomepage);
-  addPage(r, 'Toronto Islamic Centre | Masjid at Yonge & Bloor',
-    "Five daily prayers, Qur'an classes, youth programs and community events at 817 Yonge St. A masjid built by the community, owned by the community.",
+  addPage(r, COPY.home?.seoTitle || site.name, site.description,
 `<section class="hero-sky" data-phase="night" data-sky="dark">
 <div class="hero-sky__gradient hero-sky__gradient--a" aria-hidden="true"></div>
 <div class="hero-sky__gradient hero-sky__gradient--b" aria-hidden="true"></div>
@@ -503,10 +557,10 @@ const past = sortedEvents.filter((e) => !isFuture(e));
 <div class="hero-sky__sun" aria-hidden="true"></div>
 <div class="hero-sky__moon" aria-hidden="true"></div>
 <div class="hero-sky__content">
-<p class="basmala arabic" lang="ar" dir="rtl">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
-<h1 data-prayer-headline aria-live="polite" aria-atomic="true">A masjid built by the community, owned by the community</h1>
+<p class="basmala arabic" lang="ar" dir="rtl">${esc(COPY.home?.basmala || '')}</p>
+<h1 data-prayer-headline aria-live="polite" aria-atomic="true">${esc(site.tagline)}</h1>
 <p class="hero-headline-source" data-prayer-headline-source></p>
-<p class="lead">Five daily prayers, Qur'an classes, youth programs and open doors at Yonge &amp; Bloor.</p>
+<p class="lead">${rich(r, COPY.home?.lead)}</p>
 <div class="hero-prayer prayer-card" data-hero-card>
 <div class="skeleton" data-hero-skeleton><p class="loading-text">Loading prayer times…</p><div class="skeleton-line"></div></div>
 <p class="hero-prayer__main"><span class="prayer-card__label">Next prayer</span> <strong class="prayer-card__name" data-hero-next-name></strong> <span class="prayer-card__time" data-hero-next-time></span></p>
@@ -518,21 +572,18 @@ const past = sortedEvents.filter((e) => !isFuture(e));
 <p class="hero-actions cluster"><a class="button button--glass" href="${url(r, 'prayer')}">Prayer times</a> <a class="button button--glass" href="${url(r, 'programs')}">Programs &amp; Events</a></p>
 </div></section>
 <section class="prayer-overlap"><div class="container"><div class="prayer-panel">
-${heading('Prayer', "Today's prayer times")}${prayerTable()}
+${heading(COPY.home?.prayerEyebrow, COPY.home?.prayerHeading)}${prayerTable()}
 <div class="jumuah-band"><strong>Jumu'ah, every Friday</strong>${(site.jumuah||[]).map((j)=>`<span>${esc(j.name)}: khutbah ${esc(j.khutbah)} · iqamah ${esc(j.iqamah)}</span>`).join('')}</div>
 <p class="card__cta"><a class="button button--card" href="${url(r, 'prayer')}">Prayer times</a></p>
 </div></div></section>
-${section(`${heading('Programs', 'Programs this season')}<div class="home-programs">${featured.map((p) => homeProgram(r, p)).join('')}</div><p class="home-more"><a class="button button--card" href="${url(r, 'programs')}">All programs</a></p>`, 'section--home')}
+${section(`${heading(COPY.home?.programsEyebrow, COPY.home?.programsHeading)}<div class="home-programs">${featured.map((p) => homeProgram(r, p)).join('')}</div><p class="home-more"><a class="button button--card" href="${url(r, 'programs')}">All programs</a></p>`, 'section--home')}
 <section class="section section--deep section--loan-strip"><div class="container">${loanStrip(r)}</div></section>
-${section(`${heading('Explore', 'Everything else, one tap away')}
-<a class="home-visit" href="${url(r, 'contact')}"><img src="${ASSETS.masjid}" alt="817 Yonge Street, bought outright in 2019" width="1200" height="900" loading="lazy"><span class="photo-caption">Visit · 817 Yonge St, Yonge &amp; Bloor</span></a>
+${section(`${heading(COPY.home?.exploreEyebrow, COPY.home?.exploreHeading)}
+<a class="home-visit" href="${url(r, 'contact')}"><img src="${esc(mediaUrl(r, COPY.home?.visitPhotoUpload || ASSETS.masjid))}" alt="${esc(COPY.home?.visitPhotoAlt || '')}" width="1200" height="900" loading="lazy"><span class="photo-caption">${esc(COPY.home?.visitPhotoCaption || '')}</span></a>
 <div class="explore-tiles">
-${exploreTile(r, 'events', 'Events', upcoming.length ? 'Coming up at the centre' : 'Recent events and open houses')}
-${exploreTile(r, 'announcements', 'Announcements', homeAnn[0] ? homeAnn[0].name : 'News from the centre')}
-${exploreTile(r, 'khutbahs', 'Khutbahs & videos', 'Talks and recitations')}
-${exploreTile(r, 'volunteer', 'Volunteer', 'Show up for the masjid')}
-${exploreTile(r, 'order-free-quran', "Free Qur'an", 'Order a copy, no cost')}
-${exploreTile(r, 'about', 'About', 'The centre and its story')}
+${(COPY.home?.tiles || []).map((t) => exploreTile(r, t.route, t.label,
+  t.route === 'events' && upcoming.length ? (t.subUpcoming || t.sub)
+  : t.route === 'announcements' && homeAnn[0] ? homeAnn[0].name : t.sub)).join('\n')}
 </div>`, 'section--home')}`,
     { type: 'Home' });
 }
@@ -550,13 +601,13 @@ function combinedPage(r, opts = {}) {
     ...programs.map((p) => programCard(r, p)),
     ...past.map((e) => eventCard(r, e))];
   addPage(r, 'Programs & Events | Toronto Islamic Centre',
-    'Weekly circles, Qur\'an classes for every age, open houses and community events at the Toronto Islamic Centre.',
-    pageHero(r, 'Programs & Events', 'What is on at the centre', 'Classes, circles and services for every age, plus open houses and community events — all in one place.', [{ label: 'Programs & Events' }])
+    COPY.programsEvents?.seoDescription,
+    pageHero(r, 'Programs & Events', COPY.programsEvents?.h1, COPY.programsEvents?.lead, [{ label: 'Programs & Events' }])
     + section(`<h2 class="visually-hidden">All programs and events</h2>
-${upcoming.length ? '' : '<p class="muted">No upcoming events are listed right now. Recent events are at the end of this list, marked Past.</p>'}
+${upcoming.length ? '' : `<p class="muted">${rich(r, COPY.programsEvents?.noUpcoming)}</p>`}
 <div data-filter-group="category">${filterBar(cats, 'category')}
 <div class="card-grid card-grid--3">${feed.join('\n')}</div>
-<p class="empty-state" data-filter-empty hidden>Nothing in this group yet.</p></div>
+<p class="empty-state" data-filter-empty hidden>${esc(COPY.programsEvents?.empty || '')}</p></div>
 <hr class="divider"><p><span data-prayer-loading>Loading prayer times…</span> <span data-hero-next-name></span> <span data-hero-next-time></span> · <a class="text-link" href="${url(r, 'prayer')}">Prayer times</a></p>`),
     { type: 'Programs & Events', ...opts });
 }
@@ -564,28 +615,18 @@ ${upcoming.length ? '' : '<p class="muted">No upcoming events are listed right n
   combinedPage('programs');
   for (const p of programs) {
     const d = 'programs/' + p.slug;
-    /* label is a card pill, not always an audience ("Weekday mornings",
-       "Same-day", "Ramadan"): only a real audience is shown as one. */
-    const audience = /^(ages|sisters|brothers)\b/i.test(pub(p.label)) ? pub(p.label).replace(/\s*·\s*Free$/i, '') : '';
-    const facts = [['Teacher', has(p.teacher)], ['Days', has(p.days)], ['Times', has(p.times)], ['Who it is for', audience]].filter(([, v]) => v);
-    const phoneLink = `<a href="${esc(site.phoneHref)}">${esc(site.phoneDisplay)}</a>`;
-    const emailLink = `<a href="mailto:${esc(site.email)}">${esc(site.email)}</a>`;
-    /* Services are not classes: no generic Registration heading, and a
-       janazah never gets told to call during office hours. */
-    const service = {
-      'nikah-and-marriage': ['Booking a nikah', `Call the office on ${phoneLink} or email ${emailLink} to arrange a meeting with the imam. Office hours are ${esc(site.officeHours)}.`],
-      'janazah': ['Arranging a janazah', `Call ${phoneLink} immediately — do not wait for office hours, and do not use an online form.`],
-      'zakat-clinic': ['Using the Zakat clinic', `The clinic runs on Ramadan weekends. Call the office on ${phoneLink} during office hours, ${esc(site.officeHours)}, for the current clinic times.`],
-      'family-counselling': ['Making an appointment', `Call the office on ${phoneLink} or email ${emailLink} to arrange a session. Enquiries are confidential.`],
-    }[p.slug];
+    const facts = [['Teacher', has(p.teacher)], ['Days', has(p.days)], ['Times', has(p.times)], ['Who it is for', has(p.audience)]].filter(([, v]) => v);
+    /* Services carry their own action copy in the panel: no generic
+       Registration heading, janazah never told to wait for office hours. */
+    const service = has(p.actionHeading) ? [p.actionHeading, rich(d, p.actionBody)] : null;
     addPage(d, `${p.name} | Toronto Islamic Centre`, pub(p.description) || `${p.name} at the Toronto Islamic Centre.`,
       pageHero(d, p.group || 'Program', p.name, has(p.details) ? pub(p.details) : '', [{ label: 'Programs', route: 'programs' }, { label: p.name }])
-      + section(`<div class="detail-layout"><div class="prose stack">${programMedia(p, 'card-media--detail', { eager: true })}
+      + section(`<div class="detail-layout"><div class="prose stack">${programMedia(d, p, 'card-media--detail', { eager: true })}
 ${has(p.description) ? `<p class="lead">${esc(pub(p.description))}</p>` : ''}
-${service ? `<h2>${esc(service[0])}</h2><p>${service[1]}</p>` : `<h2>Registration</h2>
-<p>Ask at the desk after any prayer, or call the office on ${phoneLink} during office hours, ${esc(site.officeHours)}.${p.slug === 'weekend-school' ? ' Weekend School registration is also taken at the weekend school office.' : ''}</p>
-<h2>Getting in touch</h2>
-<p>Call the office on ${phoneLink}, email ${emailLink}, or ask at the desk after any prayer.</p>`}
+${service ? `<h2>${esc(service[0])}</h2><p>${service[1]}</p>` : `<h2>${esc(COPY.programsEvents?.registrationHeading || '')}</h2>
+<p>${rich(d, COPY.programsEvents?.registrationBody)}${has(p.registrationNote) ? ' ' + rich(d, p.registrationNote) : ''}</p>
+<h2>${esc(COPY.programsEvents?.contactHeading || '')}</h2>
+<p>${rich(d, COPY.programsEvents?.contactBody)}</p>`}
 <p class="cluster">${p.slug === 'janazah' ? `<a class="button button--primary" href="${esc(site.phoneHref)}">Call ${esc(site.phoneDisplay)}</a>` : `<a class="button button--primary" href="${url(d, 'contact')}">Contact the office</a>`} <a class="button button--ghost" href="${url(d, 'programs')}">All programs</a></p>
 </div><aside class="detail-aside"><h2>At a glance</h2>
 <dl class="fact-list">${facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}
@@ -598,18 +639,18 @@ ${service ? `<h2>${esc(service[0])}</h2><p>${service[1]}</p>` : `<h2>Registratio
 function eventForm(e) {
   const full = (e.capacity && e.registered >= e.capacity) || /full/i.test(e.status || '');
   /* Past is past — never "registration closed" for a no-booking event. */
-  if (!isFuture(e)) return `<div class="notice"><h2>This event has taken place</h2>${has(e.registrationNote) ? `<p>${esc(pub(e.registrationNote))}</p>` : ''}</div>`;
-  if (full) return `<h2>Join the waitlist</h2><p>This event is full.${FORMS_CONNECTED ? ' Leave your email and we will tell you if a place opens up.' : ''}</p>
+  if (!isFuture(e)) return `<div class="notice"><h2>${esc(COPY.events?.pastHeading || '')}</h2>${has(e.registrationNote) ? `<p>${esc(pub(e.registrationNote))}</p>` : ''}</div>`;
+  if (full) return `<h2>${esc(COPY.events?.fullHeading || '')}</h2><p>${rich('', COPY.events?.fullBody)}${FORMS_CONNECTED ? ' Leave your email and we will tell you if a place opens up.' : ''}</p>
 ${formNotice('event-waitlist-notice')}
-<form class="form" method="post" data-tic-form="event-waitlist" data-contact-email="${esc(site.email)}" data-contact-phone="${esc(site.phoneDisplay)}" novalidate>
+<form class="form" method="post" data-tic-form="event-waitlist" data-success-message="${esc(COPY.forms?.successMessage || '')}" data-contact-email="${esc(site.email)}" data-contact-phone="${esc(site.phoneDisplay)}" novalidate>
 <input type="hidden" name="Event" value="${esc(e.name)}"><input type="hidden" name="Next-Event" value="">
 <div class="form-grid">${field('waitlist-email', 'Email', input('waitlist-email', 'Email', 'email', 'required autocomplete="email"'))}</div>
 ${check('Register-Early', 'Let me know about the next one too')}
 ${honeypot()}${submitButton('Join the waitlist', 'event-waitlist-notice')}${formStatus()}</form>`;
-  if (!e.formEnabled) return `<div class="notice"><h2>Registration</h2><p>${has(e.registrationNote) ? esc(pub(e.registrationNote)) : 'No registration form is open for this event. Call the office on ' + esc(site.phoneDisplay) + ' with any questions.'}</p></div>`;
-  return `<h2>Register</h2>${has(e.registrationNote) ? `<p>${esc(pub(e.registrationNote))}</p>` : ''}
+  if (!e.formEnabled) return `<div class="notice"><h2>${esc(COPY.events?.registrationHeading || '')}</h2><p>${has(e.registrationNote) ? esc(pub(e.registrationNote)) : rich('', COPY.events?.noFormBody)}</p></div>`;
+  return `<h2>${esc(COPY.events?.registerHeading || '')}</h2>${has(e.registrationNote) ? `<p>${esc(pub(e.registrationNote))}</p>` : ''}
 ${formNotice('event-registration-notice')}
-<form class="form" method="post" data-tic-form="event-registration" data-contact-email="${esc(site.email)}" data-contact-phone="${esc(site.phoneDisplay)}" novalidate>
+<form class="form" method="post" data-tic-form="event-registration" data-success-message="${esc(COPY.forms?.successMessage || '')}" data-contact-email="${esc(site.email)}" data-contact-phone="${esc(site.phoneDisplay)}" novalidate>
 <input type="hidden" name="Event" value="${esc(e.name)}">
 <div class="form-grid">
 ${field('reg-first', 'First name', input('reg-first', 'First-Name', 'text', 'required autocomplete="given-name"'))}
@@ -632,7 +673,7 @@ ${honeypot()}${submitButton('Register', 'event-registration-notice')}${formStatu
     addPage(d, `${e.name} | Toronto Islamic Centre`, pub(e.summary) || `${e.name} at the Toronto Islamic Centre.`,
       pageHero(d, eventKind(e) || 'Event', e.name, has(e.summary) ? pub(e.summary) : '', [{ label: 'Events', route: 'events' }, { label: e.name }])
       + section(`<div class="detail-layout"><div class="prose stack">
-${e.poster ? posterMedia(e, 'card-media--detail', { eager: true }) : ''}
+${posterOf(e) ? posterMedia(d, e, 'card-media--detail', { eager: true }) : ''}
 ${has(e.details) ? `<p>${esc(pub(e.details))}</p>` : ''}
 ${eventForm(e)}
 <p><a class="text-link" href="${url(d, 'events')}">All events</a></p>
@@ -647,11 +688,11 @@ ${facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join(
   const r = 'volunteer';
   const areas = [['Weekend-school', 'Weekend school'], ['Library', 'Library'], ['Kitchen-iftar', 'Kitchen & iftar'], ['Youth-programs', 'Youth programs'], ['Parking-safety', 'Parking & safety'], ['Maintenance', 'Maintenance']];
   const when = [['Weekday-mornings', 'Weekday mornings'], ['Weekday-evenings', 'Weekday evenings'], ['Friday', 'Friday'], ['Saturday', 'Saturday'], ['Sunday', 'Sunday'], ['Ramadan-only', 'Ramadan only']];
-  addPage(r, 'Volunteer | Toronto Islamic Centre', 'Volunteer at the Toronto Islamic Centre — kitchen, library, parking, youth programs and more.',
-    pageHero(r, 'Volunteer sign up', 'The masjid runs on people who show up', 'Around ninety volunteers keep the musallah, the kitchen, the library and the washroom working. The areas that need people, and the times, are below.', [{ label: 'Volunteer' }])
-    + section(`${photoFrame(ASSETS.volunteers, 'Volunteers at work at the Toronto Islamic Centre', 'Around ninety volunteers keep the masjid running', 'photo-frame--wide')}<div class="detail-layout"><div>
+  addPage(r, 'Volunteer | Toronto Islamic Centre', COPY.volunteer?.seoDescription,
+    pageHero(r, 'Volunteer sign up', COPY.volunteer?.h1, COPY.volunteer?.lead, [{ label: 'Volunteer' }])
+    + section(`${photoFrame(r, COPY.volunteer?.photoUpload || ASSETS.volunteers, COPY.volunteer?.photoAlt, COPY.volunteer?.photoCaption, 'photo-frame--wide')}<div class="detail-layout"><div>
 ${formNotice('volunteer-form-notice')}
-<form class="form" method="post" data-tic-form="volunteer" data-contact-email="${esc(site.email)}" data-contact-phone="${esc(site.phoneDisplay)}" novalidate>
+<form class="form" method="post" data-tic-form="volunteer" data-success-message="${esc(COPY.forms?.successMessage || '')}" data-contact-email="${esc(site.email)}" data-contact-phone="${esc(site.phoneDisplay)}" novalidate>
 <fieldset class="form-section"><legend>Where you would like to help</legend>
 <div class="checkbox-grid">${areas.map(([n, l]) => check(n, l)).join('')}</div></fieldset>
 <fieldset class="form-section"><legend>When you can help</legend>
@@ -667,29 +708,29 @@ ${field('vol-name', 'Full name', input('vol-name', 'Full-name', 'text', 'require
 ${field('vol-email', 'Email', input('vol-email', 'Email', 'email', 'required autocomplete="email" placeholder="you@example.com"'))}
 ${field('vol-phone', 'Phone (optional)', input('vol-phone', 'Phone', 'tel', 'autocomplete="tel"'))}
 ${field('vol-dob', 'Date of birth', input('vol-dob', 'Date-of-birth', 'date', 'required autocomplete="bday"'))}
-${field('vol-age', 'Age group', select('vol-age', 'Age-group', ['18 and over', '14 to 17', 'Under 14'], 'required'))}
+${field('vol-age', 'Age group', select('vol-age', 'Age-group', COPY.volunteer?.ageGroups || [], 'required'))}
 ${field('vol-address', 'Home address', input('vol-address', 'Address', 'text', 'required autocomplete="street-address"'))}
 ${field('vol-emergency-name', 'Emergency contact name', input('vol-emergency-name', 'Emergency-contact-name', 'text', 'required placeholder="Full name of someone we can call"'))}
 ${field('vol-emergency-phone', 'Emergency contact phone', input('vol-emergency-phone', 'Emergency-contact-phone', 'tel', 'required'))}
 </div></fieldset>
 <fieldset class="form-section"><legend>Availability and skills</legend><div class="form-grid">
-${field('vol-frequency', 'How often can you help? (optional)', select('vol-frequency', 'Frequency', ['Weekly', 'Every two weeks', 'Monthly', 'Occasionally']))}
+${field('vol-frequency', 'How often can you help? (optional)', select('vol-frequency', 'Frequency', COPY.volunteer?.frequencies || []))}
 ${field('vol-availability', 'Availability notes (optional)', input('vol-availability', 'Availability-notes', 'text', 'placeholder="e.g. weekday evenings after 6 pm, two Saturdays a month"'))}
 ${field('vol-skills', 'Skills and experience (optional)', '<textarea id="vol-skills" name="Skills" rows="4" placeholder="Languages you speak, first aid training, previous volunteering, professional skills."></textarea>', { full: true })}
 </div></fieldset>
 <fieldset class="form-section"><legend>Anything else and consent</legend><div class="form-grid">
 ${field('vol-notes', 'Anything we should know (optional)', '<textarea id="vol-notes" name="Notes" rows="4" maxlength="5000" placeholder="Anything else that would help us place you."></textarea>', { full: true })}
 </div>
-<p><label class="choice"><input type="checkbox" name="Police-check" value="Acknowledged" required> <span>I understand that roles working with children or youth require a current police vulnerable sector check, arranged by the centre at no cost.</span></label></p>
-<p><label class="choice"><input type="checkbox" name="Privacy-consent" value="Yes" required> <span>I consent to the Toronto Islamic Centre storing the details I submit to arrange my volunteering, and understand they will not be shared outside the centre.</span></label></p>
+<p><label class="choice"><input type="checkbox" name="Police-check" value="Acknowledged" required> <span>${rich(r, COPY.volunteer?.policeCheckText)}</span></label></p>
+<p><label class="choice"><input type="checkbox" name="Privacy-consent" value="Yes" required> <span>${rich(r, COPY.volunteer?.privacyText)}</span></label></p>
 </fieldset>
 ${honeypot()}
 ${submitButton('Submit registration', 'volunteer-form-notice')}
 ${formStatus()}
 <p><a class="text-link" href="${url(r, 'contact')}">Ask a question first</a></p>
 </form></div>
-<aside class="detail-aside"><h2>Before your first shift</h2>
-<p>Your first shift is a shadow shift. Nobody is left on their own.</p>
+<aside class="detail-aside"><h2>${esc(COPY.volunteer?.asideHeading || '')}</h2>
+<p>${rich(r, COPY.volunteer?.asideBody)}</p>
 <p>Questions first? Call the office on <a href="${esc(site.phoneHref)}">${esc(site.phoneDisplay)}</a> or email <a href="mailto:${esc(site.email)}">${esc(site.email)}</a>.</p></aside>
 </div>`), { type: 'Page' });
 }
@@ -698,19 +739,17 @@ ${formStatus()}
 {
   const r = 'donations';
   addPage(r, 'Donate | Toronto Islamic Centre', 'Give to the Toronto Islamic Centre. Registered charity ' + site.charityNumber + '. Tax receipts for every gift.',
-    pageHero(r, 'Donate', 'Your gift keeps the doors open', 'Every donation receives an official tax receipt.', [{ label: 'Donate' }])
+    pageHero(r, 'Donate', COPY.donate?.h1, COPY.donate?.lead, [{ label: 'Donate' }])
     + section(`<div class="prose stack">
-${photoFrame(ASSETS.masjid, '817 Yonge Street, bought outright in 2019', '817 Yonge St — owned by the community', 'photo-frame--wide')}
-<p class="lead">Registered charity — ${esc(site.charityNumber)}. Tax receipts for every gift.</p>
-<p><a class="button button--donate" href="${esc(site.external?.donorChoice || '')}" rel="noopener">Give online through DonorChoice</a></p>
-<p class="muted">Online giving is handled by DonorChoice, the centre's donation provider. The link opens their page for the Toronto Islamic Centre.</p>
-<h2>Other ways to give</h2>
+${photoFrame(r, COPY.donate?.photoUpload || ASSETS.masjid, COPY.donate?.photoAlt, COPY.donate?.photoCaption, 'photo-frame--wide')}
+<p class="lead">${rich(r, COPY.donate?.charityLine)}</p>
+<p><a class="button button--donate" href="${esc(site.external?.donorChoice || '')}" rel="noopener">Give online through ${esc(COPY.donate?.providerName || '')}</a></p>
+<p class="muted">${rich(r, COPY.donate?.onlineNote, { provider: esc(COPY.donate?.providerName || '') })}</p>
+<h2>${esc(COPY.donate?.otherHeading || '')}</h2>
 <div class="card-grid card-grid--3">
-<article class="card"><h3 class="card__title">In person</h3><p class="card__body">Cash, cheque or card at the front desk, ${esc(site.officeHours)}. A receipt is issued on the spot.</p></article>
-<article class="card"><h3 class="card__title">By cheque</h3><p class="card__body">Payable to Toronto Islamic Centre, ${esc(site.address.full)}. If the gift is for a particular purpose, note it on the memo line.</p></article>
-<article class="card"><h3 class="card__title">Community loan</h3><p class="card__body">Repay a Qard Hasan — families who lent to the building fund can be repaid or convert their loan to a donation.</p><p><a class="card__link" href="${url(r, 'community-loan')}">About the loan</a></p></article>
+${(COPY.donate?.cards || []).map((c) => `<article class="card"><h3 class="card__title">${esc(c.title)}</h3><p class="card__body">${rich(r, c.body)}</p>${c.linkRoute ? `<p><a class="card__link" href="${url(r, c.linkRoute)}">${esc(c.linkLabel || c.title)}</a></p>` : ''}</article>`).join('\n')}
 </div>
-<p>Questions about a receipt? Call or email the office: <a href="${esc(site.phoneHref)}">${esc(site.phoneDisplay)}</a>, <a href="mailto:${esc(site.email)}">${esc(site.email)}</a>.</p>
+<p>${rich(r, COPY.donate?.receiptNote)}</p>
 <p><a class="text-link" href="${url(r, 'about')}">About the centre and its audited statements</a></p>
 </div>`));
 }
@@ -718,17 +757,17 @@ ${photoFrame(ASSETS.masjid, '817 Yonge Street, bought outright in 2019', '817 Yo
 /* ---- Prayer ---- */
 {
   const r = 'prayer';
-  addPage(r, 'Prayer times | Toronto Islamic Centre', 'Adhan times at 817 Yonge Street, Toronto, with iqamah when the centre has published it.',
-    pageHero(r, 'Prayer', 'Prayer times today', 'Adhan at 817 Yonge Street, with iqamah when the centre has published it.', [{ label: 'Prayer times' }])
+  addPage(r, 'Prayer times | Toronto Islamic Centre', COPY.prayer?.seoDescription,
+    pageHero(r, 'Prayer', COPY.prayer?.h1, COPY.prayer?.lead, [{ label: 'Prayer times' }])
     + section(prayerTable())
     + section(`${heading('Jumu\'ah', "Jumu'ah, every Friday")}${jumuahBlock()}`, 'section--cream')
-    + section(`<div class="monthly-download"><div><p class="eyebrow">This month</p><h2>The whole month, one page</h2>
+    + section(`<div class="monthly-download"><div><p class="eyebrow">${esc(COPY.prayer?.monthlyEyebrow || '')}</p><h2>${esc(COPY.prayer?.monthlyHeading || '')}</h2>
 <p class="muted" data-monthly-download-status role="status" aria-live="polite">Loading this month's prayer times…</p></div>
 <button class="button button--primary monthly-download__button" type="button" data-monthly-download disabled><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 21h16"/></svg>Download monthly timetable</button></div>
 <noscript><p class="notice">The monthly timetable download needs JavaScript. Call the office on ${esc(site.phoneDisplay)} for this month's times.</p></noscript>`)
-    + section(`<div class="container--narrow"><h2>Prayer-time change emails</h2>
+    + section(`<div class="container--narrow"><h2>${esc(COPY.prayer?.notifyHeading || '')}</h2>
 ${formNotice('prayer-notification-notice')}
-<form class="form" method="post" data-tic-form="prayer-notification" data-contact-email="${esc(site.email)}" data-contact-phone="${esc(site.phoneDisplay)}" novalidate>
+<form class="form" method="post" data-tic-form="prayer-notification" data-success-message="${esc(COPY.forms?.successMessage || '')}" data-contact-email="${esc(site.email)}" data-contact-phone="${esc(site.phoneDisplay)}" novalidate>
 ${field('prayer-notify-email', 'Email address', input('prayer-notify-email', 'Email', 'email', 'required autocomplete="email"'))}
 ${honeypot()}${submitButton('Notify me', 'prayer-notification-notice')}${formStatus()}</form></div>`, 'section--green'));
 }
@@ -736,7 +775,7 @@ ${honeypot()}${submitButton('Notify me', 'prayer-notification-notice')}${formSta
 /* ---- Display (musallah TV) ---- */
 {
   const r = 'display';
-  const pinned = sortedAnn[0];
+  const pinned = announcements.find((a) => a.slug === COPY.display?.announcementSlug) || sortedAnn[0];
   addPage(r, 'Masjid Display | Toronto Islamic Centre', 'Live prayer display for the musallah.',
 `<section class="display-page"><div class="display-shell"><h1 class="visually-hidden">Masjid display</h1><img class="display-logo" src="${ASSETS.logoWhite}" alt="${esc(site.name)}" width="260" height="56">
 <p class="display-clock" data-display-clock></p>
@@ -744,9 +783,9 @@ ${honeypot()}${submitButton('Notify me', 'prayer-notification-notice')}${formSta
 <p class="display-next" data-prayer-countdown></p>
 <div class="display-grid"><div>${prayerTable({ compact: true })}</div>
 <aside><h2>Jumu'ah</h2>${(site.jumuah || []).map((j) => `<p>${esc(j.name)}<br>Khutbah ${esc(j.khutbah)} · Iqamah ${esc(j.iqamah)}</p>`).join('')}</aside>
-<aside><h2>Coming up</h2>
-${pinned ? `<p class="lead">${esc(pinned.name)}</p><p>${esc(pub(pinned.excerpt))}</p>` : '<p>Alhamdulillah after thanking Allah and with your beautiful efforts, we can say TIC is a permanent masjid for everyone.</p>'}
-<p><img class="display-qr" src="${ASSETS.qr}" alt="QR code for torontoislamiccentre.com" width="160" height="160"></p><p>Prayer times, events and donations. Scan to visit.<br><strong>torontoislamiccentre.com</strong></p>
+<aside><h2>${esc(COPY.display?.comingUpHeading || '')}</h2>
+${pinned ? `<p class="lead">${esc(pinned.name)}</p><p>${esc(pub(pinned.excerpt))}</p>` : `<p>${rich(r, COPY.display?.fallbackText)}</p>`}
+<p><img class="display-qr" src="${ASSETS.qr}" alt="QR code for torontoislamiccentre.com" width="160" height="160"></p><p>${esc(COPY.display?.qrCaption || '')}<br><strong>${esc(COPY.display?.domain || '')}</strong></p>
 </aside></div>
 <div class="display-controls"><button class="icon-button" type="button" data-fullscreen aria-label="Full screen"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 7V2h5M13 2h5v5M18 13v5h-5M7 18H2v-5"/></svg></button></div>
 </div></section>`, { bare: true, bodyClass: 'display-page', type: 'Display', search: false, sitemap: false });
@@ -758,11 +797,11 @@ ${pinned ? `<p class="lead">${esc(pinned.name)}</p><p>${esc(pub(pinned.excerpt))
   /* Only categories that actually have announcements get a filter. */
   const cats = ['Prayer', 'Programs', 'Facility', 'Urgent'].filter((c) => announcements.some((a) => a.category === c))
     .concat([...new Set(announcements.map((a) => a.category).filter(Boolean))].filter((c) => !['Prayer', 'Programs', 'Facility', 'Urgent'].includes(c)));
-  addPage(r, 'Announcements | Toronto Islamic Centre', 'The latest announcements from the Toronto Islamic Centre — prayer changes and program news.',
-    pageHero(r, 'Announcements', 'Latest announcements', 'Prayer changes and program news from the centre, newest first.', [{ label: 'Announcements' }])
+  addPage(r, 'Announcements | Toronto Islamic Centre', COPY.announcements?.seoDescription,
+    pageHero(r, 'Announcements', COPY.announcements?.h1, COPY.announcements?.lead, [{ label: 'Announcements' }])
     + section(`<h2 class="visually-hidden">Announcements</h2><div data-filter-group="category">${filterBar(cats, 'category')}
 <div class="card-grid card-grid--3">${sortedAnn.map((a) => announcementCard(r, a)).join('')}</div>
-<p class="empty-state" data-filter-empty hidden>No announcements in this category.</p></div>`));
+<p class="empty-state" data-filter-empty hidden>${esc(COPY.announcements?.empty || '')}</p></div>`));
   for (const a of announcements) {
     const d = 'announcements/' + a.slug;
     addPage(d, `${a.name} | Toronto Islamic Centre`, pub(a.excerpt) || a.name,
@@ -780,24 +819,20 @@ ${a.ctaPath ? `<p><a class="button button--primary" href="${url(d, a.ctaPath)}">
 {
   const r = 'community-loan';
   const L = site.loan || {};
-  addPage(r, 'The community loan | Toronto Islamic Centre', 'We bought this building without interest. How the riba-free community loan worked, and what is still owed.',
-    pageHero(r, 'The community loan', `We bought this building without interest. We still owe our neighbours ${moneyLong((Number(L.lent) || 0) - (Number(L.repaid) || 0))}.`, '', [{ label: 'Community loan' }])
+  addPage(r, 'The community loan | Toronto Islamic Centre', COPY.loan?.seoDescription,
+    pageHero(r, 'The community loan', plain(COPY.loan?.h1), '', [{ label: 'Community loan' }])
     + section(`<div class="prose stack">
-<p class="lead">In 2019 more than four hundred families lent the Toronto Islamic Centre ${moneyLong(Number(L.lent) || 0)} as qard hasan — a loan with no interest and no return. The masjid is repaying it, year by year. ${moneyLong(Number(L.due) || 0)} falls due in ${esc(L.dueMonth || '')}.</p>
-${photoFrame(ASSETS.masjid, '817 Yonge Street, bought outright in 2019', '817 Yonge Street, bought outright in 2019', 'photo-frame--wide')}
+<p class="lead">${rich(r, COPY.loan?.lead)}</p>
+${photoFrame(r, COPY.loan?.photoUpload || ASSETS.masjid, COPY.loan?.photoAlt, COPY.loan?.photoCaption, 'photo-frame--wide')}
 ${loanBlock(r, true)}
-<h2>How a riba-free purchase actually worked</h2>
+<h2>${esc(COPY.loan?.howHeading || '')}</h2>
 <ol class="steps">
-<li class="step"><strong>Families pledged, not donated.</strong> Each lender signed a promissory note for a fixed amount, repayable on a published schedule. Nobody gave up ownership of their money.</li>
-<li class="step"><strong>The masjid bought outright.</strong> With the full amount in hand there was no mortgage, no bank loan and no interest — the lenders were the families themselves, which was the condition the community set from the beginning.</li>
-<li class="step"><strong>Repayment comes from giving.</strong> The online giving page is the centre's general one, not a loan-only campaign — if you want a gift directed to loan repayment, contact the office so it is recorded that way. When a note comes due, the money must be there.</li>
+${(COPY.loan?.steps || []).map((x) => `<li class="step">${x.lead ? `<strong>${esc(x.lead)}</strong> ` : ''}${rich(r, x.body)}</li>`).join('\n')}
 </ol>
-<h2>Questions lenders ask</h2>
-<h3>Can I be repaid early?</h3><p>Yes. Contact the finance committee and the request goes to the next board meeting.</p>
-<h3>Can I convert my loan into a donation?</h3><p>Many have. A receipt is issued for the forgiven amount in the year you sign the waiver.</p>
-<h3>Where are the audited statements?</h3><p>Audited statements are not posted online yet. Ask the office if you would like to see them.</p>
-<blockquote class="quote"><p class="verse-quran arabic" lang="ar" dir="rtl">مَن ذَا الَّذِي يُقْرِضُ اللَّهَ قَرْضًا حَسَنًا</p>
-<p>Who is it that will lend to Allah a goodly loan? <cite>Al-Baqarah 2:245</cite></p></blockquote>
+<h2>${esc(COPY.loan?.faqHeading || '')}</h2>
+${(COPY.loan?.faqs || []).map((x) => `<h3>${esc(x.q)}</h3><p>${rich(r, x.a)}</p>`).join('\n')}
+<blockquote class="quote"><p class="verse-quran arabic" lang="ar" dir="rtl">${esc(COPY.loan?.verseArabic || '')}</p>
+<p>${rich(r, COPY.loan?.verseText)} <cite>${esc(COPY.loan?.verseCite || '')}</cite></p></blockquote>
 <p class="cluster"><a class="button button--donate" href="${url(r, 'donations')}">Donate</a> <a class="button button--ghost" href="${url(r, 'contact')}">Talk to the finance committee</a></p>
 </div>`));
 }
@@ -805,31 +840,25 @@ ${loanBlock(r, true)}
 /* ---- Free Qur'an ---- */
 {
   const r = 'order-free-quran';
-  addPage(r, "Order a free Qur'an | Toronto Islamic Centre", "Request a free English translation of the Qur'an through the Toronto Islamic Centre's order page.",
-    pageHero(r, 'Free Qur\'an', 'Order a Free Qur\'an', "Request a free English translation through the centre's order page.", [{ label: 'Order a free Qur\'an' }])
-    + section(`<div class="welcome-grid">${photoFrame(ASSETS.quran, "A free Qur'an translation at the Toronto Islamic Centre", 'Free English translation')}
-<div class="prose stack"><h2>A gift, with no strings</h2>
-<p>Orders are taken on the centre's order page. If you would rather pick up a copy or ask a question first, call the office on <a href="${esc(site.phoneHref)}">${esc(site.phoneDisplay)}</a> or come by ${esc(site.address.full)}.</p>
-<p><a class="button button--primary" href="${esc(site.external?.freeQuran || '')}" rel="noopener">Click to order</a></p>
+  addPage(r, "Order a free Qur'an | Toronto Islamic Centre", COPY.freeQuran?.seoDescription,
+    pageHero(r, 'Free Qur\'an', COPY.freeQuran?.h1, COPY.freeQuran?.lead, [{ label: 'Order a free Qur\'an' }])
+    + section(`<div class="welcome-grid">${photoFrame(r, COPY.freeQuran?.photoUpload || ASSETS.quran, COPY.freeQuran?.photoAlt, COPY.freeQuran?.photoCaption)}
+<div class="prose stack"><h2>${esc(COPY.freeQuran?.heading || '')}</h2>
+<p>${rich(r, COPY.freeQuran?.body)}</p>
+<p><a class="button button--primary" href="${esc(site.external?.freeQuran || '')}" rel="noopener">${esc(COPY.freeQuran?.buttonLabel || '')}</a></p>
 </div></div>`));
 }
 
 /* ---- About ---- */
 {
   const r = 'about';
-  addPage(r, 'About | Toronto Islamic Centre', 'A masjid at Yonge & Bloor, built by the community and owned by the community.',
-    pageHero(r, 'About', 'About the Toronto Islamic Centre', 'A masjid at Yonge & Bloor, built by the community and owned by the community.', [{ label: 'About' }])
+  addPage(r, 'About | Toronto Islamic Centre', COPY.about?.seoDescription,
+    pageHero(r, 'About', COPY.about?.h1, COPY.about?.lead, [{ label: 'About' }])
     + section(`<div class="prose stack">
-${photoFrame(ASSETS.masjid, '817 Yonge Street, bought outright in 2019', '817 Yonge St · downtown Toronto', 'photo-frame--wide')}
-<h2>Who we are</h2>
-<p>The Toronto Islamic Centre is a masjid at Yonge &amp; Bloor, in the heart of downtown Toronto — a masjid built by the community, owned by the community. Five daily prayers, Qur'an classes, youth programs, and open doors.</p>
-<h2>How we got here</h2>
-<p>In 2019 more than four hundred families lent the centre ${moneyLong(Number(site.loan?.lent) || 0)} as qard hasan — a loan with no interest and no return — so the masjid could buy its building at 817 Yonge Street outright, with no mortgage and no bank loan. The masjid is repaying that loan year by year, and today the building belongs to the community. <a href="${url(r, 'community-loan')}">How the loan works</a>.</p>
-<h2>What we do</h2>
-<ul><li>Daily prayers and Jumu'ah — two jama'ahs every Friday</li><li>Qur'an classes for every age</li><li>Weekend school for children</li><li>Youth programs</li><li>New Muslim support</li><li>Nikah, janazah, and family services</li><li>A library, a kitchen, and a hall open to the neighbourhood</li></ul>
-<h2>Audited statements</h2>
-<p>Audited statements are not posted online yet. Ask the office if you would like to see them.</p>
-<h2>Visit us</h2>
+${photoFrame(r, COPY.about?.photoUpload || ASSETS.masjid, COPY.about?.photoAlt, COPY.about?.photoCaption, 'photo-frame--wide')}
+${(COPY.about?.sections || []).map((x) => `<h2>${esc(x.heading)}</h2>
+${x.body ? `<p>${rich(r, x.body)}</p>` : ''}${x.items?.length ? `<ul>${x.items.map((i) => `<li>${rich(r, i)}</li>`).join('')}</ul>` : ''}`).join('\n')}
+<h2>${esc(COPY.about?.visitHeading || '')}</h2>
 <p>${esc(site.address.full)}<br>Office: ${esc(site.officeHours)}<br><a href="${esc(site.phoneHref)}">${esc(site.phoneDisplay)}</a> · <a href="mailto:${esc(site.email)}">${esc(site.email)}</a><br>Registered charity ${esc(site.charityNumber)}.</p>
 <p class="cluster"><a class="button button--donate" href="${url(r, 'donations')}">Donate</a> <a class="button button--secondary" href="${url(r, 'volunteer')}">Volunteer</a> <a class="button button--ghost" href="${url(r, 'contact')}">Contact us</a></p>
 </div>`));
@@ -838,15 +867,15 @@ ${photoFrame(ASSETS.masjid, '817 Yonge Street, bought outright in 2019', '817 Yo
 /* ---- Contact ---- */
 {
   const r = 'contact';
-  addPage(r, 'Contact | Toronto Islamic Centre', 'Contact the Toronto Islamic Centre, 817 Yonge St, Toronto.',
-    pageHero(r, 'Contact', 'Contact us', 'Questions about a programme, a booking, a donation receipt, or anything else — call or email the office. For urgent matters, call.', [{ label: 'Contact' }])
+  addPage(r, 'Contact | Toronto Islamic Centre', COPY.contact?.seoDescription,
+    pageHero(r, 'Contact', COPY.contact?.h1, COPY.contact?.lead, [{ label: 'Contact' }])
     + section(`<div class="detail-layout"><div>
 ${formNotice('contact-form-notice')}
-<form class="form" method="post" data-tic-form="contact" data-contact-email="${esc(site.email)}" data-contact-phone="${esc(site.phoneDisplay)}" novalidate><div class="form-grid">
+<form class="form" method="post" data-tic-form="contact" data-success-message="${esc(COPY.forms?.successMessage || '')}" data-contact-email="${esc(site.email)}" data-contact-phone="${esc(site.phoneDisplay)}" novalidate><div class="form-grid">
 ${field('contact-name', 'Name', input('contact-name', 'Name', 'text', 'required autocomplete="name"'))}
 ${field('contact-email', 'Email', input('contact-email', 'Email', 'email', 'required autocomplete="email"'))}
 ${field('contact-phone', 'Phone (optional)', input('contact-phone', 'Phone', 'tel', 'autocomplete="tel"'))}
-${field('contact-subject', 'Subject (optional)', select('contact-subject', 'Subject', ['General question', 'Programme question', 'Donation or receipt', 'Hall booking', 'Something else']))}
+${field('contact-subject', 'Subject (optional)', select('contact-subject', 'Subject', COPY.contact?.subjects || []))}
 ${field('contact-message', 'Message', '<textarea id="contact-message" name="Message" rows="6" maxlength="5000" required></textarea>', { full: true })}
 </div>${honeypot()}
 ${submitButton('Send message', 'contact-form-notice')}${formStatus()}</form>
@@ -856,7 +885,7 @@ ${submitButton('Send message', 'contact-form-notice')}${formStatus()}</form>
 <div><dt>Phone</dt><dd><a href="${esc(site.phoneHref)}">${esc(site.phoneDisplay)}</a></dd></div>
 <div><dt>Email</dt><dd><a href="mailto:${esc(site.email)}">${esc(site.email)}</a></dd></div></dl>
 <p><a class="button button--secondary" href="${esc(DIRECTIONS_URL)}" rel="noopener">Directions to ${esc(site.address.street)}</a></p>
-<div class="notice"><p><strong>For a janazah:</strong> call <a href="${esc(site.phoneHref)}">${esc(site.phoneDisplay)}</a> immediately — do not wait for office hours or use the form.</p></div>
+<div class="notice"><p>${rich(r, COPY.contact?.janazahNotice)}</p></div>${['parking','transit','accessibility'].filter((k) => COPY.contact?.[k]).map((k) => `<h3>${k[0].toUpperCase() + k.slice(1)}</h3><p>${rich(r, COPY.contact[k])}</p>`).join('')}
 </aside></div>`), { sticky: false });
 }
 
@@ -864,32 +893,32 @@ ${submitButton('Send message', 'contact-form-notice')}${formStatus()}</form>
 {
   const r = 'live-stream';
   const ls = site.liveStream || {};
-  addPage(r, 'Live stream | Toronto Islamic Centre', 'Jumu\'ah and selected programmes from the Toronto Islamic Centre on YouTube.',
+  addPage(r, 'Live stream | Toronto Islamic Centre', COPY.live?.seoDescription,
     pageHero(r, 'Watch', ls.name || 'Live stream', has(ls.description) ? pub(ls.description) : '', [{ label: 'Live stream' }])
     + section(`<div class="prose stack">
 ${ls.isLive && ls.embedUrl
       ? `<p><span class="tag">Live now</span></p><p><a class="button button--primary" href="${esc(ls.embedUrl)}" rel="noopener">Watch the live stream</a></p>`
-      : `<div class="notice"><p>Streams appear on the centre's YouTube channel when they are running — this page does not check whether one is live, so check the channel at Jumu'ah time.</p></div>`}
+      : `<div class="notice"><p>${rich(r, COPY.live?.notLiveNote)}</p></div>`}
 <p><a class="button button--primary" href="${esc(ls.channelUrl || site.social?.youtube || '')}" rel="noopener">Toronto Islamic Centre on YouTube</a></p>
-<h2>Videos from the centre</h2>
+<h2>${esc(COPY.live?.videosHeading || '')}</h2>
 <div class="card-grid card-grid--3">${videos.slice(0, 3).map((v) => videoCard(r, v)).join('')}</div>
 <p><a class="text-link" href="${url(r, 'khutbahs')}">All khutbahs and videos</a></p>
 </div>`));
 
   const k = 'khutbahs';
   const types = [...new Set(videos.map((v) => videoType(v)).filter(Boolean))];
-  addPage(k, 'Khutbahs and videos | Toronto Islamic Centre', 'Talks and recitations recorded at the Toronto Islamic Centre.',
-    pageHero(k, 'Watch', 'Khutbahs and videos', 'Talks and recitations recorded at the centre.', [{ label: 'Khutbahs and videos' }])
+  addPage(k, 'Khutbahs and videos | Toronto Islamic Centre', COPY.khutbahs?.seoDescription,
+    pageHero(k, 'Watch', COPY.khutbahs?.h1, COPY.khutbahs?.lead, [{ label: 'Khutbahs and videos' }])
     + section(`<h2 class="visually-hidden">All khutbahs and videos</h2><div data-filter-group="type">${types.length > 1 ? filterBar(types, 'type') : ''}
 <div class="card-grid card-grid--3">${videos.map((v) => videoCard(k, v)).join('')}</div>
-<p class="empty-state" data-filter-empty hidden>Nothing in this group.</p></div>
+<p class="empty-state" data-filter-empty hidden>${esc(COPY.khutbahs?.empty || '')}</p></div>
 <p><a class="text-link" href="${esc(site.social?.youtube || '')}" rel="noopener">More on YouTube</a></p>`));
 
   for (const v of videos) {
     const d = 'khutbahs/' + v.slug;
     addPage(d, `${v.title} | Toronto Islamic Centre`, pub(v.description) || v.title,
       pageHero(d, videoType(v) || 'Video', v.title, has(v.speaker) ? pub(v.speaker) : '', [{ label: 'Khutbahs and videos', route: 'khutbahs' }, { label: v.title }])
-      + section(`<div class="container--narrow prose stack">${videoMedia(v, 'card-media--detail')}
+      + section(`<div class="container--narrow prose stack">${videoMedia(d, v, 'card-media--detail')}
 ${has(v.description) ? `<p class="lead">${esc(pub(v.description))}</p>` : ''}
 <p><a class="button button--primary" href="${esc(v.url)}" rel="noopener">Watch on YouTube</a></p>
 <p><a class="text-link" href="${url(d, 'khutbahs')}">All khutbahs and videos</a></p></div>`),
@@ -901,7 +930,7 @@ ${has(v.description) ? `<p class="lead">${esc(pub(v.description))}</p>` : ''}
 {
   const r = 'search';
   addPage(r, 'Search | Toronto Islamic Centre', 'Search programs, events, announcements and pages.',
-    pageHero(r, 'Search', 'Search the site', 'Programs, events, announcements and pages.', [{ label: 'Search' }])
+    pageHero(r, 'Search', COPY.search?.h1, COPY.search?.lead, [{ label: 'Search' }])
     + section(`<form class="form search-form" data-search-form data-search-index="${fileUrl(r, 'search-index.json')}?v=${SEARCH_INDEX_TOKEN}" data-search-base="${prefix(r)}" role="search">
 ${field('search-query', 'Search', input('search-query', 'q', 'search', 'autocomplete="off" placeholder="e.g. weekend school"'))}
 <button class="button button--primary" type="submit">Search</button></form>
@@ -912,8 +941,8 @@ ${field('search-query', 'Search', input('search-query', 'q', 'search', 'autocomp
 
 /* ---- 404 ---- */
 addPage('', 'Page not found | Toronto Islamic Centre', 'The page you are looking for has moved or no longer exists.',
-  section(`<div class="container--narrow prose stack"><p class="eyebrow">404</p><h1>This page is not here</h1>
-<p class="lead">The page you are looking for has moved or no longer exists. The masjid is still at ${esc(site.address.street)}.</p>
+  section(`<div class="container--narrow prose stack"><p class="eyebrow">404</p><h1>${esc(COPY.notFound?.h1 || '')}</h1>
+<p class="lead">${rich('', COPY.notFound?.lead)}</p>
 <p class="cluster"><a class="button button--primary" href="${url('')}">Home</a> <a class="button button--secondary" href="${url('', 'programs')}">Programs &amp; Events</a> <a class="button button--ghost" href="${url('', 'contact')}">Contact us</a></p></div>`),
   { file: join(OUT, '404.html'), notFound: true, exclude: true });
 

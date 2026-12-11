@@ -35,18 +35,80 @@ test('missing Maghrib renders a dash, not a failure or a guess', () => {
 });
 const iqamah = { fajr: at(6, 30), dhuhr: at(12, 30), asr: at(14, 45),
   maghrib: at(16, 50), isha: at(18, 30) };
-test('iqamah unpublished, partial, all-null or stale = adhan-only', () => {
+test('iqamah unpublished, partial or all-null = adhan-only; coverage is the only gate', () => {
   assert.equal(T.classify({ adhanToday: good, iqamahToday: null }), 'adhan-only');
+  assert.equal(T.classify({ adhanToday: good, iqamahToday: iqamah }), 'ok');
+  // No approval-age gate: a stray old approvedAt changes nothing either way.
   assert.equal(T.classify({ adhanToday: good, iqamahToday: iqamah,
-    approvedAt: '2026-09-01', nowMs: Date.parse('2026-12-10') }), 'adhan-only');
-  assert.equal(T.classify({ adhanToday: good, iqamahToday: iqamah,
-    approvedAt: '2026-12-01', nowMs: Date.parse('2026-12-10') }), 'ok');
+    approvedAt: '2025-01-01', nowMs: Date.parse('2026-12-10') }), 'ok');
   // All five finite or it is not published: one null, one absent, all null.
   for (const partial of [{ ...iqamah, isha: null }, { fajr: at(6, 30) },
       { fajr: null, dhuhr: null, asr: null, maghrib: null, isha: null }, {}]) {
-    assert.equal(T.classify({ adhanToday: good, iqamahToday: partial,
-      approvedAt: '2026-12-01', nowMs: Date.parse('2026-12-10') }), 'adhan-only');
+    assert.equal(T.classify({ adhanToday: good, iqamahToday: partial }), 'adhan-only');
   }
+});
+const period = (from, to, over = {}) => ({ from, to, fajr: '06:30', dhuhr: '12:30',
+  asr: '14:45', maghrib: '16:50', isha: '18:30', ...over });
+test('panel periods expand to days, inclusive, 24-hour Toronto times', () => {
+  const days = T.expandIqamahPeriods([period('2026-12-16', '2026-12-31', { fajr: '06:45' }),
+    period('2026-12-01', '2026-12-15')]); // panel order need not be sorted
+  assert.equal(Object.keys(days).length, 31);
+  assert.equal(days[day].fajr, at(6, 30)); assert.equal(days[day].isha, at(18, 30));
+  assert.equal(days['2026-12-15'].fajr, T.zonedEpoch('2026-12-15', 6, 30));
+  assert.equal(days['2026-12-16'].fajr, T.zonedEpoch('2026-12-16', 6, 45)); // next period
+  assert.equal(T.classify({ adhanToday: good, iqamahToday: days[day] }), 'ok');
+  // Empty/absent periods are unpublished — no fetch, no cache, no guess.
+  for (const none of [[], undefined, null, 'nonsense'])
+    assert.equal(Object.keys(T.expandIqamahPeriods(none)).length, 0);
+  // Bounds clamp the days built to the months on screen.
+  const clamped = T.expandIqamahPeriods([period('2026-11-01', '2027-03-31')],
+    '2026-12-01', T.monthEnd('2027-01'));
+  assert.equal(Object.keys(clamped).length, 62);
+  assert.ok(clamped['2026-12-01'] && clamped['2027-01-31'] && !clamped['2027-02-01']);
+});
+test('coverage, not age: advance months publish, run-out periods stop', () => {
+  // Entered months ahead, covering a future February whole: kept, complete,
+  // and 'ok' the day it covers — the 31-day gate would have rejected it.
+  const days = T.expandIqamahPeriods([period('2027-02-01', '2027-02-28')]);
+  assert.equal(T.completeMonth(days, '2027-02', ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha']), true);
+  assert.equal(T.classify({ adhanToday: good, iqamahToday: days['2027-02-10'] }), 'ok');
+  assert.equal(days[day], undefined); // but it does not cover today
+  assert.equal(T.classify({ adhanToday: good, iqamahToday: days[day] }), 'adhan-only');
+  const ranOut = T.expandIqamahPeriods([period('2026-11-01', '2026-11-30')]);
+  assert.equal(T.classify({ adhanToday: good, iqamahToday: ranOut[day] }), 'adhan-only');
+});
+test('malformed or overlapping periods are skipped whole, valid ones stand', () => {
+  const days = T.expandIqamahPeriods([
+    period('2026-12-01', '2026-12-15'),
+    period('2026-12-10', '2026-12-20', { fajr: '05:00' }),   // overlaps: first stands
+    period('2026-12-16', '2026-12-31', { isha: '07:30' }),   // Isha AM / out of order
+    period('2027-02-01', '2027-02-30'),                       // unreal date
+    period('2027-03-10', '2027-03-01'),                       // reversed
+    period('2027-04-01', '2027-04-30', { fajr: '6:30' }),    // not strict HH:MM
+    period('2027-05-01', '2027-05-31', { fajr: '13:00', dhuhr: '13:30' }), // Fajr PM
+    period('2027-06-01', '2027-06-30', { asr: '12:30' }),    // not strictly increasing
+    null, { from: '2027-07-01' },
+  ]);
+  assert.deepEqual(Object.keys(days).sort(),
+    Array.from({ length: 15 }, (_, i) => '2026-12-' + String(i + 1).padStart(2, '0')));
+  assert.equal(days[day].fajr, at(6, 30)); // never the overlapping 05:00
+});
+test('a period across the DST change keeps its wall-clock times', () => {
+  const days = T.expandIqamahPeriods([period('2027-03-13', '2027-03-15')]); // springs forward Mar 14
+  assert.match(T.fmt(days['2027-03-13'].fajr), /6:30/);
+  assert.match(T.fmt(days['2027-03-15'].fajr), /6:30/);
+  assert.equal(days['2027-03-15'].fajr - days['2027-03-13'].fajr, 47 * 3600); // one hour lost
+});
+test('monthly PDF iqamah only for a complete panel month', () => {
+  const whole = T.expandIqamahPeriods([period('2026-12-01', '2026-12-31')]);
+  const choice = T.monthlyChoice({ status: 'ok', today: day,
+    adhan: { [day]: good }, iqamah: whole });
+  assert.equal(choice.iqamah, true); assert.equal(choice.rows.length, 31);
+  assert.match(choice.rows[9].cells[1], /6:30/); // iqamah Fajr, not 6:07 adhan
+  const gappy = T.expandIqamahPeriods([period('2026-12-01', '2026-12-30')]);
+  const fallback = T.monthlyChoice({ status: 'ok', today: day,
+    adhan: { [day]: good }, iqamah: gappy });
+  assert.equal(fallback.iqamah, false); assert.equal(fallback.partial, true);
 });
 test('only a complete valid month counts (cache + PDF label)', () => {
   const month = {};
@@ -78,7 +140,7 @@ test('failure retry backoff: 2 min up to a 5 min cap', () => {
   assert.equal(T.nextRetryMs(270000), 300000);
   assert.equal(T.nextRetryMs(300000), 300000);
 });
-test('both sources down = unavailable, never stale times', () => {
+test('adhan down = unavailable, never stale times', () => {
   assert.equal(T.classify({ adhanToday: null, iqamahToday: null }), 'unavailable');
   assert.equal(T.classify({}), 'unavailable');
 });
@@ -91,6 +153,9 @@ test('parseTime accepts 12h and 24h in Toronto time', () => {
   assert.equal(T.parseTime('6:07 PM', day), at(18, 7));
   assert.equal(T.parseTime('18:07', day), at(18, 7));
   assert.equal(T.parseTime('nonsense', day), null);
+  assert.equal(T.parseTime('24:00', day), null);
+  assert.equal(T.parseTime('13:00 PM', day), null);
+  assert.equal(T.parseTime(null, day), null);
 });
 test('monthly PDF: real one-page PDF, 31 rows, exact xref, no invented fields', () => {
   const rows = Array.from({ length: 31 }, (_, i) => ({ key: '2026-12-' + String(i + 1).padStart(2, '0'),
@@ -106,4 +171,44 @@ test('monthly PDF: real one-page PDF, 31 rows, exact xref, no invented fields', 
   assert.equal(pdf.slice(xref, xref + 4), 'xref');
   for (const [, off] of pdf.slice(xref).matchAll(/^(\d{10}) 00000 n/gm))
     assert.match(pdf.slice(Number(off)), /^\d 0 obj\n/);
+});
+
+/* Full load() against the generator contract: adhan fetched, iqamah read
+   only from TIC_CONFIG.iqamahPeriods. Adhan fixture is built for whatever
+   month the code asks for, so the test holds on any date. */
+function loadPrayer(iqamahPeriods) {
+  const urls = [];
+  const window = { TIC_CONFIG: { iqamahPeriods } };
+  vm.runInContext(code, vm.createContext({
+    window, console, setTimeout, clearTimeout, setInterval: () => 0, clearInterval,
+    localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
+    document: { readyState: 'complete', addEventListener: () => {},
+      querySelector: () => null, querySelectorAll: () => [] },
+    fetch: (url) => {
+      urls.push(url);
+      const [, y, m] = url.match(/year=(\d+)&month=(\d+)/).map(Number);
+      const last = new Date(Date.UTC(y, m, 0)).getUTCDate();
+      const days = Array.from({ length: last }, (_, i) => {
+        const atUtc = (h, min) => ({ timestamp: Date.UTC(y, m - 1, i + 1, h, min) / 1000 });
+        return { date: `${y}-${String(m).padStart(2, '0')}-${String(i + 1).padStart(2, '0')}`,
+          times: { fajr: atUtc(11, 7), sunrise: atUtc(12, 45), dhuhr: atUtc(17, 15),
+            asr: atUtc(19, 30), maghrib: atUtc(21, 44), isha: atUtc(23, 7) } };
+      });
+      return Promise.resolve({ ok: true, json: () => Promise.resolve({ data: { days } }) });
+    },
+  }));
+  return { window, urls };
+}
+test('load(): panel periods publish iqamah; empty = adhan-only, Railway never called', async () => {
+  const empty = loadPrayer([]);
+  const s0 = await empty.window.TICPrayer.ready;
+  assert.equal(s0.status, 'adhan-only');
+  assert.equal(Object.keys(s0.iqamah).length, 0);
+  assert.ok(empty.urls.length >= 1 && empty.urls.every((u) => u.includes('azan.quran.et')),
+    'only adhan is fetched: ' + empty.urls.join(' '));
+  const covered = loadPrayer([period(s0.today, s0.today)]);
+  const s1 = await covered.window.TICPrayer.ready;
+  assert.equal(s1.status, 'ok');
+  assert.match(T.fmt(s1.iqamah[s1.today].fajr), /6:30/);
+  assert.ok(covered.urls.every((u) => !/railway/i.test(u)));
 });

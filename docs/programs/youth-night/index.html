@@ -21,16 +21,16 @@
  * clears it and returns to real time. No param + no stored preview is
  * always the real Toronto theme; storage being unavailable never breaks
  * a page, it only means the preview cannot persist.
- * TEMPORARY FORCE_THEME below outranks all of that while it is set. */
+ * FORCE_THEME below outranks all of that while it is set; null is normal. */
 (function () {
   'use strict';
   var THEMES = ['night', 'dawn', 'day', 'dusk'], current = null;
   var STORAGE_KEY = 'tic-theme-override';
-  /* TEMPORARY (user request Dec 10, 2026): force this same site to day
-   * on every page/refresh/click, ignoring real time, ?theme= and stored
-   * previews, until he says bring it back to normal. To restore normal:
-   * change 'day' to null on this one line. Prayer/headline stay real. */
-  var FORCE_THEME = 'day';
+  /* Normal real time (user, Dec 10, 2026: bring it to normal, ending the
+   * temporary forced-day preview). Setting a theme name here would force
+   * it on every page/refresh/click, ignoring real time, ?theme= and
+   * stored previews; null lets Toronto's sun decide. */
+  var FORCE_THEME = null;
   function themeParam(search) { // a valid theme, 'auto', or null
     var m = /(?:^|[?&])theme=([^&#]*)/.exec(String(search || ''));
     if (!m) return null;
@@ -150,7 +150,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri+Quran&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&amp;family=Noto+Naskh+Arabic:wght@400;500;600&amp;display=swap">
-<link rel="stylesheet" href="../../assets/css/site.css?v=37234af5e9">
+<link rel="stylesheet" href="../../assets/css/site.css?v=5ae3c6deee">
 <noscript><style>
 [data-prayer-loading],[data-prayer-skeleton],[data-hero-skeleton],[data-prayer-table],
 [data-monthly-download],[data-monthly-download-status],.filter-bar,.nav-more__button{display:none!important}
@@ -164,7 +164,7 @@ align-items:center;gap:2px 10px;box-shadow:none}
 .nav-more__rest{margin:0;padding:0;border:0}
 .nav-more__phone{margin:0}
 </style></noscript>
-<script>window.TIC_CONFIG = {"forms":{"contactEmail":"info@torontoislamiccentre.com","endpoint":""},"launch":{"enabled":false,"siteUrl":"https://torontoislamiccentre.com"},"prayer":{"adhanUrl":"https://azan.quran.et/v1/monthly?lat=43.6663\u0026lng=-79.3857\u0026method=NorthAmerica\u0026madhab=shafi\u0026fajr_angle=15.0\u0026isha_angle=15.0\u0026timezone=America%2FToronto","iqamahBaseUrl":"https://iqamah-api-production.up.railway.app"}};</script>
+<script>window.TIC_CONFIG = {"forms":{"contactEmail":"info@torontoislamiccentre.com","endpoint":""},"launch":{"enabled":false,"siteUrl":"https://torontoislamiccentre.com"},"prayer":{"adhanUrl":"https://azan.quran.et/v1/monthly?lat=43.6663\u0026lng=-79.3857\u0026method=NorthAmerica\u0026madhab=shafi\u0026fajr_angle=15.0\u0026isha_angle=15.0\u0026timezone=America%2FToronto"},"headlines":{"asr":{"source":"Sahih al-Bukhari 574","text":"Whoever prays the two cool prayers (‘Asr and Fajr) will go to Paradise."},"dhuhr":{"source":"Sahih al-Bukhari 615","text":"If they knew the reward of the Zuhr prayer in the early moments of its stated time, they would race for it."},"fajr":{"source":"Sahih Muslim 725a","text":"The two rak’ahs at dawn are better than this world and what it contains."},"isha":{"source":"Sahih Muslim 656a","text":"He who observed the ‘Isha’ prayer in congregation, it was as if he prayed up to midnight."},"maghrib":{"source":"Qur’an 2:152","text":"So remember Me; I will remember you. And be grateful to Me and do not deny Me."}},"iqamahPeriods":[]};</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Toronto Islamic Centre","description":"Five daily prayers, Qur'an classes, youth programs and community events at 817 Yonge St. A masjid built by the community, owned by the community.","email":"info@torontoislamiccentre.com","telephone":"(647) 350-4262","address":{"@type":"PostalAddress","streetAddress":"817 Yonge St","addressLocality":"Toronto","addressRegion":"ON","postalCode":"M4W 2G9","addressCountry":"CA"},"sameAs":["https://instagram.com/TICmasjid","https://youtube.com/@TICmasjid","https://tiktok.com/@TICmasjid"]}</script>
 </head>
 <body class="">
@@ -228,7 +228,7 @@ align-items:center;gap:2px 10px;box-shadow:none}
 <div><p class="footer__heading">The weekly bulletin</p><p>Prayer changes, programs and announcements.</p>
 <p class="notice" id="footer-bulletin-email-notice"><strong>Online signup is not connected yet</strong> — nothing entered here is sent or saved. Call (647) 350-4262 or email info@torontoislamiccentre.com instead.</p>
 <noscript><p class="notice">This form also needs JavaScript, which is off in your browser. Call (647) 350-4262 or email info@torontoislamiccentre.com instead.</p></noscript>
-<form class="form bulletin-form" method="post" data-tic-form="bulletin" data-contact-email="info@torontoislamiccentre.com" data-contact-phone="(647) 350-4262" novalidate>
+<form class="form bulletin-form" method="post" data-tic-form="bulletin" data-success-message="Thank you — we have your details." data-contact-email="info@torontoislamiccentre.com" data-contact-phone="(647) 350-4262" novalidate>
 <div class="field"><label class="field__label" for="footer-bulletin-email">Email address <span class="required-mark" aria-hidden="true">*</span></label>
 <input id="footer-bulletin-email" name="Email" type="email" required autocomplete="email" placeholder="Email address">
 <p class="field__error" data-field-error hidden></p></div>
@@ -242,8 +242,8 @@ align-items:center;gap:2px 10px;box-shadow:none}
 </div></footer>
 
 <script src="../../assets/js/tic-fluid-type.js?v=50f9112411" defer></script>
-<script src="../../assets/js/tic-prayer.js?v=a45610924c" defer></script>
-<script src="../../assets/js/tic-headline.js?v=9663bf169d" defer></script>
+<script src="../../assets/js/tic-prayer.js?v=ad9098a153" defer></script>
+<script src="../../assets/js/tic-headline.js?v=c1393f9601" defer></script>
 <script src="../../assets/js/tic-theme.js?v=77148d1147" defer></script>
 <script src="../../assets/js/tic-hero-sky.js?v=b533b16bef" defer></script>
 <script src="../../assets/js/tic-loan-figures.js?v=c2db2dc7bd" defer></script>

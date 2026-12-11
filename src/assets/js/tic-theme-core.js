@@ -16,16 +16,16 @@
  * clears it and returns to real time. No param + no stored preview is
  * always the real Toronto theme; storage being unavailable never breaks
  * a page, it only means the preview cannot persist.
- * TEMPORARY FORCE_THEME below outranks all of that while it is set. */
+ * FORCE_THEME below outranks all of that while it is set; null is normal. */
 (function () {
   'use strict';
   var THEMES = ['night', 'dawn', 'day', 'dusk'], current = null;
   var STORAGE_KEY = 'tic-theme-override';
-  /* TEMPORARY (user request Dec 10, 2026): force this same site to day
-   * on every page/refresh/click, ignoring real time, ?theme= and stored
-   * previews, until he says bring it back to normal. To restore normal:
-   * change 'day' to null on this one line. Prayer/headline stay real. */
-  var FORCE_THEME = 'day';
+  /* Normal real time (user, Dec 10, 2026: bring it to normal, ending the
+   * temporary forced-day preview). Setting a theme name here would force
+   * it on every page/refresh/click, ignoring real time, ?theme= and
+   * stored previews; null lets Toronto's sun decide. */
+  var FORCE_THEME = null;
   function themeParam(search) { // a valid theme, 'auto', or null
     var m = /(?:^|[?&])theme=([^&#]*)/.exec(String(search || ''));
     if (!m) return null;

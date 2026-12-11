@@ -35,14 +35,19 @@
  *   button downloads a one-page PDF (iqamah if published, else adhan
  *   labelled as adhan), and stays disabled if the source is down.
  * CSS expected in the site stylesheet: .is-next highlight, skeleton blocks.
- * Config: window.TIC_CONFIG.prayer {adhanUrl, iqamahBaseUrl}, injected by
- * the generator from src/config/site.config.json; safe public defaults below.
+ * Config: window.TIC_CONFIG.prayer {adhanUrl}, injected by the generator
+ * from src/config/site.config.json (safe public default below), plus
+ * window.TIC_CONFIG.iqamahPeriods, inlined from src/data/iqamah.json:
+ * admin-panel date ranges [{from, to, fajr, dhuhr, asr, maghrib, isha}]
+ * with 24-hour HH:MM times. The panel is the ONLY iqamah source — the
+ * unverified Railway API is not called, and no iqamah is cached; empty
+ * periods mean unpublished.
  *
- * IF A SOURCE IS DOWN: iqamah down/unpublished/stale -> adhan only, the
- * "not been published yet" sentence ONCE in the prayer-table notice (the
- * hero just shows the adhan time), and the countdown counts to that adhan
- * and is labelled Adhan. Both down ->
- * skeleton/error state, never an old time or date. Invalid adhan -> the
+ * IF A SOURCE IS DOWN: iqamah unpublished or not covering today -> adhan
+ * only, the "not been published yet" sentence ONCE in the prayer-table
+ * notice (the hero just shows the adhan time), and the countdown counts
+ * to that adhan and is labelled Adhan. Adhan down -> skeleton/error
+ * state, never an old time or date. Invalid adhan -> the
  * table and card times are not rendered and the failed rule is logged.
  * Exposes window.TICPrayer.ready (Promise) and .state for tic-hero-sky.js.
  */
@@ -59,7 +64,7 @@
     '&timezone=America%2FToronto';
   var AZAN_SIG = 'azan-v3|43.6663|-79.3857|NorthAmerica|shafi|15.0|15.0|' +
     'middleofthenight|nearest|' + TZ;
-  var state = { status: 'loading', adhan: {}, iqamah: {}, approvedAt: null };
+  var state = { status: 'loading', adhan: {}, iqamah: {} };
   window.TICPrayer = { state: state, ready: null };
 
   function $(s, r) { return (r || document).querySelector(s); }
@@ -174,48 +179,71 @@
     });
   }
 
-  /* ---- Iqamah. The Railway response shape is not in any spec and could
-     not be verified while this was written, so this parser accepts the
-     obvious shapes: an array, or data/items/rows/days/schedule; a row date
-     in date/day; a prayer as "16:46", "4:46 PM", an ISO string, or an
-     object with timestamp/time/local/local24. Confirm against the live
-     app once before launch and delete the aliases it does not use. ---- */
+  /* ---- Iqamah. The admin panel is the only source: date ranges from
+     src/data/iqamah.json, inlined as TIC_CONFIG.iqamahPeriods, e.g.
+     {from:'2026-12-01', to:'2026-12-15', fajr:'06:30', ..., isha:'19:30'}
+     with 24-hour HH:MM times. The old Railway API (shape never verified)
+     is not called at all — empty periods mean unpublished, never a
+     fetch, a cache, or a guess. scripts/validate-data.mjs gates panel
+     saves in CI; the checks here mirror it so a bad inline can still
+     never publish a wrong time. Fridays need nothing special: periods
+     carry Dhuhr, and events() already swaps in the Jumu'ah sittings. */
+  /* "06:30" / "18:07" / Jumu'ah markup's "12:30 PM" -> epoch seconds on
+     that Toronto date, DST included. Anything else is null. */
   function parseTime(v, key) {
-    if (v == null || v === '') return null;
-    if (typeof v === 'object') {
-      if (isFinite(v.timestamp)) return Number(v.timestamp);
-      return parseTime(v.time || v.local24 || v.local, key);
-    }
-    if (typeof v === 'number') return v > 1e11 ? Math.round(v / 1000) : v;
-    var s = String(v).trim();
-    if (/^\d{4}-\d{2}-\d{2}T/.test(s)) { var t = Date.parse(s); return isNaN(t) ? null : Math.round(t / 1000); }
-    var m = s.match(/^(\d{1,2}):(\d{2})(?::\d{2})?\s*([AaPp][Mm])?$/);
+    if (typeof v !== 'string') return null;
+    var m = v.trim().match(/^(\d{1,2}):([0-5]\d)\s*([AaPp][Mm])?$/);
     if (!m) return null;
     var hh = Number(m[1]);
-    if (m[3]) { var pm = /p/i.test(m[3]); hh = hh % 12 + (pm ? 12 : 0); }
+    if (m[3]) {
+      if (hh < 1 || hh > 12) return null;
+      hh = hh % 12 + (/p/i.test(m[3]) ? 12 : 0);
+    } else if (hh > 23) return null;
     return zonedEpoch(key, hh, Number(m[2]));
   }
-  function iqamahRange(ym) {
+  function realDate(key) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(key || '')) return false;
+    var a = key.split('-').map(Number);
+    var d = new Date(Date.UTC(a[0], a[1] - 1, a[2]));
+    return d.getUTCFullYear() === a[0] && d.getUTCMonth() === a[1] - 1 &&
+      d.getUTCDate() === a[2];
+  }
+  /* Periods -> { 'YYYY-MM-DD': {fajr..isha epoch seconds} }, inclusive
+     both ends, each day parsed in its own Toronto offset (a range across
+     a DST change keeps its wall-clock times). A period is skipped whole
+     when it is malformed — unreal or reversed dates, a time that is not
+     strict 24-hour HH:MM, times not strictly increasing, Fajr not AM,
+     Isha not PM — or when it overlaps an earlier accepted period (the
+     validator rejects all of these in CI; skipping, not merging, means
+     one bad advance period can never kill or corrupt today's). Optional
+     start/end clamp the days built: load() asks only for the months on
+     screen, so a far-future range costs nothing and is never rejected
+     for its age or distance. */
+  function expandIqamahPeriods(periods, start, end) {
+    var days = {}, acceptedTo = null;
+    if (!Array.isArray(periods)) return days;
+    periods.slice().sort(function (a, b) {
+      return String((a || {}).from).localeCompare(String((b || {}).from));
+    }).forEach(function (p) {
+      if (!p || !realDate(p.from) || !realDate(p.to) || p.from > p.to) return;
+      var times = PRAYERS.map(function (k) { return p[k]; });
+      if (!times.every(function (v) { return /^([01]\d|2[0-3]):[0-5]\d$/.test(v || ''); })) return;
+      if (times.some(function (v, i) { return i && v <= times[i - 1]; })) return;
+      if (p.fajr >= '12:00' || p.isha < '12:00') return;
+      if (acceptedTo && p.from <= acceptedTo) return; // overlap: first stands
+      acceptedTo = p.to;
+      var key = start && p.from < start ? start : p.from;
+      var last = end && p.to > end ? end : p.to;
+      for (; key <= last; key = addDays(key, 1)) {
+        days[key] = {};
+        PRAYERS.forEach(function (k) { days[key][k] = parseTime(p[k], key); });
+      }
+    });
+    return days;
+  }
+  function monthEnd(ym) {
     var a = ym.split('-').map(Number);
-    var last = new Date(Date.UTC(a[0], a[1], 0)).getUTCDate();
-    var base = String(window.TIC_SCHEDULE_API || CFG.iqamahBaseUrl || 'https://iqamah-api-production.up.railway.app').replace(/\/$/, '');
-    return fetchJSON(base + '/api/iqamah?from=' + ym + '-01&to=' + ym + '-' + pad(last))
-      .then(function (j) {
-        var rows = Array.isArray(j) ? j : (j.data || j.items || j.rows || j.days || j.schedule || []);
-        var days = {}, approved = j.approved_at || j.approvedAt || j.as_of || j.asof || null;
-        (Array.isArray(rows) ? rows : []).forEach(function (r) {
-          var key = String(r.date || r.day || '').slice(0, 10);
-          if (!/^\d{4}-\d{2}-\d{2}$/.test(key)) return;
-          if (r.approved === false || (r.status && !/approved/i.test(r.status))) return;
-          var src = r.times || r.iqamah || r;
-          days[key] = {};
-          PRAYERS.forEach(function (k) {
-            days[key][k] = parseTime(src[k] != null ? src[k] : src[k === 'dhuhr' ? 'zuhr' : k], key);
-          });
-          approved = approved || r.approved_at || r.approvedAt || null;
-        });
-        return { days: days, approvedAt: approved };
-      });
+    return ym + '-' + pad(new Date(Date.UTC(a[0], a[1], 0)).getUTCDate());
   }
 
   /* Sanity check, pipeline §5. A missing time is not a failed check: that
@@ -294,19 +322,20 @@
     return 'in ' + Math.floor(mins / 60) + ' h ' + pad(mins % 60) + ' min';
   }
 
-  /* Pure state classification (unit-tested). Both sources down or no
-     adhan for today -> 'unavailable'; invalid adhan -> 'error'; adhan
-     fine but today's iqamah missing, partial (any of the five null or
-     absent), or approved over 31 days ago -> 'adhan-only'
-     (unpublished, with its notice); only all five finite iqamah times
-     for today are 'ok'. An all-null row is not a published schedule. */
+  /* Pure state classification (unit-tested). No adhan for today ->
+     'unavailable'; invalid adhan -> 'error'; adhan fine but today's
+     iqamah missing or partial (any of the five null or absent) ->
+     'adhan-only' (unpublished, with its notice); all five finite iqamah
+     times covering today are 'ok'. Coverage is the only staleness test:
+     the old 31-day approval-age gate is gone, so a month entered in the
+     panel well in advance publishes the day it starts covering, and a
+     period that has run out simply stops covering. An all-null row is
+     not a published schedule. */
   function classify(o) {
     o = o || {};
     if (!o.adhanToday) return 'unavailable';
     if (validate(o.adhanToday)) return 'error';
-    var stamp = o.approvedAt && Date.parse(o.approvedAt);
-    var stale = stamp && (o.nowMs == null ? Date.now() : o.nowMs) - stamp > 31 * 864e5;
-    return completePrayers(o.iqamahToday) && !stale ? 'ok' : 'adhan-only';
+    return completePrayers(o.iqamahToday) ? 'ok' : 'adhan-only';
   }
   /* Failure backoff (unit-tested): 2 min, 3, 4.5, then every 5 min. */
   function nextRetryMs(ms) { return Math.min(300000, Math.round(ms * 1.5)); }
@@ -408,8 +437,7 @@
           var pdf = monthlyPdf(monthly.rows, { today: state.today,
             title: kind + ' times - ' + monthName(state.today) + ' - 817 Yonge St, Toronto',
             source: monthly.iqamah
-              ? "Source: the centre's approved iqamah schedule" +
-                (state.approvedAt ? ', approved ' + String(state.approvedAt).slice(0, 10) : '') + '.'
+              ? "Source: the centre's published iqamah schedule."
               : 'Source: calculated adhan (azan.quran.et, NorthAmerica, Toronto). ' +
                 (monthly.partial ? 'A complete iqamah month is not published yet.'
                                  : 'Iqamah not published yet.'),
@@ -476,10 +504,10 @@
     });
     show('[data-prayer-state]', unpublished);
     setText('[data-hero-state]', ''); show('[data-hero-state]', false);
-    var asof = !unpublished && state.approvedAt
-      ? 'Iqamah times as approved on ' + String(state.approvedAt).slice(0, 10) : '';
-    setText('[data-prayer-asof],[data-hero-asof]', asof);
-    show('[data-prayer-asof],[data-hero-asof]', !!asof); // markup may ship them hidden
+    /* Panel periods carry no approval date, so the as-of hooks stay
+       empty rather than inventing one. */
+    setText('[data-prayer-asof],[data-hero-asof]', '');
+    show('[data-prayer-asof],[data-hero-asof]', false);
 
     var now = Date.now() / 1000;
     var list = events(today).concat(events(state.tomorrow));
@@ -542,27 +570,20 @@
         Object.assign(state.adhan, r.days);
       });
     });
-    var iqamah = Promise.all(months.map(function (m) { return iqamahRange(m); }))
-      .then(function (all) {
-        all.forEach(function (r) {
-          Object.assign(state.iqamah, r.days);
-          state.approvedAt = state.approvedAt || r.approvedAt;
-        });
-        if (completePrayers(state.iqamah[state.today])) cache('tic-iqamah-v1',
-          { days: state.iqamah, approvedAt: state.approvedAt });
-      }).catch(function (e) {
-        console.warn('[TIC prayer] iqamah unavailable:', e);
-        var hit = cache('tic-iqamah-v1');           // outage fallback only
-        if (hit && hit.days && completePrayers(hit.days[state.today])) { // all five, today
-          state.iqamah = hit.days; state.approvedAt = hit.approvedAt;
-        }
-      });
-    return Promise.all([adhan, iqamah]).then(function () {
+    /* Panel iqamah, synchronous and replaced outright on every load
+       (midnight included): only the months on screen are expanded, empty
+       periods are simply unpublished, and the retired Railway cache is
+       dropped unread so no old schedule can resurface. */
+    dropCache('tic-iqamah-v1');
+    state.iqamah = expandIqamahPeriods((window.TIC_CONFIG || {}).iqamahPeriods,
+      months[0] + '-01', monthEnd(months[months.length - 1]));
+    return adhan.then(function () {
       var ad = state.adhan[state.today];
-      state.status = classify({ adhanToday: ad, iqamahToday: state.iqamah[state.today],
-        approvedAt: state.approvedAt });
+      state.status = classify({ adhanToday: ad, iqamahToday: state.iqamah[state.today] });
       if (state.status === 'error') console.error('[TIC prayer] validation failed:', validate(ad));
-      if (state.status === 'adhan-only') state.iqamah = {};
+      /* Adhan-only keeps the covered days: expansion only ever builds
+         complete days, so a period starting tomorrow can still be the
+         next prayer after tonight's Isha while today stays adhan. */
       render();
       if (!state.timer) state.timer = setInterval(function () {
         if (dayKey() !== state.today) start(); else render();
@@ -599,6 +620,7 @@
     addDays: addDays, monthlyRows: monthlyRows, monthlyPdf: monthlyPdf, longDate: longDate,
     completePrayers: completePrayers, completeMonth: completeMonth,
     completeAdhanMonth: completeAdhanMonth, monthlyChoice: monthlyChoice,
+    expandIqamahPeriods: expandIqamahPeriods, monthEnd: monthEnd,
     nextRetryMs: nextRetryMs };
   window.TICPrayer.ready = document.readyState === 'loading'
     ? new Promise(function (res) { document.addEventListener('DOMContentLoaded', function () { res(start()); }); })

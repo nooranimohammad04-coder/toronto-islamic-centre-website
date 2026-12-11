@@ -8,11 +8,9 @@ const refine = readFileSync(new URL('../src/assets/js/tic-theme.js', import.meta
 
 /* Load the exact files the browser runs: core inline in <head>, then the
    deferred refinement. Fresh context per scenario, like prayer.test.mjs. */
-/* Shipped source currently has TEMPORARY FORCE_THEME='day'. Real-time
-   and preview tests load the same code with that one line set to null,
-   exactly the later revert; the forced test loads it verbatim. */
-const normalCore = core.replace(/var FORCE_THEME = '[^']*';/, 'var FORCE_THEME = null;');
-function load(search = '', prayer = null, sessionStorage = undefined, source = normalCore) {
+/* Shipped source is normal real time (FORCE_THEME = null, user Dec 10,
+   2026), so every test loads it verbatim. */
+function load(search = '', prayer = null, sessionStorage = undefined, source = core) {
   const window = prayer ? { TICPrayer: prayer } : {};
   const document = { documentElement: { dataset: {}, style: {} },
     addEventListener: () => {}, hidden: false };
@@ -162,22 +160,27 @@ test('adhan sunrise/Maghrib refine the theme; stale or down = solar', () => {
   assert.equal(t.update(t._test.prayerSun(ms), ms), 'night'); // solar still flips it
 });
 
-test('TEMPORARY shipped FORCE_THEME: same site stays day everywhere', () => {
-  assert.match(core, /var FORCE_THEME = 'day';/); // one-line revert: null
-  assert.notEqual(normalCore, core);
+test('shipped FORCE_THEME is null: normal Toronto real time everywhere', () => {
+  assert.match(core, /var FORCE_THEME = null;/);
   const prayer = { state: { status: 'ok', today: '2026-12-10',
     adhan: { '2026-12-10': { sunrise: sr, maghrib: ss } } },
     ready: Promise.resolve() };
-  // Plain page, stored night, explicit night/auto, prayer refinement:
-  // none may move it while the flag is set.
-  for (const [search, store] of [['', tab()], ['', tab({ 'tic-theme-override': 'night' })],
-      ['?theme=night', tab()], ['?theme=auto', tab()]]) {
-    const { T: t, document } = load(search, prayer, store, core);
-    assert.equal(t.forceTheme, 'day');
-    assert.equal(t.override, 'day'); // theme refinement + hero disc key off this
-    assert.equal(document.documentElement.dataset.theme, 'day');
-    assert.equal(document.documentElement.style.colorScheme, 'light');
-    assert.equal(t.update({ sunrise: sr, sunset: ss }, (ss + 7200) * 1000), 'day');
-    assert.equal(t.update(null, Date.parse('2026-12-10T08:00:00Z')), 'day');
-  }
+  // Plain page, verbatim shipped code: nothing forced, the sun decides,
+  // and the prayer refinement may move it.
+  const { T: t, document } = load('', prayer, tab(), core);
+  assert.equal(t.forceTheme, null);
+  assert.equal(t.override, null);
+  assert.equal(t.update(null, Date.parse('2026-12-10T08:00:00Z')), 'night'); // 3 AM EST
+  assert.equal(document.documentElement.style.colorScheme, 'dark');
+  assert.equal(t.update(null, Date.parse('2026-12-10T17:00:00Z')), 'day');   // noon EST
+  assert.equal(document.documentElement.style.colorScheme, 'light');
+  assert.equal(t.update({ sunrise: sr, sunset: ss }, (ss + 7200) * 1000), 'night');
+  // Only an explicit ?theme= preview (or one stored in this tab) overrides,
+  // and ?theme=auto hands the site straight back to real time.
+  assert.equal(load('?theme=day', null, tab(), core).T.override, 'day');
+  const store = tab({ 'tic-theme-override': 'day' });
+  assert.equal(load('', null, store, core).T.override, 'day');
+  const auto = load('?theme=auto', null, store, core);
+  assert.equal(auto.T.override, null);
+  assert.equal(auto.T.update(null, Date.parse('2026-12-10T08:00:00Z')), 'night');
 });

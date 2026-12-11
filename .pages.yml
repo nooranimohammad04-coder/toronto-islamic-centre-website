@@ -1,0 +1,1125 @@
+# Pages CMS — Toronto Islamic Centre admin panel
+# Content only. Logo, design, routes and code are not exposed.
+# Save = real Git commit to main -> GitHub Actions rebuilds -> site live.
+# Tokens like {phoneLink} {address} {lent} are filled by the site; keep them if you want live figures.
+
+media:
+- name: images
+  label: Photos and posters
+  input: src/assets/images
+  output: assets/images
+  categories:
+  - image
+  extensions:
+  - jpg
+  - jpeg
+  - png
+  - webp
+  - avif
+  rename: safe
+  maxsize: 5MB
+content:
+- name: programs
+  label: Programs
+  type: file
+  path: src/data/programs.json
+  list: true
+  operations:
+    delete: false
+  fields:
+  - name: name
+    label: Program name
+    type: string
+    required: true
+  - name: slug
+    label: Web address ending (do not change after publishing)
+    type: string
+    required: true
+    pattern:
+      regex: ^[a-z0-9]+(?:-[a-z0-9]+)*$
+      message: Lowercase letters, numbers and hyphens only, e.g. youth-night
+  - name: draft
+    label: Draft (hidden from site)
+    type: boolean
+    default: false
+  - name: order
+    label: Order (1 = first)
+    type: number
+  - name: featured
+    label: Show on homepage (featured, in order)
+    type: boolean
+    default: false
+  - name: group
+    label: Group
+    type: select
+    required: true
+    options:
+      values:
+      - Classes
+      - Community
+      - Services
+  - name: label
+    label: Small label (e.g. Ages 5-15, Sisters 7+)
+    type: string
+  - name: teacher
+    label: Teacher
+    type: string
+  - name: days
+    label: Days
+    type: string
+  - name: times
+    label: Times
+    type: string
+  - name: details
+    label: One-line summary on cards
+    type: string
+  - name: description
+    label: Description
+    type: text
+    required: true
+  - name: audience
+    label: Who it is for
+    type: string
+  - name: actionHeading
+    label: Booking / next-step heading (optional)
+    type: string
+  - name: actionBody
+    label: Booking / next-step text (optional)
+    type: text
+  - name: arabicWord
+    label: Arabic word on artwork when no poster
+    type: string
+  - name: posterUpload
+    label: Poster (upload — replaces old poster)
+    type: image
+    options:
+      media: images
+  - name: poster
+    label: Old poster link (leave alone unless removing)
+    type: string
+  - name: registrationNote
+    label: Extra registration note (optional)
+    type: text
+- name: events
+  label: Events
+  type: file
+  path: src/data/events.json
+  list: true
+  operations:
+    delete: false
+  fields:
+  - name: name
+    label: Event name
+    type: string
+    required: true
+  - name: slug
+    label: Web address ending (do not change after publishing)
+    type: string
+    required: true
+    pattern:
+      regex: ^[a-z0-9]+(?:-[a-z0-9]+)*$
+      message: Lowercase letters, numbers and hyphens only
+  - name: draft
+    label: Draft (hidden from site)
+    type: boolean
+    default: false
+  - name: date
+    label: Date
+    type: date
+    required: true
+    options:
+      format: yyyy-MM-dd
+  - name: time
+    label: Time (e.g. 2:00-3:00 pm)
+    type: string
+  - name: location
+    label: Location
+    type: string
+  - name: kind
+    label: Kind (e.g. community)
+    type: string
+  - name: summary
+    label: One-line summary
+    type: text
+    required: true
+  - name: details
+    label: Details
+    type: text
+  - name: status
+    label: Status (leave blank, or Full)
+    type: string
+  - name: formEnabled
+    label: Registration form on
+    type: boolean
+    default: false
+  - name: capacity
+    label: Capacity
+    type: number
+  - name: registered
+    label: Registered so far (you maintain this number)
+    type: number
+  - name: registrationNote
+    label: Registration note
+    type: string
+  - name: arrivalNote
+    label: Arrival note
+    type: string
+  - name: posterUpload
+    label: Poster (upload)
+    type: image
+    options:
+      media: images
+  - name: poster
+    label: Old poster link (leave alone)
+    type: string
+- name: announcements
+  label: Announcements
+  type: file
+  path: src/data/announcements.json
+  list: true
+  operations:
+    delete: false
+  fields:
+  - name: name
+    label: Headline
+    type: string
+    required: true
+  - name: slug
+    label: Web address ending
+    type: string
+    required: true
+    pattern:
+      regex: ^[a-z0-9]+(?:-[a-z0-9]+)*$
+      message: Lowercase letters, numbers and hyphens only
+  - name: draft
+    label: Draft (hidden from site)
+    type: boolean
+    default: false
+  - name: category
+    label: Category
+    type: select
+    required: true
+    options:
+      values:
+      - Prayer
+      - Programs
+      - Facility
+      - Urgent
+  - name: postedOn
+    label: Date posted
+    type: date
+    required: true
+    options:
+      format: yyyy-MM-dd
+  - name: excerpt
+    label: Short version
+    type: text
+    required: true
+  - name: body
+    label: Full text (blank line = new paragraph)
+    type: text
+    required: true
+  - name: pinned
+    label: Pin to top
+    type: boolean
+    default: false
+  - name: showOnHomepage
+    label: Show on homepage
+    type: boolean
+    default: false
+  - name: homepageTag
+    label: Homepage tag
+    type: string
+  - name: ctaLabel
+    label: Button text
+    type: string
+  - name: ctaPath
+    label: Button page on this site (e.g. prayer/)
+    type: string
+- name: videos
+  label: Khutbahs and videos
+  type: file
+  path: src/data/videos.json
+  list: true
+  operations:
+    delete: false
+  fields:
+  - name: title
+    label: Title
+    type: string
+    required: true
+  - name: slug
+    label: Web address ending
+    type: string
+    required: true
+    pattern:
+      regex: ^[a-z0-9]+(?:-[a-z0-9]+)*$
+      message: Lowercase letters, numbers and hyphens only
+  - name: draft
+    label: Draft (hidden from site)
+    type: boolean
+    default: false
+  - name: type
+    label: Type
+    type: select
+    required: true
+    options:
+      values:
+      - khutbah
+      - video
+      - recitation
+  - name: speaker
+    label: Speaker
+    type: string
+  - name: description
+    label: Description
+    type: text
+  - name: url
+    label: YouTube link
+    type: string
+    required: true
+    pattern:
+      regex: ^https://(www\.)?(youtube\.com|youtu\.be)/.+
+      message: Paste a YouTube link
+  - name: orientation
+    label: Shape (Shorts = portrait)
+    type: select
+    options:
+      values:
+      - landscape
+      - portrait
+  - name: badge
+    label: Badge (e.g. Short)
+    type: string
+  - name: thumbnailUpload
+    label: Custom thumbnail (optional upload)
+    type: image
+    options:
+      media: images
+  - name: meta
+    label: Video note (optional)
+    type: string
+- name: iqamah
+  label: Iqamah times
+  type: file
+  path: src/data/iqamah.json
+  operations:
+    delete: false
+  fields:
+  - name: periods
+    label: Iqamah periods (24-hour times, e.g. 06:15, 19:30)
+    type: object
+    list:
+      collapsible:
+        collapsed: true
+        summary: '{from} to {to}'
+    fields:
+    - name: from
+      label: From date
+      type: date
+      required: true
+      options:
+        format: yyyy-MM-dd
+    - name: to
+      label: To date
+      type: date
+      required: true
+      options:
+        format: yyyy-MM-dd
+    - name: fajr
+      label: Fajr
+      type: string
+      required: true
+      pattern:
+        regex: ^([01]\d|2[0-3]):[0-5]\d$
+        message: 24-hour time like 06:15
+    - name: dhuhr
+      label: Dhuhr
+      type: string
+      required: true
+      pattern:
+        regex: ^([01]\d|2[0-3]):[0-5]\d$
+        message: 24-hour time like 13:30
+    - name: asr
+      label: Asr
+      type: string
+      required: true
+      pattern:
+        regex: ^([01]\d|2[0-3]):[0-5]\d$
+        message: 24-hour time like 15:00
+    - name: maghrib
+      label: Maghrib
+      type: string
+      required: true
+      pattern:
+        regex: ^([01]\d|2[0-3]):[0-5]\d$
+        message: 24-hour time like 16:50
+    - name: isha
+      label: Isha
+      type: string
+      required: true
+      pattern:
+        regex: ^([01]\d|2[0-3]):[0-5]\d$
+        message: 24-hour time like 19:30
+- name: headlines
+  label: Homepage salah headlines
+  type: file
+  path: src/data/headlines.json
+  operations:
+    delete: false
+  fields:
+  - name: fajr
+    label: Fajr
+    type: object
+    fields:
+    - name: text
+      label: Text (keep short)
+      type: text
+      required: true
+    - name: source
+      label: Source
+      type: string
+      required: true
+  - name: dhuhr
+    label: Dhuhr
+    type: object
+    fields:
+    - name: text
+      label: Text (keep short)
+      type: text
+      required: true
+    - name: source
+      label: Source
+      type: string
+      required: true
+  - name: asr
+    label: Asr
+    type: object
+    fields:
+    - name: text
+      label: Text (keep short)
+      type: text
+      required: true
+    - name: source
+      label: Source
+      type: string
+      required: true
+  - name: maghrib
+    label: Maghrib
+    type: object
+    fields:
+    - name: text
+      label: Text (keep short)
+      type: text
+      required: true
+    - name: source
+      label: Source
+      type: string
+      required: true
+  - name: isha
+    label: Isha
+    type: object
+    fields:
+    - name: text
+      label: Text (keep short)
+      type: text
+      required: true
+    - name: source
+      label: Source
+      type: string
+      required: true
+- name: site
+  label: Centre, contact, loan, Jumu'ah
+  type: file
+  path: src/data/site.json
+  operations:
+    delete: false
+  fields:
+  - name: name
+    label: Centre name
+    type: string
+    required: true
+  - name: tagline
+    label: Homepage headline (fallback)
+    type: string
+    required: true
+  - name: description
+    label: Site description
+    type: text
+  - name: address
+    label: Address
+    type: object
+    fields:
+    - name: street
+      label: Street
+      type: string
+      required: true
+    - name: city
+      label: City
+      type: string
+      required: true
+    - name: province
+      label: Province
+      type: string
+      required: true
+    - name: postalCode
+      label: Postal code
+      type: string
+      required: true
+    - name: full
+      label: Full address as shown
+      type: string
+      required: true
+  - name: phoneDisplay
+    label: Phone
+    type: string
+    required: true
+  - name: email
+    label: Email
+    type: string
+    required: true
+  - name: charityNumber
+    label: Charity number
+    type: string
+  - name: officeHours
+    label: Office hours
+    type: string
+  - name: social
+    label: Social links
+    type: object
+    fields:
+    - name: instagram
+      label: Instagram
+      type: string
+    - name: youtube
+      label: YouTube
+      type: string
+    - name: tiktok
+      label: TikTok
+      type: string
+  - name: external
+    label: Donate and Free Qur'an links
+    type: object
+    fields:
+    - name: donorChoice
+      label: Donate link
+      type: string
+      required: true
+    - name: freeQuran
+      label: Free Qur'an order link
+      type: string
+      required: true
+  - name: loan
+    label: Community loan figures
+    type: object
+    fields:
+    - name: lent
+      label: Originally lent ($)
+      type: number
+      required: true
+    - name: repaid
+      label: Repaid so far ($)
+      type: number
+      required: true
+    - name: due
+      label: Next amount due ($)
+      type: number
+      required: true
+    - name: dueMonth
+      label: Due when (e.g. December 2026)
+      type: string
+      required: true
+    - name: asOf
+      label: Figures as of (e.g. 28 October 2026)
+      type: string
+      required: true
+  - name: jumuah
+    label: Jumu'ah sittings
+    type: object
+    list:
+      collapsible:
+        collapsed: false
+        summary: '{name} — khutbah {khutbah}'
+    fields:
+    - name: name
+      label: Name
+      type: string
+      required: true
+    - name: slug
+      label: ID (do not change)
+      type: string
+      required: true
+    - name: order
+      label: Order
+      type: number
+    - name: speaker
+      label: Speaker
+      type: string
+    - name: khutbah
+      label: Khutbah (e.g. 12:30 PM)
+      type: string
+      required: true
+    - name: iqamah
+      label: Iqamah (e.g. 1:00 PM)
+      type: string
+      required: true
+    - name: description
+      label: Description
+      type: text
+  - name: liveStream
+    label: Live stream
+    type: object
+    fields:
+    - name: name
+      label: Name
+      type: string
+    - name: description
+      label: Description
+      type: text
+    - name: channelUrl
+      label: YouTube channel
+      type: string
+    - name: isLive
+      label: Live now
+      type: boolean
+      default: false
+    - name: embedUrl
+      label: Live video embed link (optional)
+      type: string
+- name: pages
+  label: Page words and photos
+  type: file
+  path: src/data/pages.json
+  operations:
+    delete: false
+  fields:
+  - name: chrome
+    label: Chrome
+    type: object
+    fields:
+    - name: footerHeading
+      label: Footer heading
+      type: string
+    - name: bulletinHeading
+      label: Bulletin heading
+      type: string
+    - name: bulletinBody
+      label: Bulletin body
+      type: string
+    - name: charityLine
+      label: Charity line
+      type: string
+    - name: takePartHeading
+      label: Take part heading
+      type: string
+    - name: aboutHeading
+      label: About heading
+      type: string
+    - name: visitHeading
+      label: Visit heading
+      type: string
+  - name: home
+    label: Home
+    type: object
+    fields:
+    - name: seoTitle
+      label: Search title
+      type: string
+    - name: basmala
+      label: Basmala
+      type: string
+    - name: lead
+      label: Lead
+      type: text
+    - name: prayerEyebrow
+      label: Prayer eyebrow
+      type: string
+    - name: prayerHeading
+      label: Prayer heading
+      type: string
+    - name: programsEyebrow
+      label: Programs eyebrow
+      type: string
+    - name: programsHeading
+      label: Programs heading
+      type: string
+    - name: featuredCount
+      label: Featured count
+      type: number
+    - name: exploreEyebrow
+      label: Explore eyebrow
+      type: string
+    - name: exploreHeading
+      label: Explore heading
+      type: string
+    - name: loanStripEyebrow
+      label: Loan strip eyebrow
+      type: string
+    - name: loanStripHeading
+      label: Loan strip heading
+      type: string
+    - name: visitPhotoAlt
+      label: Visit photo alt
+      type: string
+    - name: visitPhotoCaption
+      label: Visit photo caption
+      type: string
+    - name: tiles
+      label: Tiles
+      type: object
+      list: true
+      fields:
+      - name: route
+        label: Route
+        type: string
+      - name: label
+        label: Label
+        type: string
+      - name: sub
+        label: Sub
+        type: string
+      - name: subUpcoming
+        label: Sub upcoming
+        type: string
+    - name: visitPhotoUpload
+      label: Photo (upload, replaces current)
+      type: image
+      options:
+        media: images
+  - name: programsEvents
+    label: Programs events
+    type: object
+    fields:
+    - name: h1
+      label: Heading
+      type: string
+    - name: lead
+      label: Lead
+      type: text
+    - name: seoDescription
+      label: Search description
+      type: text
+    - name: noUpcoming
+      label: No upcoming
+      type: text
+    - name: empty
+      label: Empty
+      type: string
+    - name: registrationHeading
+      label: Registration heading
+      type: string
+    - name: registrationBody
+      label: Registration body
+      type: text
+    - name: contactHeading
+      label: Contact heading
+      type: string
+    - name: contactBody
+      label: Contact body
+      type: text
+  - name: events
+    label: Events
+    type: object
+    fields:
+    - name: pastHeading
+      label: Past heading
+      type: string
+    - name: fullHeading
+      label: Full heading
+      type: string
+    - name: fullBody
+      label: Full body
+      type: string
+    - name: registrationHeading
+      label: Registration heading
+      type: string
+    - name: registerHeading
+      label: Register heading
+      type: string
+    - name: noFormBody
+      label: No form body
+      type: text
+  - name: volunteer
+    label: Volunteer
+    type: object
+    fields:
+    - name: h1
+      label: Heading
+      type: string
+    - name: lead
+      label: Lead
+      type: text
+    - name: seoDescription
+      label: Search description
+      type: text
+    - name: photoAlt
+      label: Photo alt
+      type: string
+    - name: photoCaption
+      label: Photo caption
+      type: string
+    - name: ageGroups
+      label: Age groups
+      type: string
+      list: true
+    - name: frequencies
+      label: Frequencies
+      type: string
+      list: true
+    - name: asideHeading
+      label: Aside heading
+      type: string
+    - name: asideBody
+      label: Aside body
+      type: string
+    - name: policeCheckText
+      label: Police check text
+      type: text
+    - name: privacyText
+      label: Privacy text
+      type: text
+    - name: photoUpload
+      label: Photo (upload, replaces current)
+      type: image
+      options:
+        media: images
+  - name: donate
+    label: Donate
+    type: object
+    fields:
+    - name: h1
+      label: Heading
+      type: string
+    - name: lead
+      label: Lead
+      type: text
+    - name: providerName
+      label: Provider name
+      type: string
+    - name: photoAlt
+      label: Photo alt
+      type: string
+    - name: photoCaption
+      label: Photo caption
+      type: string
+    - name: charityLine
+      label: Charity line
+      type: string
+    - name: onlineNote
+      label: Online note
+      type: text
+    - name: otherHeading
+      label: Other heading
+      type: string
+    - name: cards
+      label: Cards
+      type: object
+      list: true
+      fields:
+      - name: title
+        label: Title
+        type: string
+      - name: body
+        label: Body
+        type: text
+      - name: linkRoute
+        label: Link route
+        type: string
+      - name: linkLabel
+        label: Link label
+        type: string
+    - name: receiptNote
+      label: Receipt note
+      type: text
+    - name: photoUpload
+      label: Photo (upload, replaces current)
+      type: image
+      options:
+        media: images
+  - name: prayer
+    label: Prayer
+    type: object
+    fields:
+    - name: h1
+      label: Heading
+      type: string
+    - name: lead
+      label: Lead
+      type: text
+    - name: seoDescription
+      label: Search description
+      type: text
+    - name: monthlyEyebrow
+      label: Monthly eyebrow
+      type: string
+    - name: monthlyHeading
+      label: Monthly heading
+      type: string
+    - name: notifyHeading
+      label: Notify heading
+      type: string
+  - name: display
+    label: Display
+    type: object
+    fields:
+    - name: announcementSlug
+      label: Announcement slug
+      type: string
+    - name: fallbackText
+      label: Fallback text
+      type: text
+    - name: qrCaption
+      label: Qr caption
+      type: string
+    - name: domain
+      label: Domain
+      type: string
+    - name: comingUpHeading
+      label: Coming up heading
+      type: string
+  - name: announcements
+    label: Announcements
+    type: object
+    fields:
+    - name: h1
+      label: Heading
+      type: string
+    - name: lead
+      label: Lead
+      type: text
+    - name: seoDescription
+      label: Search description
+      type: text
+    - name: empty
+      label: Empty
+      type: string
+  - name: loan
+    label: Loan
+    type: object
+    fields:
+    - name: seoDescription
+      label: Search description
+      type: text
+    - name: h1
+      label: Heading
+      type: text
+    - name: lead
+      label: Lead
+      type: text
+    - name: photoAlt
+      label: Photo alt
+      type: string
+    - name: photoCaption
+      label: Photo caption
+      type: string
+    - name: howHeading
+      label: How heading
+      type: string
+    - name: steps
+      label: Steps
+      type: object
+      list: true
+      fields:
+      - name: lead
+        label: Lead
+        type: text
+      - name: body
+        label: Body
+        type: text
+    - name: faqHeading
+      label: Faq heading
+      type: string
+    - name: faqs
+      label: Faqs
+      type: object
+      list: true
+      fields:
+      - name: q
+        label: Q
+        type: string
+      - name: a
+        label: A
+        type: text
+    - name: verseArabic
+      label: Verse arabic
+      type: string
+    - name: verseText
+      label: Verse text
+      type: string
+    - name: verseCite
+      label: Verse cite
+      type: string
+    - name: photoUpload
+      label: Photo (upload, replaces current)
+      type: image
+      options:
+        media: images
+  - name: freeQuran
+    label: Free quran
+    type: object
+    fields:
+    - name: h1
+      label: Heading
+      type: string
+    - name: lead
+      label: Lead
+      type: text
+    - name: seoDescription
+      label: Search description
+      type: text
+    - name: heading
+      label: Heading
+      type: string
+    - name: body
+      label: Body
+      type: text
+    - name: buttonLabel
+      label: Button label
+      type: string
+    - name: photoAlt
+      label: Photo alt
+      type: string
+    - name: photoCaption
+      label: Photo caption
+      type: string
+    - name: photoUpload
+      label: Photo (upload, replaces current)
+      type: image
+      options:
+        media: images
+  - name: about
+    label: About
+    type: object
+    fields:
+    - name: h1
+      label: Heading
+      type: string
+    - name: lead
+      label: Lead
+      type: text
+    - name: seoDescription
+      label: Search description
+      type: text
+    - name: photoAlt
+      label: Photo alt
+      type: string
+    - name: photoCaption
+      label: Photo caption
+      type: string
+    - name: sections
+      label: Sections
+      type: object
+      list: true
+      fields:
+      - name: heading
+        label: Heading
+        type: string
+      - name: body
+        label: Body
+        type: text
+      - name: items
+        label: Items
+        type: string
+        list: true
+    - name: visitHeading
+      label: Visit heading
+      type: string
+    - name: photoUpload
+      label: Photo (upload, replaces current)
+      type: image
+      options:
+        media: images
+  - name: contact
+    label: Contact
+    type: object
+    fields:
+    - name: h1
+      label: Heading
+      type: string
+    - name: lead
+      label: Lead
+      type: text
+    - name: seoDescription
+      label: Search description
+      type: string
+    - name: subjects
+      label: Subjects
+      type: string
+      list: true
+    - name: janazahNotice
+      label: Janazah notice
+      type: text
+    - name: parking
+      label: Parking
+      type: text
+    - name: transit
+      label: Transit
+      type: text
+    - name: accessibility
+      label: Accessibility
+      type: text
+  - name: live
+    label: Live
+    type: object
+    fields:
+    - name: seoDescription
+      label: Search description
+      type: string
+    - name: notLiveNote
+      label: Not live note
+      type: text
+    - name: videosHeading
+      label: Videos heading
+      type: string
+  - name: khutbahs
+    label: Khutbahs
+    type: object
+    fields:
+    - name: h1
+      label: Heading
+      type: string
+    - name: lead
+      label: Lead
+      type: text
+    - name: seoDescription
+      label: Search description
+      type: string
+    - name: empty
+      label: Empty
+      type: string
+  - name: search
+    label: Search
+    type: object
+    fields:
+    - name: h1
+      label: Heading
+      type: string
+    - name: lead
+      label: Lead
+      type: text
+  - name: notFound
+    label: Not found
+    type: object
+    fields:
+    - name: h1
+      label: Heading
+      type: string
+    - name: lead
+      label: Lead
+      type: text
+  - name: forms
+    label: Forms
+    type: object
+    fields:
+    - name: successMessage
+      label: Success message
+      type: string
+settings:
+  content:
+    merge: true
+  commit:
+    identity: user
+    allowCustomMessage: false
+    templates:
+      update: 'content: update {path} (via Pages CMS)'
+      create: 'content: create {path} (via Pages CMS)'

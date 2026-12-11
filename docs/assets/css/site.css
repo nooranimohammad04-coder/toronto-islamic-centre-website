@@ -140,11 +140,13 @@ a:hover{color:var(--deep)}
 .prose a{text-decoration:underline}
 .prose img{border-radius:var(--radius-media)}
 .fact-list{margin:0;display:grid;gap:0}
-.fact-list>div,.fact-list li{display:grid;grid-template-columns:minmax(104px,.8fr) 1.2fr;
+.fact-list>div,.fact-list li{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);
   gap:16px;padding:12px 0;border-top:1px solid var(--ink-10)}
 .fact-list>div:first-child,.fact-list li:first-child{border-top:0;padding-top:2px}
 .fact-list dt{font-weight:600;color:var(--muted);font-size:.9375rem}
-.fact-list dd{margin:0;font-weight:500;overflow-wrap:break-word}
+.fact-list dd{margin:0;font-weight:500;min-width:0;overflow-wrap:anywhere}
+.detail-aside{min-width:0;overflow-wrap:anywhere}
+a[href^="mailto:"]{overflow-wrap:anywhere}
 ul.fact-list{list-style:none;padding:0}
 .photo-slot{min-height:260px;border:1px solid var(--ink-10);border-radius:var(--radius-media);
   background:linear-gradient(160deg,var(--green-50),var(--cream-100) 62%,var(--cream-200))}
@@ -1103,6 +1105,14 @@ section.display-page{min-height:100svh}
   .nav-link{padding-inline:11px;font-size:.875rem}
   .top-bar__contact{font-size:.8125rem}
 }
+/* Phones in desktop mode report ~980px, so split layouts stack well
+   before the phone breakpoint: the contact aside was clipped at the
+   right edge with the long email forcing the grid wide (Dec 10). */
+@media (max-width:1023px){
+  .top-bar{display:none}
+  .split,.detail-layout,.welcome-grid{grid-template-columns:minmax(0,1fr)}
+  .detail-aside{position:static}
+}
 @media (max-width:991px){
   :root{--section:52px}
   /* Tablet: still one row, compacted to fit 768px with room to spare
@@ -1115,7 +1125,6 @@ section.display-page{min-height:100svh}
   .card-grid--3,.steps,.checkbox-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 22px}
   .split,.detail-layout,.welcome-grid{gap:32px}
-  .detail-layout{grid-template-columns:minmax(0,1fr) 290px}
   .footer__grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .intent-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
   .display-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}

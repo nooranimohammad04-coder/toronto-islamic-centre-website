@@ -4,12 +4,19 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
 const code = readFileSync(new URL('../src/assets/js/tic-headline.js', import.meta.url), 'utf8');
-const window = {};
-vm.runInContext(code, vm.createContext({
-  window, console, setTimeout, clearTimeout,
-  document: { querySelector: () => null },
-}));
-const T = window.TICHeadline._test;
+/* The generator inlines src/data/headlines.json as TIC_CONFIG.headlines;
+   the default load is that exact contract, data file and all. */
+const shipped = JSON.parse(readFileSync(new URL('../src/data/headlines.json', import.meta.url), 'utf8'));
+function load(...args) { // no argument = shipped data; undefined = no config at all
+  const headlines = args.length ? args[0] : shipped;
+  const window = headlines === undefined ? {} : { TIC_CONFIG: { headlines } };
+  vm.runInContext(code, vm.createContext({
+    window, console, setTimeout, clearTimeout,
+    document: { querySelector: () => null },
+  }));
+  return window.TICHeadline._test;
+}
+const T = load();
 const sec = (s) => Date.parse(s) / 1000;
 const adhan = {
   '2026-12-10': { fajr: sec('2026-12-10T11:07:00Z'), dhuhr: sec('2026-12-10T17:15:00Z'),
@@ -45,10 +52,32 @@ test('partial or out-of-order adhan never drives the headline', () => {
   // Tomorrow's Fajr alone is optional.
   assert.equal(T.boundaries({ '2026-12-10': adhan['2026-12-10'] }, '2026-12-10').length, 5);
 });
-test('five verified reminders, each with a source', () => {
+test('shipped headlines.json: five verified reminders, each with a source', () => {
   assert.deepEqual(Object.keys(T.reminders), ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha']);
   for (const r of Object.values(T.reminders)) { assert.ok(r.text.length > 40); assert.ok(r.source); }
   assert.match(T.reminders.maghrib.source, /2:152/);
+  assert.equal(T.reminders.fajr.text, shipped.fajr.text); // data verbatim, none hardcoded
+});
+test('panel headlines win: edited config is what paints, in prayer order', () => {
+  const edited = structuredClone(shipped);
+  edited.isha = { text: '  A panel-edited Isha reminder.  ', source: ' Panel source ' };
+  edited.extra = { text: 'dropped', source: 'dropped' };
+  const t = load(edited);
+  assert.equal(t.reminders.isha.text, 'A panel-edited Isha reminder.'); // trimmed
+  assert.equal(t.reminders.isha.source, 'Panel source');
+  assert.deepEqual(Object.keys(t.reminders), ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha']);
+});
+test('absent, partial or invalid headlines = static tagline stands (null)', () => {
+  assert.equal(load(undefined).reminders, null); // no TIC_CONFIG at all
+  assert.equal(load(null).reminders, null);
+  assert.equal(load({}).reminders, null);
+  const bad = (mutate) => { const h = structuredClone(shipped); mutate(h); return load(h).reminders; };
+  assert.equal(bad((h) => { delete h.asr; }), null);              // partial set
+  assert.equal(bad((h) => { h.fajr.text = '   '; }), null);       // blank text
+  assert.equal(bad((h) => { h.fajr.source = ''; }), null);        // no source
+  assert.equal(bad((h) => { h.fajr.text = 42; }), null);          // not a string
+  assert.equal(bad((h) => { h.fajr.text = 'x'.repeat(181); }), null); // hero limit
+  assert.ok(bad((h) => { h.fajr.text = 'x'.repeat(180); }));     // at the limit is fine
 });
 test('Toronto day key crosses midnight in Toronto, not UTC', () => {
   assert.equal(T.dayKey(Date.parse('2026-12-11T04:59:00Z')), '2026-12-10');

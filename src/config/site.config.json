@@ -1,1 +1,13 @@
-{"forms":{"contactEmail":"info@torontoislamiccentre.com","endpoint":""},"launch":{"enabled":false,"siteUrl":"https://torontoislamiccentre.com"},"prayer":{"adhanUrl":"https://azan.quran.et/v1/monthly?lat=43.6663&lng=-79.3857&method=NorthAmerica&madhab=shafi&fajr_angle=15.0&isha_angle=15.0&timezone=America%2FToronto","iqamahBaseUrl":"https://iqamah-api-production.up.railway.app"}}
+{
+  "forms": {
+    "contactEmail": "info@torontoislamiccentre.com",
+    "endpoint": ""
+  },
+  "launch": {
+    "enabled": false,
+    "siteUrl": "https://torontoislamiccentre.com"
+  },
+  "prayer": {
+    "adhanUrl": "https://azan.quran.et/v1/monthly?lat=43.6663&lng=-79.3857&method=NorthAmerica&madhab=shafi&fajr_angle=15.0&isha_angle=15.0&timezone=America%2FToronto"
+  }
+}

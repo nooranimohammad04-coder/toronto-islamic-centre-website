@@ -15,7 +15,10 @@
     "confirmationNotes": [
       "Sundays, 10:00 am–2:00 pm, ages 5–15 (Grades 1–8) is the reconciled version; the old navigation drawer said Saturdays, which was the outlier.",
       "No fee was published in the sources; confirm the fee, or that it is free, with the centre before publishing one."
-    ]
+    ],
+    "audience": "Ages 5–15",
+    "arabicWord": "مدرسة",
+    "registrationNote": "Weekend School registration is also taken at the weekend school office."
   },
   {
     "order": 2,
@@ -32,7 +35,9 @@
     "poster": "https://cdn.prod.website-files.com/6aa30d4838a774328d47e655/6ae8f30cd25399355878115b_11.png",
     "confirmationNotes": [
       "No fee was published in the sources; confirm the fee, or that it is free, with the centre before publishing one."
-    ]
+    ],
+    "audience": "Sisters 7+",
+    "arabicWord": "قرآن"
   },
   {
     "order": 3,
@@ -51,7 +56,9 @@
       "Confirm the cohort structure and levels with the centre before launch.",
       "Confirm the spelling Shaykh Kamil Ahmad with the centre; the old Jumu'ah block spelled it Ahmed.",
       "No fee was published in the sources; confirm the fee, or that it is free, with the centre before publishing one."
-    ]
+    ],
+    "audience": "",
+    "arabicWord": "دين"
   },
   {
     "order": 4,
@@ -68,7 +75,9 @@
     "poster": "https://cdn.prod.website-files.com/6aa30d4838a774328d47e655/6ae104dfe91699efb8b38b38_13.png",
     "confirmationNotes": [
       "No fee was published in the sources; confirm the fee, or that it is free, with the centre before publishing one."
-    ]
+    ],
+    "audience": "",
+    "arabicWord": "تفسير"
   },
   {
     "order": 5,
@@ -86,7 +95,9 @@
     "confirmationNotes": [
       "Confirm the spelling Shaykh Kamil Ahmad with the centre; the old Jumu'ah block spelled it Ahmed.",
       "No fee was published in the sources; confirm the fee, or that it is free, with the centre before publishing one."
-    ]
+    ],
+    "audience": "",
+    "arabicWord": "سيرة"
   },
   {
     "order": 6,
@@ -105,7 +116,9 @@
       "Day conflict to confirm: the old navigation said Tuesdays; the program card said Mondays. Mondays is used here.",
       "Confirm the spelling Shaykh Kamil Ahmad with the centre; the old Jumu'ah block spelled it Ahmed.",
       "No fee was published in the sources; confirm the fee, or that it is free, with the centre before publishing one."
-    ]
+    ],
+    "audience": "Ages 15+",
+    "arabicWord": "عربي"
   },
   {
     "order": 7,
@@ -123,7 +136,9 @@
     "confirmationNotes": [
       "Confirm the spelling Shaykh Kamil Ahmad with the centre; the old Jumu'ah block spelled it Ahmed.",
       "No fee was published in the sources; confirm the fee, or that it is free, with the centre before publishing one."
-    ]
+    ],
+    "audience": "",
+    "arabicWord": "تراث"
   },
   {
     "order": 8,
@@ -140,7 +155,9 @@
     "poster": "https://cdn.prod.website-files.com/6aa30d4838a774328d47e655/6ae908137c57619739673a21_19.png",
     "confirmationNotes": [
       "Confirm the spelling Shaykh Kamil Ahmad with the centre; the old Jumu'ah block spelled it Ahmed."
-    ]
+    ],
+    "audience": "Brothers",
+    "arabicWord": "نور"
   },
   {
     "order": 9,
@@ -157,7 +174,9 @@
     "poster": "https://cdn.prod.website-files.com/6aa30d4838a774328d47e655/6ae8f7d27b6f531e7ef01efd_27.png",
     "confirmationNotes": [
       "No fee was published in the sources; confirm the fee, or that it is free, with the centre before publishing one."
-    ]
+    ],
+    "audience": "Brothers 15+",
+    "arabicWord": "دعوة"
   },
   {
     "order": 10,
@@ -174,7 +193,9 @@
     "poster": "https://cdn.prod.website-files.com/6aa30d4838a774328d47e655/6ae907f81883d88853636234_23.png",
     "confirmationNotes": [
       "No fee was published in the sources; confirm the fee, or that it is free, with the centre before publishing one."
-    ]
+    ],
+    "audience": "Brothers 7+",
+    "arabicWord": "حفظ"
   },
   {
     "order": 11,
@@ -191,7 +212,9 @@
     "poster": "https://cdn.prod.website-files.com/6aa30d4838a774328d47e655/6ae8fab5204bcbaa50b59d3a_4.png",
     "confirmationNotes": [
       "No fee was published in the sources; confirm the fee, or that it is free, with the centre before publishing one."
-    ]
+    ],
+    "audience": "Sisters 15+",
+    "arabicWord": "تلاوة"
   },
   {
     "order": 12,
@@ -208,7 +231,9 @@
     "poster": "https://cdn.prod.website-files.com/6aa30d4838a774328d47e655/6ae3aa9db1342d7bacbd9311_6.png",
     "confirmationNotes": [
       "No fee was published in the sources; confirm the fee, or that it is free, with the centre before publishing one."
-    ]
+    ],
+    "audience": "Sisters 18+",
+    "arabicWord": "تفسير"
   },
   {
     "order": 13,
@@ -226,7 +251,9 @@
     "confirmationNotes": [
       "Slug spelling corrected from quran-tafseer-and-islamic-history; the old slug redirects here.",
       "No fee was published in the sources; confirm the fee, or that it is free, with the centre before publishing one."
-    ]
+    ],
+    "audience": "Sisters 12+",
+    "arabicWord": "تاريخ"
   },
   {
     "order": 14,
@@ -244,7 +271,9 @@
     "confirmationNotes": [
       "Teacher name spelling to confirm: the old YouTube title wrote Mohamed Elshafei; the program card wrote Muhammad Al-Shafei. The card spelling is used here.",
       "No fee was published in the sources; confirm the fee, or that it is free, with the centre before publishing one."
-    ]
+    ],
+    "audience": "",
+    "arabicWord": "قلوب"
   },
   {
     "order": 15,
@@ -261,7 +290,9 @@
     "poster": "https://cdn.prod.website-files.com/6aa30d4838a774328d47e655/6aea2248487ac156ee311ec2_503070f3-29b2-4156-aa20-7365ec6cdaa0.jpeg",
     "confirmationNotes": [
       "No fee was published in the sources; confirm the fee, or that it is free, with the centre before publishing one."
-    ]
+    ],
+    "audience": "Brothers",
+    "arabicWord": "قوة"
   },
   {
     "order": 16,
@@ -278,7 +309,9 @@
     "confirmationNotes": [
       "Teacher and full details were not sourced; confirm with the centre.",
       "No fee was published in the sources; confirm the fee, or that it is free, with the centre before publishing one."
-    ]
+    ],
+    "audience": "Ages 13–18",
+    "arabicWord": "شباب"
   },
   {
     "order": 17,
@@ -295,7 +328,9 @@
     "confirmationNotes": [
       "Teacher and full details were not sourced; confirm with the centre.",
       "No fee was published in the sources; confirm the fee, or that it is free, with the centre before publishing one."
-    ]
+    ],
+    "audience": "Sisters",
+    "arabicWord": "أخوات"
   },
   {
     "order": 18,
@@ -313,7 +348,9 @@
       "Teacher was not sourced.",
       "Confirm with the centre whether this is a separate halaqa or the same programme as Tafsir of the Short Surahs (Thursdays); do not merge them without confirmation.",
       "No fee was published in the sources; confirm the fee, or that it is free, with the centre before publishing one."
-    ]
+    ],
+    "audience": "",
+    "arabicWord": "حلقة"
   },
   {
     "order": 19,
@@ -330,7 +367,9 @@
     "confirmationNotes": [
       "Teacher was not sourced; confirm with the centre.",
       "No fee was published in the sources; confirm the fee, or that it is free, with the centre before publishing one."
-    ]
+    ],
+    "audience": "",
+    "arabicWord": "قرآن"
   },
   {
     "order": 20,
@@ -348,7 +387,9 @@
       "Teacher and full details were not sourced.",
       "Confirm with the centre whether this is a separate morning class or the umbrella for the two Hifz classes (Brothers, Mon & Thu evenings; Sisters, Wed & Fri afternoons); do not merge them without confirmation.",
       "No fee was published in the sources; confirm the fee, or that it is free, with the centre before publishing one."
-    ]
+    ],
+    "audience": "",
+    "arabicWord": "حفظ"
   },
   {
     "order": 21,
@@ -364,7 +405,11 @@
     "featured": false,
     "confirmationNotes": [
       "No fee was published in the sources; confirm the fee, or that it is free, with the centre before publishing one."
-    ]
+    ],
+    "audience": "",
+    "arabicWord": "نكاح",
+    "actionHeading": "Booking a nikah",
+    "actionBody": "Call the office on {phoneLink} or email {emailLink} to arrange a meeting with the imam. Office hours are {officeHours}."
   },
   {
     "order": 22,
@@ -380,7 +425,11 @@
     "featured": false,
     "confirmationNotes": [
       "No fee was published in the sources; confirm the fee, or that it is free, with the centre before publishing one."
-    ]
+    ],
+    "audience": "",
+    "arabicWord": "رحمة",
+    "actionHeading": "Arranging a janazah",
+    "actionBody": "Call {phoneLink} immediately — do not wait for office hours, and do not use an online form."
   },
   {
     "order": 23,
@@ -397,7 +446,11 @@
     "confirmationNotes": [
       "Teacher, dates, and times were not sourced; confirm with the centre before Ramadan.",
       "No fee was published in the sources; confirm the fee, or that it is free, with the centre before publishing one."
-    ]
+    ],
+    "audience": "",
+    "arabicWord": "زكاة",
+    "actionHeading": "Using the Zakat clinic",
+    "actionBody": "The clinic runs on Ramadan weekends. Call the office on {phoneLink} during office hours, {officeHours}, for the current clinic times."
   },
   {
     "order": 24,
@@ -414,6 +467,10 @@
     "confirmationNotes": [
       "Teacher or counsellor was not sourced; confirm with the centre.",
       "No fee was published in the sources; confirm the fee, or that it is free, with the centre before publishing one."
-    ]
+    ],
+    "audience": "",
+    "arabicWord": "أسرة",
+    "actionHeading": "Making an appointment",
+    "actionBody": "Call the office on {phoneLink} or email {emailLink} to arrange a session. Enquiries are confidential."
   }
 ]

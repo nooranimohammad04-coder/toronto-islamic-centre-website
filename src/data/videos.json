@@ -8,7 +8,8 @@
     "url": "https://www.youtube.com/watch?v=k5pR4sb0WaQ",
     "badge": "",
     "meta": "YouTube · landscape",
-    "snapshotDate": "2026-11-12"
+    "snapshotDate": "2026-11-12",
+    "orientation": "landscape"
   },
   {
     "title": "Surah Saba 10-13 — Qari Hassan",
@@ -19,7 +20,8 @@
     "url": "https://www.youtube.com/watch?v=rOgLcdJ2TL4",
     "badge": "Short",
     "meta": "YouTube · Short, portrait",
-    "snapshotDate": "2026-11-12"
+    "snapshotDate": "2026-11-12",
+    "orientation": "portrait"
   },
   {
     "title": "Surah Saba 1-7 — Qari Hassan",
@@ -30,7 +32,8 @@
     "url": "https://www.youtube.com/watch?v=i_M8UyzOnT8",
     "badge": "Short",
     "meta": "YouTube · Short, portrait",
-    "snapshotDate": "2026-11-12"
+    "snapshotDate": "2026-11-12",
+    "orientation": "portrait"
   },
   {
     "title": "Ramadan Khatmah (Al-Hujurat) Isha & Taraweeh at Toronto Islamic Centre 1447H",
@@ -41,6 +44,7 @@
     "url": "https://www.youtube.com/watch?v=s1IZpdFA4H8",
     "badge": "",
     "meta": "YouTube · landscape",
-    "snapshotDate": "2026-11-12"
+    "snapshotDate": "2026-11-12",
+    "orientation": "landscape"
   }
 ]

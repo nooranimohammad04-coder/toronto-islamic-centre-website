@@ -1,29 +1,39 @@
 /* TIC prayer-time hero headline.
    The homepage headline (and only its text) changes exactly at each
-   adhan from the same Toronto pipeline in tic-prayer.js. Iqamah is
-   unpublished, so adhan is the boundary. No card, border or badge.
+   adhan from the same Toronto pipeline in tic-prayer.js. Adhan is the
+   boundary, published iqamah or not. No card, border or badge.
    Original community headline is the no-JS and source-failure fallback.
 
-   Texts verified Dec 10, 2026 against Sunnah.com / Quran.com:
-   Fajr Sahih Muslim 725a; Dhuhr excerpt Sahih al-Bukhari 615;
-   Asr Sahih al-Bukhari 574; Maghrib Qur'an 2:152 (Sahih International);
-   Isha excerpt Sahih Muslim 656a. */
+   Texts come from src/data/headlines.json (admin-panel editable), inlined
+   by the generator as window.TIC_CONFIG.headlines: one {text, source} per
+   prayer. No copy is hardcoded here: an absent, incomplete or invalid
+   config leaves the static tagline standing rather than showing stale
+   texts the panel no longer holds. The seeded texts were verified
+   Dec 10, 2026 against Sunnah.com / Quran.com: Fajr Sahih Muslim 725a;
+   Dhuhr excerpt Sahih al-Bukhari 615; Asr Sahih al-Bukhari 574;
+   Maghrib Qur'an 2:152 (Sahih International); Isha excerpt
+   Sahih Muslim 656a. */
 (function () {
   'use strict';
   var TZ = 'America/Toronto';
   var KEYS = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
-  var REMINDERS = {
-    fajr: { text: 'The two rak’ahs at dawn are better than this world and what it contains.',
-      source: 'Sahih Muslim 725a' },
-    dhuhr: { text: 'If they knew the reward of the Zuhr prayer in the early moments of its stated time, they would race for it.',
-      source: 'Sahih al-Bukhari 615' },
-    asr: { text: 'Whoever prays the two cool prayers (‘Asr and Fajr) will go to Paradise.',
-      source: 'Sahih al-Bukhari 574' },
-    maghrib: { text: 'So remember Me; I will remember you. And be grateful to Me and do not deny Me.',
-      source: 'Qur’an 2:152' },
-    isha: { text: 'He who observed the ‘Isha’ prayer in congregation, it was as if he prayed up to midnight.',
-      source: 'Sahih Muslim 656a' }
-  };
+  /* All five, each a non-empty text (180 chars max, the validator's hero
+     limit) and source, or null. All-or-nothing: a partial set would swap
+     the headline at some adhans and strand it at others. Rebuilt in
+     prayer order, trimmed, extra keys dropped. */
+  function validHeadlines(h) {
+    if (!h || typeof h !== 'object') return null;
+    var out = {};
+    for (var i = 0; i < KEYS.length; i++) {
+      var r = h[KEYS[i]];
+      if (!r || typeof r.text !== 'string' || typeof r.source !== 'string') return null;
+      var text = r.text.trim(), source = r.source.trim();
+      if (!text || text.length > 180 || !source) return null;
+      out[KEYS[i]] = { text: text, source: source };
+    }
+    return out;
+  }
+  var REMINDERS = validHeadlines((window.TIC_CONFIG || {}).headlines);
 
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   function dayKey(ms) {
@@ -66,12 +76,14 @@
     return { key: current, next: next,
       delay: next ? Math.max(0, next.at - nowMs) : null };
   }
-  window.TICHeadline = { _test: { reminders: REMINDERS, boundaries: boundaries,
-    periodAt: periodAt, dayKey: dayKey, addDays: addDays } };
+  window.TICHeadline = { _test: { reminders: REMINDERS, validHeadlines: validHeadlines,
+    boundaries: boundaries, periodAt: periodAt, dayKey: dayKey, addDays: addDays } };
 
   var h1 = document.querySelector('[data-prayer-headline]');
   var source = document.querySelector('[data-prayer-headline-source]');
-  if (!h1 || !window.TICPrayer) return;
+  /* No valid panel headlines = the static tagline in the markup stands,
+     untouched, exactly as with no JS. */
+  if (!h1 || !window.TICPrayer || !REMINDERS) return;
   var shown = null, timer = null, animating = false, pending = null;
   var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
 

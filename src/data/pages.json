@@ -1,0 +1,271 @@
+{
+  "chrome": {
+    "footerHeading": "Come and pray with us",
+    "bulletinHeading": "The weekly bulletin",
+    "bulletinBody": "Prayer changes, programs and announcements.",
+    "charityLine": "Registered charity {charity}. Tax receipts issued for every donation.",
+    "takePartHeading": "Take part",
+    "aboutHeading": "About",
+    "visitHeading": "Visit"
+  },
+  "home": {
+    "seoTitle": "Toronto Islamic Centre | Masjid at Yonge & Bloor",
+    "basmala": "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
+    "lead": "Five daily prayers, Qur'an classes, youth programs and open doors at Yonge & Bloor.",
+    "prayerEyebrow": "Prayer",
+    "prayerHeading": "Today's prayer times",
+    "programsEyebrow": "Programs",
+    "programsHeading": "Programs this season",
+    "featuredCount": 3,
+    "exploreEyebrow": "Explore",
+    "exploreHeading": "Everything else, one tap away",
+    "loanStripEyebrow": "The community loan",
+    "loanStripHeading": "More than 400 families. No bank loan, no interest.",
+    "visitPhotoAlt": "817 Yonge Street, bought outright in 2019",
+    "visitPhotoCaption": "Visit · 817 Yonge St, Yonge & Bloor",
+    "tiles": [
+      {
+        "route": "events",
+        "label": "Events",
+        "sub": "Recent events and open houses",
+        "subUpcoming": "Coming up at the centre"
+      },
+      {
+        "route": "announcements",
+        "label": "Announcements",
+        "sub": "News from the centre"
+      },
+      {
+        "route": "khutbahs",
+        "label": "Khutbahs & videos",
+        "sub": "Talks and recitations"
+      },
+      {
+        "route": "volunteer",
+        "label": "Volunteer",
+        "sub": "Show up for the masjid"
+      },
+      {
+        "route": "order-free-quran",
+        "label": "Free Qur'an",
+        "sub": "Order a copy, no cost"
+      },
+      {
+        "route": "about",
+        "label": "About",
+        "sub": "The centre and its story"
+      }
+    ]
+  },
+  "programsEvents": {
+    "h1": "What is on at the centre",
+    "lead": "Classes, circles and services for every age, plus open houses and community events — all in one place.",
+    "seoDescription": "Weekly circles, Qur'an classes for every age, open houses and community events at the Toronto Islamic Centre.",
+    "noUpcoming": "No upcoming events are listed right now. Recent events are at the end of this list, marked Past.",
+    "empty": "Nothing in this group yet.",
+    "registrationHeading": "Registration",
+    "registrationBody": "Ask at the desk after any prayer, or call the office on {phoneLink} during office hours, {officeHours}.",
+    "contactHeading": "Getting in touch",
+    "contactBody": "Call the office on {phoneLink}, email {emailLink}, or ask at the desk after any prayer."
+  },
+  "events": {
+    "pastHeading": "This event has taken place",
+    "fullHeading": "Join the waitlist",
+    "fullBody": "This event is full.",
+    "registrationHeading": "Registration",
+    "registerHeading": "Register",
+    "noFormBody": "No registration form is open for this event. Call the office on {phone} with any questions."
+  },
+  "volunteer": {
+    "h1": "The masjid runs on people who show up",
+    "lead": "Around ninety volunteers keep the musallah, the kitchen, the library and the washroom working. The areas that need people, and the times, are below.",
+    "seoDescription": "Volunteer at the Toronto Islamic Centre — kitchen, library, parking, youth programs and more.",
+    "photoAlt": "Volunteers at work at the Toronto Islamic Centre",
+    "photoCaption": "Around ninety volunteers keep the masjid running",
+    "ageGroups": [
+      "18 and over",
+      "14 to 17",
+      "Under 14"
+    ],
+    "frequencies": [
+      "Weekly",
+      "Every two weeks",
+      "Monthly",
+      "Occasionally"
+    ],
+    "asideHeading": "Before your first shift",
+    "asideBody": "Your first shift is a shadow shift. Nobody is left on their own.",
+    "policeCheckText": "I understand that roles working with children or youth require a current police vulnerable sector check, arranged by the centre at no cost.",
+    "privacyText": "I consent to the Toronto Islamic Centre storing the details I submit to arrange my volunteering, and understand they will not be shared outside the centre."
+  },
+  "donate": {
+    "h1": "Your gift keeps the doors open",
+    "lead": "Every donation receives an official tax receipt.",
+    "providerName": "DonorChoice",
+    "photoAlt": "817 Yonge Street, bought outright in 2019",
+    "photoCaption": "817 Yonge St — owned by the community",
+    "charityLine": "Registered charity — {charity}. Tax receipts for every gift.",
+    "onlineNote": "Online giving is handled by {provider}, the centre's donation provider. The link opens their page for the Toronto Islamic Centre.",
+    "otherHeading": "Other ways to give",
+    "cards": [
+      {
+        "title": "In person",
+        "body": "Cash, cheque or card at the front desk, {officeHours}. A receipt is issued on the spot."
+      },
+      {
+        "title": "By cheque",
+        "body": "Payable to Toronto Islamic Centre, {address}. If the gift is for a particular purpose, note it on the memo line."
+      },
+      {
+        "title": "Community loan",
+        "body": "Repay a Qard Hasan — families who lent to the building fund can be repaid or convert their loan to a donation.",
+        "linkRoute": "community-loan",
+        "linkLabel": "About the loan"
+      }
+    ],
+    "receiptNote": "Questions about a receipt? Call or email the office: {phoneLink}, {emailLink}."
+  },
+  "prayer": {
+    "h1": "Prayer times today",
+    "lead": "Adhan at 817 Yonge Street, with iqamah when the centre has published it.",
+    "seoDescription": "Adhan times at 817 Yonge Street, Toronto, with iqamah when the centre has published it.",
+    "monthlyEyebrow": "This month",
+    "monthlyHeading": "The whole month, one page",
+    "notifyHeading": "Prayer-time change emails"
+  },
+  "display": {
+    "announcementSlug": "",
+    "fallbackText": "Alhamdulillah after thanking Allah and with your beautiful efforts, we can say TIC is a permanent masjid for everyone.",
+    "qrCaption": "Prayer times, events and donations. Scan to visit.",
+    "domain": "torontoislamiccentre.com",
+    "comingUpHeading": "Coming up"
+  },
+  "announcements": {
+    "h1": "Latest announcements",
+    "lead": "Prayer changes and program news from the centre, newest first.",
+    "seoDescription": "The latest announcements from the Toronto Islamic Centre — prayer changes and program news.",
+    "empty": "No announcements in this category."
+  },
+  "loan": {
+    "seoDescription": "We bought this building without interest. How the riba-free community loan worked, and what is still owed.",
+    "h1": "We bought this building without interest. We still owe our neighbours {outstanding}.",
+    "lead": "In 2019 more than four hundred families lent the Toronto Islamic Centre {lent} as qard hasan — a loan with no interest and no return. The masjid is repaying it, year by year. {due} falls due in {dueMonth}.",
+    "photoAlt": "817 Yonge Street, bought outright in 2019",
+    "photoCaption": "817 Yonge Street, bought outright in 2019",
+    "howHeading": "How a riba-free purchase actually worked",
+    "steps": [
+      {
+        "lead": "Families pledged, not donated.",
+        "body": "Each lender signed a promissory note for a fixed amount, repayable on a published schedule. Nobody gave up ownership of their money."
+      },
+      {
+        "lead": "The masjid bought outright.",
+        "body": "With the full amount in hand there was no mortgage, no bank loan and no interest — the lenders were the families themselves, which was the condition the community set from the beginning."
+      },
+      {
+        "lead": "Repayment comes from giving.",
+        "body": "The online giving page is the centre's general one, not a loan-only campaign — if you want a gift directed to loan repayment, contact the office so it is recorded that way. When a note comes due, the money must be there."
+      }
+    ],
+    "faqHeading": "Questions lenders ask",
+    "faqs": [
+      {
+        "q": "Can I be repaid early?",
+        "a": "Yes. Contact the finance committee and the request goes to the next board meeting."
+      },
+      {
+        "q": "Can I convert my loan into a donation?",
+        "a": "Many have. A receipt is issued for the forgiven amount in the year you sign the waiver."
+      },
+      {
+        "q": "Where are the audited statements?",
+        "a": "Audited statements are not posted online yet. Ask the office if you would like to see them."
+      }
+    ],
+    "verseArabic": "مَن ذَا الَّذِي يُقْرِضُ اللَّهَ قَرْضًا حَسَنًا",
+    "verseText": "Who is it that will lend to Allah a goodly loan?",
+    "verseCite": "Al-Baqarah 2:245"
+  },
+  "freeQuran": {
+    "h1": "Order a Free Qur'an",
+    "lead": "Request a free English translation through the centre's order page.",
+    "seoDescription": "Request a free English translation of the Qur'an through the Toronto Islamic Centre's order page.",
+    "heading": "A gift, with no strings",
+    "body": "Orders are taken on the centre's order page. If you would rather pick up a copy or ask a question first, call the office on {phoneLink} or come by {address}.",
+    "buttonLabel": "Click to order",
+    "photoAlt": "A free Qur'an translation at the Toronto Islamic Centre",
+    "photoCaption": "Free English translation"
+  },
+  "about": {
+    "h1": "About the Toronto Islamic Centre",
+    "lead": "A masjid at Yonge & Bloor, built by the community and owned by the community.",
+    "seoDescription": "A masjid at Yonge & Bloor, built by the community and owned by the community.",
+    "photoAlt": "817 Yonge Street, bought outright in 2019",
+    "photoCaption": "817 Yonge St · downtown Toronto",
+    "sections": [
+      {
+        "heading": "Who we are",
+        "body": "The Toronto Islamic Centre is a masjid at Yonge & Bloor, in the heart of downtown Toronto — a masjid built by the community, owned by the community. Five daily prayers, Qur'an classes, youth programs, and open doors."
+      },
+      {
+        "heading": "How we got here",
+        "body": "In 2019 more than four hundred families lent the centre {lent} as qard hasan — a loan with no interest and no return — so the masjid could buy its building at 817 Yonge Street outright, with no mortgage and no bank loan. The masjid is repaying that loan year by year, and today the building belongs to the community. [[community-loan|How the loan works]]."
+      },
+      {
+        "heading": "What we do",
+        "items": [
+          "Daily prayers and Jumu'ah — two jama'ahs every Friday",
+          "Qur'an classes for every age",
+          "Weekend school for children",
+          "Youth programs",
+          "New Muslim support",
+          "Nikah, janazah, and family services",
+          "A library, a kitchen, and a hall open to the neighbourhood"
+        ]
+      },
+      {
+        "heading": "Audited statements",
+        "body": "Audited statements are not posted online yet. Ask the office if you would like to see them."
+      }
+    ],
+    "visitHeading": "Visit us"
+  },
+  "contact": {
+    "h1": "Contact us",
+    "lead": "Questions about a programme, a booking, a donation receipt, or anything else — call or email the office. For urgent matters, call.",
+    "seoDescription": "Contact the Toronto Islamic Centre, 817 Yonge St, Toronto.",
+    "subjects": [
+      "General question",
+      "Programme question",
+      "Donation or receipt",
+      "Hall booking",
+      "Something else"
+    ],
+    "janazahNotice": "For a janazah: call {phoneLink} immediately — do not wait for office hours or use the form.",
+    "parking": "",
+    "transit": "",
+    "accessibility": ""
+  },
+  "live": {
+    "seoDescription": "Jumu'ah and selected programmes from the Toronto Islamic Centre on YouTube.",
+    "notLiveNote": "Streams appear on the centre's YouTube channel when they are running — this page does not check whether one is live, so check the channel at Jumu'ah time.",
+    "videosHeading": "Videos from the centre"
+  },
+  "khutbahs": {
+    "h1": "Khutbahs and videos",
+    "lead": "Talks and recitations recorded at the centre.",
+    "seoDescription": "Talks and recitations recorded at the Toronto Islamic Centre.",
+    "empty": "Nothing in this group."
+  },
+  "search": {
+    "h1": "Search the site",
+    "lead": "Programs, events, announcements and pages."
+  },
+  "notFound": {
+    "h1": "This page is not here",
+    "lead": "The page you are looking for has moved or no longer exists. The masjid is still at {street}."
+  },
+  "forms": {
+    "successMessage": "Thank you — we have your details."
+  }
+}
