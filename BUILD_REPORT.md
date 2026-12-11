@@ -225,3 +225,43 @@ internal refs, zero broken/duplicate/missing/unlabelled; JS syntax clean;
 secret scan clean (only prose mentions of webhooks). Still no VM screenshots —
 real-browser QA must confirm disc position at dusk/night on a phone, dark
 header mark legibility, and day interior heroes. Desktop still untested.
+
+## Cache busting — Dec 10, 2026 (after commit 550d530)
+
+Real-browser re-QA saw new HTML (night logo) with old CSS/JS on most
+routes — plain `site.css`/`site.js` URLs, so caches served stale assets.
+The polish code itself re-checked clean (below); the failure was cache.
+
+- Every local CSS/JS URL now carries `?v=<10-hex sha256 of its contents>`
+  (scripts/asset-version.mjs), computed at build time from the source
+  files. Changed asset = new URL, unchanged = same URL, automatically on
+  every deploy. The fetched search index too: the search page carries a
+  token the build swaps for the finished index's own hash (and fails if
+  the token is missing). The inline theme core ships in the HTML, so it
+  needs no version. Missing assets now fail the build instead of warning.
+- Checker ignores the query for the path check (as a server does), also
+  checks `data-search-index`, and fails any unversioned local CSS/JS or
+  search index. New tests/assets.test.mjs: hash stable for same bytes and
+  changed by even a newline; every such URL in docs/ versioned with the
+  hash of the file actually served, no token left behind. Scratch-copy
+  probe confirmed a CSS edit changes only the CSS URL.
+- Night lockup hardened (the stacked look was stale CSS, but the sizes
+  were loose): explicit one-row nowrap flex, fixed-size mark (40px, 34px
+  tight desktop/mobile, 32px under 480px), wordmark one line always
+  (15px under 480px), so mark + gap + wordmark + toggle fit 360px and
+  the night header is the same height as day.
+- Polish re-verified: dusk/night disc edge-padded 14px inside the hero
+  and measured clear of text lines; CTAs added as an obstacle, and the
+  post-prayer-data placement is now instant (a 2s glide from the
+  pre-data spot could cross the headline). Sticky bar ships hidden,
+  stays hidden until the hero is past, then hides on scroll down /
+  returns on scroll up. Dark radios/checkboxes: appearance none, empty
+  ring/box, lime only checked; specificity checked against the base
+  field-input rules. No other real bug found.
+
+Verification: rebuild 48+404+20; npm test 20/20 (2 new asset tests);
+checker 69 HTML, 3,752 internal refs, zero broken/unversioned/duplicate/
+missing/unlabelled; secret scan clean. Note: HTML itself can still be
+cached briefly by GitHub Pages/browsers, but new HTML can never again
+pair with stale CSS/JS. Real-browser re-QA after deploy should now see
+the polish; desktop still untested.

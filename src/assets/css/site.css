@@ -241,9 +241,14 @@ ul.fact-list{list-style:none;padding:0}
 /* Dark-theme lockup: the centre's real colour mark (Logo-No-Text) with a
    cream wordmark, instead of losing the brand to the white mono lockup.
    The colour lockup's own wordmark is dark, so it cannot go on dark. */
-.brand__logo--dark{display:none;align-items:center;gap:10px;min-width:0}
-.brand__mark-img{height:40px;width:auto;max-width:56px;object-fit:contain;flex:none}
-.brand__logo--dark .brand__text{white-space:nowrap}
+/* One horizontal row, fixed-size mark, wordmark on ONE line: the lockup
+   can never stack, wrap to 2-3 lines, or make the night header taller
+   than the day one (.brand is 44px min either way, bar is --header-h).
+   Sizes below are budgeted so mark + gap + wordmark + toggle fit 360px. */
+.brand__logo--dark{display:none;flex-direction:row;flex-wrap:nowrap;
+  align-items:center;gap:10px;min-width:0}
+.brand__mark-img{width:40px;height:40px;object-fit:contain;flex:none}
+.brand__logo--dark .brand__text{white-space:nowrap;line-height:1.1}
 .nav-menu{display:flex;align-items:center;gap:2px;margin-left:auto}
 .nav-link,.nav-menu>a,.nav-group>a{position:relative;display:inline-flex;align-items:center;
   min-height:44px;padding:10px 11px;color:var(--ink);font-size:.9375rem;font-weight:500;
@@ -891,6 +896,9 @@ section.display-page{min-height:100svh}
   .nav-link,.nav-menu>a,.nav-group>a{padding-inline:7px;font-size:.875rem}
   .brand img.brand__logo,.brand__logo{height:38px;max-width:180px}
   .brand__text{font-size:1rem}
+  .brand__mark-img{width:34px;height:34px}
+  .brand__logo--dark{gap:8px}
+  .brand__logo--dark .brand__text{font-size:.9375rem}
   .nav-menu .button{margin-left:8px;padding-inline:18px}
   .top-bar__contact{font-size:.8125rem}
 }
@@ -911,7 +919,7 @@ section.display-page{min-height:100svh}
 @media (max-width:767px){
   :root{--gutter:24px;--section:44px;--header-h:64px}
   .brand img.brand__logo,.brand__logo{height:36px;max-width:200px}
-  .brand__mark-img{height:34px}
+  .brand__mark-img{width:34px;height:34px}
   .brand__logo--dark .brand__text{font-size:1rem}
   .split,.detail-layout,.welcome-grid,.card-grid,.card-grid--2,.card-grid--3,
   .steps,.form-grid{grid-template-columns:minmax(0,1fr)}
@@ -968,6 +976,11 @@ section.display-page{min-height:100svh}
   .bulletin-form>input,.search-form>input{flex:none;width:100%}
   .bulletin-form .button,.search-form .button{width:100%}
   .brand__text small{display:none}
+  /* 360-479px: 32 mark + 8 gap + one-line wordmark + 44 toggle, inside
+     the 16px gutters with room to spare */
+  .brand__mark-img{width:32px;height:32px}
+  .brand__logo--dark{gap:8px}
+  .brand__logo--dark .brand__text{font-size:.9375rem;letter-spacing:-.02em}
   .fact-list>div,.fact-list li{grid-template-columns:minmax(0,1fr);gap:2px}
   .prayer-table{min-width:276px}
   .prayer-table th,.prayer-table td{padding:11px 10px}

@@ -6,6 +6,7 @@
 import { readFileSync, writeFileSync, mkdirSync, rmSync, existsSync, cpSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { contentVersion } from './asset-version.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(ROOT, 'docs');
@@ -59,6 +60,23 @@ const JS_FILES = ['tic-fluid-type.js', 'tic-prayer.js', 'tic-theme.js', 'tic-her
    flash of the wrong theme). Single source: tests load this same file. */
 const THEME_CORE = readFileSync(join(ROOT, 'src/assets/js/tic-theme-core.js'), 'utf8').trim();
 if (/<\/script/i.test(THEME_CORE)) throw new Error('tic-theme-core.js must not contain a closing script tag');
+/* Cache busting: every local CSS/JS URL carries ?v=<hash of its contents>,
+   so a deploy that changes an asset also changes its URL and no browser or
+   CDN cache can pair new HTML with stale CSS/JS (the Dec 10 re-QA failure:
+   new logo markup, old stylesheet). Unchanged assets keep their URL. The
+   inline theme core needs none — it ships inside the HTML itself. */
+const ASSET_SOURCES = { 'assets/css/site.css': 'src/assets/css/site.css',
+  ...Object.fromEntries(JS_FILES.map((f) => ['assets/js/' + f, 'src/assets/js/' + f])) };
+const ASSET_VERSIONS = Object.fromEntries(Object.entries(ASSET_SOURCES).map(([dest, src]) => {
+  const f = join(ROOT, src);
+  if (!existsSync(f)) throw new Error('Missing asset: ' + src);
+  return [dest, contentVersion(readFileSync(f))];
+}));
+const assetUrl = (route, target) => fileUrl(route, target) + '?v=' + ASSET_VERSIONS[cleanRoute(target)];
+/* The search index is only known once every page exists, so the search page
+   carries this token and the end of the build swaps in the index's own
+   content hash (and fails if the token is not there to swap). */
+const SEARCH_INDEX_TOKEN = '__TIC_SEARCH_INDEX_VERSION__';
 const pages = []; // {route,title,description,type,text}
 
 /* Centre's own original-site assets (preview hotlinks to the current Webflow
@@ -231,7 +249,7 @@ ${canonical && !notFound ? `<meta property="og:url" content="${esc(canonical)}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri+Quran&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&amp;family=Noto+Naskh+Arabic:wght@400;500;600&amp;display=swap">
-<link rel="stylesheet" href="${fileUrl(route, 'assets/css/site.css')}">
+<link rel="stylesheet" href="${assetUrl(route, 'assets/css/site.css')}">
 <script>window.TIC_CONFIG = ${safeJSON(config)};</script>
 <script type="application/ld+json">${safeJSON(org)}</script>
 </head>
@@ -244,7 +262,7 @@ ${body}
 </main>
 ${bare ? '' : footer(route, { bulletin })}
 ${!bare && sticky ? `<nav class="sticky-bar is-hidden" aria-label="Quick actions"><a href="${url(route,'prayer')}">${ICONS.prayer}<span>Prayer</span></a><a class="sticky-bar__donate" href="${url(route,'donations')}">${ICONS.give}<span>Donate</span></a><a href="https://www.google.com/maps/search/?api=1&query=817+Yonge+St+Toronto+ON+M4W+2G9" rel="noopener">${ICONS.visit}<span>Directions</span></a></nav>` : ''}
-${JS_FILES.map((f) => `<script src="${fileUrl(route, 'assets/js/' + f)}" defer></script>`).join('\n')}
+${JS_FILES.map((f) => `<script src="${assetUrl(route, 'assets/js/' + f)}" defer></script>`).join('\n')}
 </body>
 </html>
 `;
@@ -792,7 +810,7 @@ ${has(v.description) ? `<p class="lead">${esc(pub(v.description))}</p>` : ''}
   const r = 'search';
   addPage(r, 'Search | Toronto Islamic Centre', 'Search programs, events, announcements and pages.',
     pageHero(r, 'Search', 'Search the site', 'Programs, events, announcements and pages.', [{ label: 'Search' }])
-    + section(`<form class="form search-form" data-search-form data-search-index="${fileUrl(r, 'search-index.json')}" data-search-base="${prefix(r)}" role="search">
+    + section(`<form class="form search-form" data-search-form data-search-index="${fileUrl(r, 'search-index.json')}?v=${SEARCH_INDEX_TOKEN}" data-search-base="${prefix(r)}" role="search">
 ${field('search-query', 'Search', input('search-query', 'q', 'search', 'autocomplete="off" placeholder="e.g. weekend school"'))}
 <button class="button button--primary" type="submit">Search</button></form>
 <div class="search-results" data-search-results aria-live="polite"></div>
@@ -828,12 +846,9 @@ for (const rd of redirects) {
 }
 
 /* ---- Assets, favicon, robots, sitemap, search index ---- */
-for (const [src, dest] of [['src/assets/css/site.css', 'assets/css/site.css'],
-  ...JS_FILES.map((f) => ['src/assets/js/' + f, 'assets/js/' + f])]) {
-  const s = join(ROOT, src);
-  if (!existsSync(s)) { warn('asset not present yet, HTML still references it: ' + src); continue; }
+for (const [dest, src] of Object.entries(ASSET_SOURCES)) {
   mkdirSync(dirname(join(OUT, dest)), { recursive: true });
-  cpSync(s, join(OUT, dest));
+  cpSync(join(ROOT, src), join(OUT, dest));
 }
 const extraAssets = join(ROOT, 'src/assets/images');
 if (existsSync(extraAssets)) cpSync(extraAssets, join(OUT, 'assets/images'), { recursive: true });
@@ -853,10 +868,17 @@ writeFileSync(join(OUT, 'sitemap.xml'),
 + `\n</urlset>\n`);
 
 // url/path are relative to the site root; the search form carries data-search-base.
-writeFileSync(join(OUT, 'search-index.json'), JSON.stringify(sitemapPages.map((p) => ({
+const searchIndex = JSON.stringify(sitemapPages.map((p) => ({
   title: p.title.replace(/ \| Toronto Islamic Centre$/, ''),
   url: p.route ? p.route + '/' : './', path: p.route ? p.route + '/' : './',
   type: p.type, description: p.description, excerpt: p.description, text: p.text,
-})), null, 2) + '\n');
+})), null, 2) + '\n';
+writeFileSync(join(OUT, 'search-index.json'), searchIndex);
+{
+  const file = join(OUT, 'search', 'index.html');
+  const html = readFileSync(file, 'utf8');
+  if (!html.includes(SEARCH_INDEX_TOKEN)) throw new Error('search page lost its index version token');
+  writeFileSync(file, html.replaceAll(SEARCH_INDEX_TOKEN, contentVersion(searchIndex)));
+}
 
 console.log(`[build] ${pages.length} pages + 404 + ${stubCount} redirect stubs -> docs/ (${LAUNCH ? 'LAUNCH: indexable' : 'preview: noindex'})`);

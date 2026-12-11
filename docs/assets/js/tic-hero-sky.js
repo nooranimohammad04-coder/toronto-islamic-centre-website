@@ -131,13 +131,14 @@
       });
     });
     /* The prayer strip is opaque and above the disc, so a disc behind it
-       would simply vanish: treat it as an obstacle too. */
-    var card = hero.querySelector('.hero-prayer');
-    if (card) {
-      var c = card.getBoundingClientRect();
-      rects.push({ l: c.left - hr.left, r: c.right - hr.left,
-        t: c.top - hr.top, b: c.bottom - hr.top });
-    }
+       would simply vanish, and the CTAs are above it too: obstacles both. */
+    ['.hero-prayer', '.hero-actions'].forEach(function (sel) {
+      var n = hero.querySelector(sel);
+      if (!n) return;
+      var c = n.getBoundingClientRect();
+      if (c.width && c.height) rects.push({ l: c.left - hr.left,
+        r: c.right - hr.left, t: c.top - hr.top, b: c.bottom - hr.top });
+    });
     function free(cx, cy) {
       return rects.every(function (b) {
         return cx + clear <= b.l || cx - clear >= b.r ||
@@ -242,7 +243,10 @@
   }
   tick(true);
   var ready = window.TICPrayer && window.TICPrayer.ready;
-  if (ready) ready.then(function (s) { state = s; tick(); }, function () { tick(); });
+  /* Instant, not a glide: prayer rendering can change the hero's height,
+     and a 2s transition from the pre-data spot could cross the headline.
+     Only the minute tick glides. */
+  if (ready) ready.then(function (s) { state = s; tick(true); }, function () { tick(true); });
   setInterval(function () { tick(); }, 60000);
   addEventListener('resize', function () { tick(true); });
   /* Webfonts can rewrap the headline after first paint: re-measure the

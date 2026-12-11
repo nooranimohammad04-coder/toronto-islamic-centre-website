@@ -17,6 +17,12 @@ function checkRef(file, raw) {
   if (raw.startsWith('/')) { errors.push(`${relative(docs,file)}: root-relative ref ${raw}`); return; }
   const clean = decodeURIComponent(raw.split('#')[0].split('?')[0]);
   if (!clean) return;
+  /* Local CSS/JS and the fetched search index must carry the build's
+     content-hash version, or a cache can serve stale assets under new
+     HTML. The path check below ignores the query, as a server does. */
+  if (/(^|\/)assets\/(css|js)\/[^/]+\.(css|js)$/.test(clean) || /(^|\/)search-index\.json$/.test(clean)) {
+    if (!/\?v=[0-9a-f]{10}$/.test(raw)) errors.push(`${relative(docs,file)}: unversioned local asset ${raw}`);
+  }
   internalRefs++;
   let target = normalize(join(dirname(file), clean));
   if (existsSync(target) && statSync(target).isDirectory()) target = join(target, 'index.html');
@@ -34,7 +40,7 @@ for (const file of htmlFiles) {
   }
   const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map(m => m[1]);
   for (const id of new Set(ids)) if (ids.filter(x => x === id).length > 1) errors.push(`${rel}: duplicate id ${id}`);
-  for (const m of html.matchAll(/\s(?:href|src)="([^"]+)"/g)) checkRef(file, m[1]);
+  for (const m of html.matchAll(/\s(?:href|src|data-search-index)="([^"]+)"/g)) checkRef(file, m[1]);
   for (const m of html.matchAll(/http-equiv="refresh" content="[^"]*url=([^"]+)"/g)) checkRef(file, m[1]);
 
   const labelFors = new Set([...html.matchAll(/<label[^>]*\sfor="([^"]+)"/g)].map(m => m[1]));
@@ -58,4 +64,4 @@ if (!config.launch.enabled) {
 
 console.log(`[check] ${htmlFiles.length} HTML files, ${internalRefs} internal refs`);
 if (errors.length) { console.error(errors.join('\n')); process.exit(1); }
-console.log('[check] zero broken internal links/assets, duplicate IDs, missing titles/meta, unlabelled controls, or placeholder links');
+console.log('[check] zero broken internal links/assets, unversioned local assets, duplicate IDs, missing titles/meta, unlabelled controls, or placeholder links');
