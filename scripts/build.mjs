@@ -565,7 +565,7 @@ const past = sortedEvents.filter((e) => !isFuture(e));
 <p class="hero-prayer__jumuah">Jumu'ah khutbah ${(site.jumuah || []).map((j) => esc(j.khutbah)).join(' &amp; ')} · <span data-hero-date></span></p>
 <p class="prayer-card__meta" data-hero-adhan hidden></p><p class="prayer-card__meta" data-hero-asof hidden></p>
 </div>
-<p class="hero-actions cluster"><a class="button button--glass" href="${url(r, 'prayer')}">Prayer times</a> <a class="button button--glass" href="${url(r, 'programs')}">Programs &amp; Events</a></p>
+<p class="hero-actions cluster"><a class="button button--glass" href="${url(r, 'prayer')}">Prayer times</a> <a class="button button--donate" href="${url(r, 'donations')}">Donate</a></p>
 </div></section>
 <section class="prayer-overlap"><div class="container"><div class="prayer-panel">
 ${heading(COPY.home?.prayerEyebrow, COPY.home?.prayerHeading)}${prayerTable()}
