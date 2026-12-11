@@ -663,3 +663,19 @@ Tests cover exact boundary, before-Fajr Isha, exact delay to next
 adhan including tomorrow's Fajr, partial/out-of-order rejection and
 Toronto midnight. Real-browser QA must confirm the transition feel,
 hero height on phone, and desktop.
+
+## Theme preview persistence — Dec 10, 2026 (after 4597858)
+
+User: day preview turned night when switching pages, because
+?theme=day only lived in that page's URL. The inline head core now
+stores a valid ?theme=night|dawn|day|dusk in sessionStorage
+(tic-theme-override) before CSS and restores it on later pages in the
+same tab, so internal navigation keeps the preview with no flash.
+?theme=auto clears it and returns to real Toronto time. Invalid
+params change nothing, bogus stored values are dropped, blocked
+storage falls back to page-only preview / real time, and visitors
+with no param and no stored preview are unaffected. tic-theme.js and
+the hero disc already key off TICTheme.override, so the restored
+override is never re-decided and parks the matching sun/moon.
+Tests simulate page loads sharing one tab store: persistence,
+replacement, invalid param, auto clear, bogus and blocked storage.

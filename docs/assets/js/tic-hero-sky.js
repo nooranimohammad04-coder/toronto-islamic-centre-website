@@ -17,8 +17,9 @@
  * glow), and day is a bright sunny sky (pale blue into a warm cream
  * horizon, sun glow, no stars). data-sky is "light" for day, else "dark";
  * CSS puts ink/deep-green hero text on the day sky and cream on the rest.
- * A ?theme= preview override also parks the matching disc on the arc
- * (sun low at dawn/dusk, high by day, moon by night) so previews are true.
+ * A preview override (?theme= or the tab's stored one) also parks the
+ * matching disc on the arc (sun low at dawn/dusk, high by day, moon by
+ * night) so previews are true.
  *
  * A body is ALWAYS visible and always inside the hero: the sun between
  * sunrise and Maghrib, the moon for the rest of the night. Both ride the
@@ -188,7 +189,7 @@
   function tick(instant) {
     var ms = Date.now(), now = ms / 1000, T = window.TICTheme;
     moonPhase(now);
-    if (T && T.override) { // ?theme= preview: that sky, its disc on the arc
+    if (T && T.override) { // preview (incl. stored): that sky, its disc
       hero.dataset.skyState = 'preview';
       paint(T.override);
       var at = { dawn: .08, day: .5, dusk: .92 }[T.override];

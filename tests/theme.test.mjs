@@ -8,15 +8,23 @@ const refine = readFileSync(new URL('../src/assets/js/tic-theme.js', import.meta
 
 /* Load the exact files the browser runs: core inline in <head>, then the
    deferred refinement. Fresh context per scenario, like prayer.test.mjs. */
-function load(search = '', prayer = null) {
+function load(search = '', prayer = null, sessionStorage = undefined) {
   const window = prayer ? { TICPrayer: prayer } : {};
   const document = { documentElement: { dataset: {}, style: {} },
     addEventListener: () => {}, hidden: false };
-  const ctx = vm.createContext({ window, document, console,
+  const ctx = vm.createContext({ window, document, console, sessionStorage,
     location: { search }, setInterval: () => 0, clearInterval: () => {} });
   vm.runInContext(core, ctx);
   if (prayer) vm.runInContext(refine, ctx);
   return { T: window.TICTheme, document };
+}
+/* One tab's sessionStorage, shared across simulated page loads. */
+function tab(initial = {}) {
+  const values = new Map(Object.entries(initial));
+  return { values,
+    getItem: (k) => values.has(k) ? values.get(k) : null,
+    setItem: (k, v) => values.set(k, String(v)),
+    removeItem: (k) => values.delete(k) };
 }
 const { T } = load();
 const sec = (iso) => Date.parse(iso) / 1000;
@@ -83,6 +91,7 @@ test('?theme= override parsing: valid only, anywhere in the query', () => {
   assert.equal(T.parseOverride('?kind=youth&theme=NIGHT'), 'night');
   assert.equal(T.parseOverride('?theme=%20dusk%20'), 'dusk');
   assert.equal(T.parseOverride('?theme=bogus'), null);
+  assert.equal(T.parseOverride('?theme=auto'), null); // auto clears, never a theme
   assert.equal(T.parseOverride('?themes=day'), null);
   assert.equal(T.parseOverride(''), null);
   assert.equal(T.parseOverride('?theme='), null);
@@ -93,6 +102,46 @@ test('override wins over sun and prayer data, and stays', () => {
   assert.equal(document.documentElement.dataset.theme, 'day');
   assert.equal(t.update({ sunrise: sr, sunset: ss }, (ss + 7200) * 1000), 'day');
   assert.equal(t.update(null, Date.parse('2026-12-10T08:00:00Z')), 'day');
+});
+
+test('preview persists across pages in the tab; ?theme=auto clears it', () => {
+  const store = tab();
+  const prayer = { state: { status: 'ok', today: '2026-12-10',
+    adhan: { '2026-12-10': { sunrise: sr, maghrib: ss } } },
+    ready: Promise.resolve() };
+  // Landing page sets it; a plain internal link (no query) keeps it,
+  // and the deferred prayer refinement must not re-decide it either.
+  assert.equal(load('?theme=day', null, store).document.documentElement.dataset.theme, 'day');
+  const next = load('', prayer, store);
+  assert.equal(next.T.override, 'day'); // hero disc reads this same override
+  assert.equal(next.document.documentElement.dataset.theme, 'day');
+  assert.equal(next.document.documentElement.style.colorScheme, 'light');
+  assert.equal(next.T.update({ sunrise: sr, sunset: ss }, (ss + 7200) * 1000), 'day');
+  // A new valid preview replaces it; an invalid one changes nothing.
+  assert.equal(load('?theme=dusk', null, store).T.override, 'dusk');
+  assert.equal(load('?theme=bogus', null, store).T.override, 'dusk');
+  assert.equal(load('', null, store).document.documentElement.dataset.theme, 'dusk');
+  // auto (any case) clears the tab and real time decides again.
+  const auto = load('?theme=%20AUTO%20', null, store);
+  assert.equal(auto.T.override, null);
+  assert.equal(store.values.size, 0);
+  assert.equal(auto.T.update(null, Date.parse('2026-12-10T08:00:00Z')), 'night');
+  assert.equal(load('', null, store).T.override, null);
+});
+
+test('no preview, bogus storage, or blocked storage = real time', () => {
+  assert.equal(load('', null, tab()).T.override, null);
+  const bogus = tab({ 'tic-theme-override': 'purple' });
+  const t = load('', null, bogus);
+  assert.equal(t.T.override, null);
+  assert.equal(bogus.values.size, 0); // bogus value dropped, never painted
+  assert.equal(t.T.update(null, Date.parse('2026-12-10T17:00:00Z')), 'day');
+  const blocked = { getItem: () => { throw new Error('blocked'); },
+    setItem: () => { throw new Error('blocked'); },
+    removeItem: () => { throw new Error('blocked'); } };
+  assert.equal(load('?theme=day', null, blocked).T.override, 'day'); // this page still previews
+  assert.equal(load('?theme=auto', null, blocked).T.override, null);
+  assert.equal(load('', null, blocked).T.override, null);
 });
 
 test('adhan sunrise/Maghrib refine the theme; stale or down = solar', () => {

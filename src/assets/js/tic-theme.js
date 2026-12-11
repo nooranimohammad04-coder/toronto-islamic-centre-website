@@ -7,7 +7,8 @@
  * re-checks every minute so an open page flips live at sunset/sunrise.
  * Prayer data missing, invalid or stale (not Toronto's today) simply
  * keeps the solar calculation — the site still flips on time offline.
- * A ?theme= preview override wins and stays: nothing here touches it.
+ * A preview override (from ?theme=, or restored from sessionStorage by
+ * the inline core) wins and stays: nothing here touches it.
  * Script order matters: this interval and ready-handler register before
  * the hero's, so the hero sky always reads the just-updated data-theme.
  */

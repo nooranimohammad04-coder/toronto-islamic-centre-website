@@ -15,20 +15,48 @@
  *   dawn   sr-45m <= now < sr+60m
  *   day    sr+60m <= now < ss-60m
  *   dusk   ss-60m <= now < ss+45m
- * Preview override: ?theme=night|dawn|day|dusk — harmless, read-only,
- * wins over the sun and the prayer data, and stays for that page view. */
+ * Preview override: ?theme=night|dawn|day|dusk wins over the sun and
+ * the prayer data and is kept in sessionStorage, so it follows internal
+ * navigation in that tab (still before CSS, so no flash). ?theme=auto
+ * clears it and returns to real time. No param + no stored preview is
+ * always the real Toronto theme; storage being unavailable never breaks
+ * a page, it only means the preview cannot persist. */
 (function () {
   'use strict';
   var THEMES = ['night', 'dawn', 'day', 'dusk'], current = null;
-  function parseOverride(search) {
+  var STORAGE_KEY = 'tic-theme-override';
+  function themeParam(search) { // a valid theme, 'auto', or null
     var m = /(?:^|[?&])theme=([^&#]*)/.exec(String(search || ''));
     if (!m) return null;
     var v = m[1];
     try { v = decodeURIComponent(v); } catch (e) { /* keep raw */ }
     v = v.trim().toLowerCase();
-    return THEMES.indexOf(v) >= 0 ? v : null;
+    return v === 'auto' || THEMES.indexOf(v) >= 0 ? v : null;
   }
-  var override = parseOverride(typeof location !== 'undefined' ? location.search : '');
+  function parseOverride(search) {
+    var v = themeParam(search);
+    return v === 'auto' ? null : v;
+  }
+  function resolveOverride() {
+    var requested = themeParam(typeof location !== 'undefined' ? location.search : '');
+    var store = null;
+    try { store = typeof sessionStorage !== 'undefined' ? sessionStorage : null; }
+    catch (e) { /* blocked storage: this page only */ }
+    function clear() { try { if (store) store.removeItem(STORAGE_KEY); } catch (e) {} }
+    if (requested === 'auto') { clear(); return null; }
+    if (requested) {
+      try { if (store) store.setItem(STORAGE_KEY, requested); } catch (e) {}
+      return requested;
+    }
+    if (!store) return null;
+    var stored = null;
+    try { stored = store.getItem(STORAGE_KEY); } catch (e) { return null; }
+    stored = typeof stored === 'string' ? stored.trim().toLowerCase() : null;
+    if (THEMES.indexOf(stored) >= 0) return stored;
+    if (stored !== null) clear(); // never let a bogus stored value decide
+    return null;
+  }
+  var override = resolveOverride();
   function phaseAt(now, sr, ss) { // epoch seconds; null on unusable times
     if (!Number.isFinite(now) || !Number.isFinite(sr) || !Number.isFinite(ss) || ss <= sr) return null;
     return now < sr - 2700 || now >= ss + 2700 ? 'night'
@@ -217,8 +245,8 @@
 <script src="../assets/js/tic-fluid-type.js?v=50f9112411" defer></script>
 <script src="../assets/js/tic-prayer.js?v=c57065c1eb" defer></script>
 <script src="../assets/js/tic-headline.js?v=87f4d6f107" defer></script>
-<script src="../assets/js/tic-theme.js?v=066ba476b0" defer></script>
-<script src="../assets/js/tic-hero-sky.js?v=3bc5905b3d" defer></script>
+<script src="../assets/js/tic-theme.js?v=77148d1147" defer></script>
+<script src="../assets/js/tic-hero-sky.js?v=420c75c055" defer></script>
 <script src="../assets/js/tic-loan-figures.js?v=55a1786f5c" defer></script>
 <script src="../assets/js/tic-nav.js?v=3d68a8dfe1" defer></script>
 <script src="../assets/js/forms.js?v=9786f60af2" defer></script>
