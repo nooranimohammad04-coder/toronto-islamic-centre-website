@@ -910,6 +910,13 @@ a.card-media--video{display:block;text-decoration:none;
 
 /* ---------- Forms: solid, grouped, 48px inputs ---------- */
 .form{display:grid;gap:22px}
+.form-choice{display:grid;gap:12px;margin-bottom:26px}
+.form-choice[hidden]{display:none}
+.form-choice__label{margin:0;font-family:var(--serif);font-size:1.375rem;font-weight:600}
+.form-choice__buttons{display:flex;flex-wrap:wrap;gap:10px}
+.form-choice__buttons .filter-chip{cursor:pointer;font:inherit}
+[data-form-panel][hidden]{display:none}
+[data-form-panel]>h2{margin-top:0}
 .form-section{margin:0;padding:24px;min-width:0;
   background:var(--cream-50);color:var(--ink);border:1px solid var(--ink-10);
   border-radius:var(--radius-media);box-shadow:var(--shadow-card)}

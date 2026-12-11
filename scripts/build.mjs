@@ -697,6 +697,13 @@ ${facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join(
   addPage(r, 'Volunteer | Toronto Islamic Centre', COPY.volunteer?.seoDescription,
     pageHero(r, 'Volunteer sign up', COPY.volunteer?.h1, COPY.volunteer?.lead, [{ label: 'Volunteer' }])
     + section(`${photoFrame(r, COPY.volunteer?.photoUpload || ASSETS.volunteers, COPY.volunteer?.photoAlt, COPY.volunteer?.photoCaption, 'photo-frame--wide')}<div class="detail-layout"><div>
+<div class="form-choice" data-form-choice hidden>
+<p class="form-choice__label">What would you like to do?</p>
+<div class="form-choice__buttons" role="group" aria-label="Choose a form">
+<button type="button" class="filter-chip" data-form-show="volunteer-panel" aria-pressed="true">Volunteer</button>
+<button type="button" class="filter-chip" data-form-show="workshop-panel" aria-pressed="false">Request a workshop</button>
+</div></div>
+<div id="volunteer-panel" data-form-panel>
 ${formNotice('volunteer-form-notice')}
 <form class="form" method="post" data-tic-form="volunteer" data-success-message="${esc(COPY.forms?.successMessage || '')}" data-contact-email="${esc(site.email)}" data-contact-phone="${esc(site.phoneDisplay)}" novalidate>
 <fieldset class="form-section"><legend>Where you would like to help</legend>
@@ -735,6 +742,31 @@ ${submitButton('Submit registration', 'volunteer-form-notice')}
 ${formStatus()}
 <p><a class="text-link" href="${url(r, 'contact')}">Ask a question first</a></p>
 </form></div>
+<div id="workshop-panel" data-form-panel>
+<h2>Request a workshop</h2>
+<p>Want to run a workshop at the centre? Tell us what you have in mind. Sending this request does not confirm a booking — the centre will review it and contact you.</p>
+${formNotice('workshop-form-notice')}
+<form class="form" method="post" data-tic-form="contact" data-form-variant="workshop" data-success-message="Thank you — your workshop request was sent. The centre will review it and contact you." data-contact-email="${esc(site.email)}" data-contact-phone="${esc(site.phoneDisplay)}" novalidate>
+<fieldset class="form-section"><legend>About you</legend><div class="form-grid">
+${field('ws-name', 'Full name', input('ws-name', 'Name', 'text', 'required maxlength="120" autocomplete="name" placeholder="Your name"'))}
+${field('ws-email', 'Email', input('ws-email', 'Email', 'email', 'required maxlength="160" autocomplete="email" placeholder="you@example.com"'))}
+${field('ws-phone', 'Phone', input('ws-phone', 'Phone', 'tel', 'required maxlength="40" autocomplete="tel"'))}
+${field('ws-org', 'Organization (optional)', input('ws-org', 'Organization', 'text', 'maxlength="120" autocomplete="organization" placeholder="If you are with a group or organization"'))}
+</div></fieldset>
+<fieldset class="form-section"><legend>Your workshop</legend><div class="form-grid">
+${field('ws-title', 'Workshop title or topic', input('ws-title', 'Workshop-title', 'text', 'required maxlength="140" placeholder="e.g. Calligraphy for beginners"'), { full: true })}
+${field('ws-description', 'Description', '<textarea id="ws-description" name="Description" rows="5" maxlength="1500" required placeholder="What will people do or learn? Who is teaching it?"></textarea>', { full: true })}
+${field('ws-audience', "Who it's for", input('ws-audience', 'Audience', 'text', 'required maxlength="200" placeholder="e.g. sisters 16+, families, new Muslims, everyone"'))}
+${field('ws-expected', 'Expected people', input('ws-expected', 'Expected-people', 'number', 'required min="1" max="1000" inputmode="numeric" placeholder="e.g. 30"'))}
+${field('ws-when', 'Preferred date and time', input('ws-when', 'Preferred-date-time', 'text', 'required maxlength="200" placeholder="e.g. a Saturday afternoon in January, or a specific date"'))}
+${field('ws-duration', 'Duration', input('ws-duration', 'Duration', 'text', 'required maxlength="80" placeholder="e.g. 2 hours, or 4 weekly sessions"'))}
+${field('ws-needs', 'What you need from the centre', '<textarea id="ws-needs" name="Needs" rows="4" maxlength="700" required placeholder="Room, chairs and tables, screen, kitchen, help promoting it — or nothing."></textarea>', { full: true })}
+${field('ws-experience', 'Experience and links (optional)', '<textarea id="ws-experience" name="Experience" rows="4" maxlength="700" placeholder="Workshops you have run before, qualifications, website or social links."></textarea>', { full: true })}
+</div></fieldset>
+${honeypot()}
+${submitButton('Send workshop request', 'workshop-form-notice')}
+${formStatus()}
+</form></div></div>
 <aside class="detail-aside"><h2>${esc(COPY.volunteer?.asideHeading || '')}</h2>
 <p>${rich(r, COPY.volunteer?.asideBody)}</p>
 <p>Questions first? Call the office on <a href="${esc(site.phoneHref)}">${esc(site.phoneDisplay)}</a> or email <a href="mailto:${esc(site.email)}">${esc(site.email)}</a>.</p></aside>

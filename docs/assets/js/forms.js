@@ -45,10 +45,43 @@
     });
     return { fields: fieldsFromEntries(entries), honeypot: honeypot };
   }
+  /* Workshop requests ride the live contact backend on purpose: its
+     allowlist (Name/Email/Phone/Subject/Message) is the only existing
+     one that preserves every workshop detail and emails the centre in
+     full, with reply-to set. No new form type is invented client-side,
+     because the Apps Script would reject it as unknown. Input maxlengths
+     in the HTML keep the labelled Message under the backend's 5000 cap. */
+  function workshopFields(f) {
+    function v(k) { return String(f[k] == null ? '' : f[k]).trim(); }
+    var lines = [
+      'WORKSHOP REQUEST (from the volunteer page)',
+      '',
+      'Workshop title / topic: ' + v('Workshop-title'),
+      'Organization: ' + (v('Organization') || '(none given)'),
+      '',
+      'Description:',
+      v('Description'),
+      '',
+      'Who it is for: ' + v('Audience'),
+      'Preferred date and time: ' + v('Preferred-date-time'),
+      'Duration: ' + v('Duration'),
+      'Expected people: ' + v('Expected-people'),
+      '',
+      'Needed from the centre:',
+      v('Needs'),
+      '',
+      'Experience / links: ' + (v('Experience') || '(none given)')
+    ];
+    return { Name: v('Name'), Email: v('Email'), Phone: v('Phone'),
+      Subject: 'Workshop request — ' + v('Workshop-title'),
+      Message: lines.join('\n') };
+  }
   function buildPayload(type, form, path, now) {
     var c = collect(form);
+    var variant = form.getAttribute ? form.getAttribute('data-form-variant') : '';
     return { form: type, page: path, submittedAt: (now || new Date()).toISOString(),
-      honeypot: c.honeypot, fields: c.fields };
+      honeypot: c.honeypot,
+      fields: variant === 'workshop' ? workshopFields(c.fields) : c.fields };
   }
   function contactLine(form) {
     var email = form.getAttribute('data-contact-email') || config().contactEmail || '';
@@ -127,7 +160,29 @@
       return false;
     });
   }
+  function initChoice() {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-form-choice]'), function (box) {
+      var buttons = Array.prototype.slice.call(box.querySelectorAll('[data-form-show]'));
+      if (!buttons.length) return;
+      function show(id) {
+        buttons.forEach(function (b) {
+          var on = b.getAttribute('data-form-show') === id;
+          b.setAttribute('aria-pressed', on ? 'true' : 'false');
+          var panel = document.getElementById(b.getAttribute('data-form-show'));
+          if (panel) panel.hidden = !on;
+        });
+      }
+      buttons.forEach(function (b) {
+        b.addEventListener('click', function () { show(b.getAttribute('data-form-show')); });
+      });
+      box.hidden = false;
+      var wanted = window.location && window.location.hash === '#workshop'
+        ? 'workshop-panel' : buttons[0].getAttribute('data-form-show');
+      show(document.getElementById(wanted) ? wanted : buttons[0].getAttribute('data-form-show'));
+    });
+  }
   function run() {
+    initChoice();
     Array.prototype.forEach.call(document.querySelectorAll('form[data-tic-form]'), function (form) {
       var type = form.getAttribute('data-tic-form');
       if (TYPES.indexOf(type) < 0) return;
@@ -135,7 +190,8 @@
     });
   }
   window.TICForms = { _test: { TYPES: TYPES, isConfigured: isConfigured,
-    fieldsFromEntries: fieldsFromEntries, collect: collect, buildPayload: buildPayload } };
+    fieldsFromEntries: fieldsFromEntries, collect: collect, buildPayload: buildPayload,
+    workshopFields: workshopFields } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run);
   else run();
 })();
