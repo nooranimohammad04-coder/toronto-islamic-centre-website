@@ -192,6 +192,8 @@ const ICONS = {
   youtube: '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10 9.5v5l4.5-2.5z" fill="currentColor" stroke="none"/></svg>',
   tiktok: '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 4v10.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 4c.5 2.5 2.3 4.3 5 4.7"/></svg>',
   play: '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>',
+  phone: '<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 4h4l2 5-2.5 1.5a12 12 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>',
+  mail: '<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>',
 };
 
 /* ---------------- shared fragments ---------------- */
@@ -210,9 +212,11 @@ const navPill = (route, target, label, cls = '', attrs = '') =>
   `<a class="nav-link${cls}${navState(route, target)}" data-nav-pill${attrs} href="${url(route, Array.isArray(target) ? target[0] : target)}">${label}</a>`;
 
 /* Approved Dec 11 2026: one floating water-glass bar, no dark utility
-   band. Prayer, Donate, Free Qur'an, Programs & Events and More stay in
-   one line; Search and the phone number live in More. On phones the
-   logo gets its own row and all five menu items share the next line. */
+   band, with a slim sky-matched contact strip above it like the
+   original (address, phone, email, Contact; phone + Contact on
+   phones). Prayer, Donate, Free Qur'an, Programs & Events and More
+   stay in one line. On phones the logo gets its own row and all five
+   menu items share the next line. */
 const MORE_ROUTES = ['about','announcements','volunteer','contact','khutbahs','live-stream','search'];
 const moreLink = (route, target, label, cls = '') =>
   `<a class="nav-more__link${cls}${navState(route, target)}" href="${url(route, target)}">${label}</a>`;
@@ -221,6 +225,13 @@ function header(route) {
   const r = cleanRoute(route);
   const moreCurrent = MORE_ROUTES.some((t) => r === t || r.startsWith(t + '/'));
   return `<header class="site-header">
+<div class="contact-strip"><div class="contact-strip__inner container">
+<a class="contact-strip__item contact-strip__address" href="${esc(DIRECTIONS_URL)}" rel="noopener">${ICONS.visit}<span>${esc(site.address.full)}</span></a>
+<div class="contact-strip__right">
+<a class="contact-strip__item" href="${esc(site.phoneHref)}">${ICONS.phone}<span>${esc(site.phoneDisplay)}</span></a>
+<a class="contact-strip__item contact-strip__email" href="mailto:${esc(site.email)}">${ICONS.mail}<span>${esc(site.email)}</span></a>
+<a class="contact-strip__contact" href="${url(route, 'contact')}">Contact</a>
+</div></div></div>
 <nav class="navbar" aria-label="Primary"><div class="navbar-content container">
 <a class="brand" href="${url(route)}" aria-label="${esc(site.name)} — home"><img class="brand__logo brand__logo--colour" src="${mediaUrl(route, ASSETS.logo)}" alt="${esc(site.name)}" width="220" height="48"><img class="brand__logo brand__logo--white" src="${mediaUrl(route, ASSETS.logoWhite)}" alt="" aria-hidden="true" width="220" height="48"></a>
 <div class="nav-quick" data-nav-capsule role="group" aria-label="Main pages"><span class="nav-liquid" data-nav-liquid aria-hidden="true"></span>${navPill(route, 'prayer', 'Prayer')}${navPill(route, 'donations', 'Donate', ' nav-donate')}${navPill(route, 'order-free-quran', "Free Qur'an")}${navPill(route, ['programs','events'], 'Programs &amp; Events')}</div>

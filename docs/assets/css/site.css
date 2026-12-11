@@ -2458,8 +2458,53 @@ html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .prayer-card{
   box-shadow:0 12px 40px rgba(0,0,0,.42),inset 0 1px 0 rgba(190,240,240,.28)}
 }
 
+/* ---------- Contact strip above the floating menu (Dec 11) ----------
+   Contact at the top like the original, but never the old dark band:
+   the strip is the top of the sky itself, so it melts into the hero
+   below, and it scrolls away while the glass menu stays sticky. In
+   flow, so the hero and its menu overlap need no new offsets. */
+@media screen{
+.contact-strip{background:#aedfec;color:var(--ink);font-size:.8125rem}
+.contact-strip__inner{min-height:40px;display:flex;align-items:center;
+  justify-content:space-between;gap:8px 24px;padding:4px 2px}
+.contact-strip__right{display:flex;align-items:center;gap:8px 20px}
+.contact-strip__item{display:inline-flex;align-items:center;gap:6px;
+  min-height:32px;color:var(--ink);font-weight:500;text-decoration:none;
+  white-space:nowrap}
+.contact-strip__item svg{width:15px;height:15px;flex:none;color:var(--teal-ink)}
+.contact-strip__item:hover{text-decoration:underline;text-underline-offset:3px}
+.contact-strip__contact{display:inline-flex;align-items:center;min-height:30px;
+  padding:4px 14px;border-radius:var(--radius-control);
+  background:linear-gradient(135deg,#00707a,#1f5c35);color:var(--cream-100);
+  font-weight:600;text-decoration:none;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 2px 8px rgba(15,42,25,.14)}
+.contact-strip__contact:hover{background:linear-gradient(135deg,#00606a,#194d2c);
+  color:var(--cream-100)}
+html[data-theme=night] .contact-strip{background:#04101d}
+html[data-theme=dawn] .contact-strip{background:#0a1d31}
+html[data-theme=dusk] .contact-strip{background:#061626}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .contact-strip,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .contact-strip__item{
+  color:var(--t-text)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .contact-strip__item svg{
+  color:var(--teal-night)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .contact-strip__contact:hover{
+  background:linear-gradient(135deg,#00808c,#276b3e);color:#fff}
+/* Narrower: email gives way first, address and phone stay. */
+@media (max-width:1099px){
+  .contact-strip__email{display:none}
+}
+/* Phone: phone number and Contact only, one slim line. */
+@media (max-width:767px){
+  .contact-strip__address{display:none}
+  .contact-strip__inner{width:calc(100% - 16px);min-height:42px;padding:4px 6px}
+  .contact-strip__right{flex:1;justify-content:space-between;gap:12px}
+  .contact-strip__contact{min-height:34px;padding-inline:16px}
+}
+}
+
 @media print{
-  .site-header,.top-bar,.navbar,.footer,.hero-actions,.filter-bar,.sticky-bar,
+  .site-header,.top-bar,.contact-strip,.navbar,.footer,.hero-actions,.filter-bar,.sticky-bar,
   .display-controls,.skip-link,.bulletin-form,.carousel-controls{display:none!important}
   body{background:#fff;color:#000;font-size:11pt}
   body.has-sticky-bar{padding-bottom:0}

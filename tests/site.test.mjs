@@ -62,3 +62,18 @@ test('approved floating glass menu and desktop scale guards', () => {
   // The approved screen rules must stay before print.
   assert.ok(css.indexOf('Approved Dec 11') < css.lastIndexOf('@media print'));
 });
+
+test('slim contact strip above the menu, not a dark band', () => {
+  const build = readFileSync(new URL('../scripts/build.mjs', import.meta.url), 'utf8');
+  // Strip comes before the floating navbar, details from site.json.
+  assert.ok(build.indexOf('class="contact-strip"') < build.indexOf('<nav class="navbar"'));
+  assert.match(build, /contact-strip__address[^>]*>.*site\.address\.full/);
+  assert.match(build, /site\.phoneHref.*site\.phoneDisplay|phoneDisplay/);
+  assert.match(build, /contact-strip__email" href="mailto:\$\{esc\(site\.email\)\}"/);
+  assert.match(build, /contact-strip__contact" href="\$\{url\(route, 'contact'\)\}">Contact</);
+  // Sky-matched day/night, gradient Contact, phone = phone + Contact.
+  assert.match(css, /\.contact-strip\{background:#aedfec/);
+  assert.match(css, /html\[data-theme=night\] \.contact-strip\{background:#04101d\}/);
+  assert.match(css, /\.contact-strip__contact\{[^}]*linear-gradient\(135deg,#00707a,#1f5c35\)/);
+  assert.match(css, /@media \(max-width:767px\)\{\s*\.contact-strip__address\{display:none\}/);
+});
