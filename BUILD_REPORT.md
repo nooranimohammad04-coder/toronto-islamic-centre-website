@@ -582,3 +582,46 @@ JS syntax clean; secret scan clean; generated radius audit clean.
 Real-browser QA must confirm: More panel actually appears top/
 scrolled/day/night, 360px four-label fit, unified feed, PDF download
 on a phone, watermark sharpness, desktop.
+
+## Header sky glass — Dec 10, 2026 (after 6da36d8)
+
+User screenshot of the night nav, exact: "Also I don't think this
+matches the theme little too white and not really stary yk what I
+mean", "Idk I just dont like it". He was right: the dark capsule was
+cream at 9% under white at 26%/20% with a 36% cream border and a 42%
+white inset rim, over a 76% chrome — pale grey-green, no sky in it.
+
+- Night: header is the hero's own night (deep navy rgba(4,11,24) at
+  the top into deep green rgba(9,32,21), 84% base, blur kept), capsule
+  and More a step lighter at deep green-navy rgba(10,31,28,.58) with a
+  navy-to-green tint, faint cool hairline rgba(139,189,165,.27), dark
+  shadow, no white sheen or rim anywhere in the nav. Stars are the
+  same --star-* colours as the starfield, placed not tiled: 12 across
+  the header, 8 along the capsule's top/bottom edges, 3 on More, so
+  none speckles a label. Active is deep green #17452a with a soft
+  green glow; cream labels, Donate lime dot. Composited capsule is
+  about #0c201f over the hero and #112625 even over a white poster
+  (cream 14.3:1, green-300 8.4:1 worst case).
+- Dawn/dusk: same construction, stars fade via --star-*, warm horizon
+  radial at the lower right (amber rgba(238,168,84,.26) dawn, ember
+  rgba(232,130,80,.24) dusk), dawn greener, dusk bluer.
+- Day (and no-JS base): hero sky glass, not flat white — blue
+  rgba(169,214,232) top, sunlight radial rgba(247,220,143) upper
+  right, warm cream horizon, green hairline instead of a white rim;
+  the flat cream day navbar override is deleted. Ink on the capsule
+  about 12.8:1 even over a dark block.
+- Dropdown: still 100% opaque and the cascade test still proves the
+  open state wins; dark base is now solid --t-nav-panel (#081714
+  night, #0d1a15 dawn, #0c141b dusk) with faint stars and horizon
+  painted over it, day is sky into warm cream over #fdf9ef.
+- Untouched: S25 radii, four nav items, compaction, indicator
+  mechanics, all functions. No-blur/reduced-transparency fallbacks
+  still go opaque (stars drop there, panel keeps its solid sky).
+  New test guards against the milky capsule returning.
+
+Verification: rebuild 48+404+20; npm test 23/23; checker 69 HTML,
+2,184 refs, zero broken/unversioned/duplicate/missing/unlabelled; JS
+syntax clean; secret scan clean; radii unchanged. Real-browser QA
+must confirm: night capsule reads as sky and stars are visible but
+not dust, dawn/dusk horizon, day sunny not white, dropdown opaque
+and visible, scrolled over posters, desktop.

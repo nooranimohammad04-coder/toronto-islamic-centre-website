@@ -66,3 +66,19 @@ test('More dropdown open state outranks its opaque base in generated CSS', () =>
   assert.equal(value(winner('visibility', true), 'visibility'), 'visible');
   assert.equal(value(winner('pointer-events', true), 'pointer-events'), 'auto');
 });
+
+test('header glass matches the sky: starry dark, sunny day, no milky capsule', () => {
+  const css = readFileSync(join(DOCS, 'assets/css/site.css'), 'utf8');
+  // The rejected night capsule: cream base under a strong white sheen.
+  assert.ok(!css.includes('rgba(247,243,234,.09)'), 'pale night capsule base is back');
+  assert.ok(!css.includes('rgba(255,255,255,.26),rgba(255,255,255,.08)'), 'milky white nav sheen is back');
+  for (const token of ['--stars-header:', '--stars-capsule:', '--stars-more:',
+    '--t-nav-panel:#081714', 'background-image:var(--stars-capsule)',
+    'background-image:var(--stars-more)', 'background-color:var(--t-nav-panel)',
+    'rgba(169,214,232', 'rgba(247,220,143']) {
+    assert.ok(css.includes(token), 'missing sky-glass token ' + token);
+  }
+  // Dawn and dusk keep their own warm horizon, not the night one.
+  assert.ok(css.includes('rgba(238,168,84,.26)'));
+  assert.ok(css.includes('rgba(232,130,80,.24)'));
+});

@@ -224,19 +224,25 @@ ul.fact-list{list-style:none;padding:0}
   gap:4px 18px;color:var(--cream-muted);text-align:right}
 .top-bar a{color:var(--cream-100);text-decoration:none}
 .top-bar a:hover{color:var(--green-300);text-decoration:underline}
-/* Glass chrome throughout, not only on scroll: translucent enough that
-   the hero and posters visibly blur under it, opaque enough that the
-   real logo and labels always read. Scrolling only deepens the shadow. */
+/* Glass chrome throughout, not only on scroll, and it is SKY glass,
+   never milky white (user, Dec 10: the pale capsule "doesn't match the
+   theme, little too white and not really stary"). This base/day paint
+   is the hero sky itself — blue at the top, sunlight from the upper
+   right, warm cream at the horizon; night/dawn/dusk remap it below to
+   deep green-navy with real stars. Translucent enough that the hero
+   and posters visibly blur under it, opaque enough that the real logo
+   and labels always read. Scrolling only deepens the shadow. */
 .navbar{position:sticky;top:0;z-index:100;
-  background-color:rgba(251,248,241,.80);
-  background-image:radial-gradient(ellipse 55% 130% at 18% -40%,rgba(255,255,255,.72),transparent 62%),linear-gradient(180deg,rgba(255,255,255,.62),rgba(255,255,255,.10) 52%,rgba(205,228,192,.26));
+  background-color:rgba(211,236,242,.84);
+  background-image:radial-gradient(ellipse 46% 150% at 88% -55%,rgba(247,220,143,.62),transparent 62%),
+  linear-gradient(180deg,rgba(169,214,232,.62),rgba(211,236,242,.34) 54%,rgba(248,236,208,.58));
   -webkit-backdrop-filter:var(--glass-blur-chrome);backdrop-filter:var(--glass-blur-chrome);
-  border-bottom:1px solid rgba(255,255,255,.72);
-  box-shadow:0 1px 0 rgba(31,68,41,.07),inset 0 1px 0 rgba(255,255,255,.80);
+  border-bottom:1px solid rgba(47,107,63,.18);
+  box-shadow:0 1px 0 rgba(31,68,41,.06),inset 0 1px 0 rgba(255,252,238,.52);
   transition:box-shadow 200ms var(--ease-out)}
 .navbar.is-scrolled{
   box-shadow:0 14px 38px rgba(15,42,25,.18),0 2px 10px rgba(15,42,25,.08),
-  inset 0 1px 0 rgba(255,255,255,.85)}
+  inset 0 1px 0 rgba(255,252,238,.58)}
 .navbar-content{width:min(1200px,100% - (var(--gutter) * 2));margin-inline:auto;
   min-height:var(--header-h);display:flex;align-items:center;gap:14px}
 .brand{display:inline-flex;align-items:center;gap:12px;min-height:44px;min-width:0;
@@ -249,22 +255,21 @@ ul.fact-list{list-style:none;padding:0}
 .brand img.brand__logo,.brand__logo{height:58px;width:auto;max-width:220px;
   object-fit:contain;flex:none}
 .brand__logo--white{display:none}
-/* Exact top bar: Prayer, Donate, Free Qur'an, Programs, Events in one
+/* Exact top bar: Prayer, Donate, Free Qur'an, Programs & Events in one
    liquid-glass capsule, plus More, the one dropdown. Same row as the
    logo wherever that honestly fits; on phones the capsule takes its
    own full-width row. It never scrolls sideways and never truncates.
    The filled deep-green indicator means current/hovered and nothing
    else: Donate is one small lime dot, never a solid fill. */
 .nav-quick,.nav-more__button{
-  background-color:rgba(255,255,255,.34);
-  background-image:linear-gradient(180deg,rgba(255,255,255,.86),rgba(255,255,255,.34) 46%,rgba(255,255,255,.10) 54%,rgba(205,228,192,.46)),
-  linear-gradient(115deg,rgba(255,255,255,.70),transparent 38%,transparent 68%,rgba(156,201,138,.24));
-  -webkit-backdrop-filter:blur(24px) saturate(200%);backdrop-filter:blur(24px) saturate(200%);
-  border:1px solid rgba(255,255,255,.96);
-  box-shadow:0 0 0 1px rgba(31,68,41,.12),0 12px 30px rgba(15,42,25,.20),0 3px 8px rgba(15,42,25,.10),
-  inset 0 1px 0 rgba(255,255,255,1),inset 0 2px 6px rgba(255,255,255,.55),
-  inset 0 -1px 0 rgba(31,68,41,.16),inset 1px 0 0 rgba(255,255,255,.70),
-  inset -1px 0 0 rgba(31,68,41,.06)}
+  background-color:rgba(226,242,243,.56);
+  background-image:radial-gradient(ellipse 52% 170% at 92% -60%,rgba(247,220,143,.55),transparent 64%),
+  linear-gradient(180deg,rgba(169,214,232,.50),rgba(211,236,242,.22) 52%,rgba(248,236,208,.50));
+  -webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);
+  border:1px solid rgba(47,107,63,.24);
+  box-shadow:0 12px 30px rgba(15,42,25,.18),0 3px 8px rgba(15,42,25,.09),
+  inset 0 1px 0 rgba(255,252,238,.58),inset 0 -1px 0 rgba(31,68,41,.14),
+  inset 1px 0 0 rgba(255,252,238,.28),inset -1px 0 0 rgba(31,68,41,.05)}
 .nav-quick{position:relative;display:flex;align-items:center;gap:1px;margin-left:auto;
   min-width:0;padding:3px;border-radius:var(--radius-nav)}
 .nav-quick>*{flex:none}
@@ -272,10 +277,10 @@ ul.fact-list{list-style:none;padding:0}
 .nav-liquid{position:absolute;left:0;top:0;z-index:1;width:0;height:44px;
   border-radius:var(--radius-nav-inner);pointer-events:none;opacity:0;
   background-color:var(--deep);
-  background-image:linear-gradient(140deg,rgba(255,255,255,.24),rgba(255,255,255,.04) 46%,rgba(0,0,0,.10)),
-  linear-gradient(180deg,#326a42,#1f4429);
-  border:1px solid rgba(255,255,255,.55);
-  box-shadow:0 6px 18px rgba(15,42,25,.30),inset 0 1px 0 rgba(255,255,255,.55),
+  background-image:linear-gradient(140deg,rgba(205,232,200,.18),transparent 46%,rgba(0,0,0,.10)),
+  linear-gradient(180deg,#2c623c,#1f4429);
+  border:1px solid rgba(31,68,41,.55);
+  box-shadow:0 6px 18px rgba(15,42,25,.30),inset 0 1px 0 rgba(205,232,200,.38),
   inset 0 -1px 0 rgba(0,0,0,.22);
   transition:transform 380ms cubic-bezier(.22,1.18,.36,1),
   width 380ms cubic-bezier(.22,1.18,.36,1),opacity 180ms var(--ease-out)}
@@ -294,9 +299,9 @@ ul.fact-list{list-style:none;padding:0}
    (tic-nav.js marks it); the no-JS fallback paints the same fill. */
 .nav-link.is-liquid-target{color:var(--cream-100)}
 .navbar:not(.has-liquid) .nav-link.is-current{color:var(--cream-100);
-  background-image:linear-gradient(140deg,rgba(255,255,255,.30),rgba(255,255,255,.04) 46%),
-  linear-gradient(180deg,#326a42,#1f4429);
-  box-shadow:0 6px 18px rgba(15,42,25,.28),inset 0 1px 0 rgba(255,255,255,.50)}
+  background-image:linear-gradient(140deg,rgba(205,232,200,.18),transparent 46%),
+  linear-gradient(180deg,#2c623c,#1f4429);
+  box-shadow:0 6px 18px rgba(15,42,25,.28),inset 0 1px 0 rgba(205,232,200,.38)}
 /* Donate: one small lime dot only — no ring, no halo. The filled
    deep-green indicator is by far the strongest thing in the capsule. */
 .nav-donate{gap:5px;font-weight:600;color:var(--deep)}
@@ -336,11 +341,11 @@ ul.fact-list{list-style:none;padding:0}
 .nav-more__button:hover{color:var(--deep)}
 .nav-more__button:active{transform:scale(.96);transition-duration:75ms;
   transition-timing-function:var(--ease-press)}
-.nav-more__button.is-current{color:var(--cream-100);border-color:rgba(255,255,255,.55);
+.nav-more__button.is-current{color:var(--cream-100);border-color:rgba(31,68,41,.55);
   background-color:var(--deep);
-  background-image:linear-gradient(140deg,rgba(255,255,255,.24),rgba(255,255,255,.04) 46%,rgba(0,0,0,.10)),
-  linear-gradient(180deg,#326a42,#1f4429);
-  box-shadow:0 6px 18px rgba(15,42,25,.30),inset 0 1px 0 rgba(255,255,255,.55)}
+  background-image:linear-gradient(140deg,rgba(205,232,200,.18),transparent 46%,rgba(0,0,0,.10)),
+  linear-gradient(180deg,#2c623c,#1f4429);
+  box-shadow:0 6px 18px rgba(15,42,25,.30),inset 0 1px 0 rgba(205,232,200,.38)}
 .nav-more__chevron{width:8px;height:8px;flex:none;margin-top:-3px;
   border-right:2px solid currentColor;border-bottom:2px solid currentColor;
   transform:rotate(45deg);transition:transform 260ms cubic-bezier(.22,1.18,.36,1)}
@@ -352,11 +357,12 @@ ul.fact-list{list-style:none;padding:0}
    behind it and the last 5% ghosted the headline through unblurred.
    Extra specificity so .nav-panel glass fallbacks cannot re-alpha it. */
 .navbar .nav-more .nav-more__panel{background-color:#fdf9ef;
-  background-image:linear-gradient(160deg,rgba(255,255,255,.72),rgba(255,255,255,.12) 42%,rgba(228,240,220,.34));
-  -webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);
-  border-color:rgba(255,255,255,.96);
-  box-shadow:0 0 0 1px rgba(31,68,41,.10),0 22px 54px rgba(15,42,25,.30),
-  inset 0 1px 0 rgba(255,255,255,1),inset 0 -1px 0 rgba(31,68,41,.08);
+  background-image:radial-gradient(ellipse 80% 46% at 92% -12%,rgba(247,220,143,.52),transparent 64%),
+  linear-gradient(180deg,rgba(169,214,232,.46),rgba(211,236,242,.14) 34%,rgba(248,236,208,.40));
+  -webkit-backdrop-filter:blur(30px) saturate(170%);backdrop-filter:blur(30px) saturate(170%);
+  border-color:rgba(47,107,63,.24);
+  box-shadow:0 22px 54px rgba(15,42,25,.30),
+  inset 0 1px 0 rgba(255,252,238,.60),inset 0 -1px 0 rgba(31,68,41,.08);
   left:auto;right:0;top:calc(100% + 10px);
   width:min(252px,calc(100vw - 16px));padding:7px;border-radius:var(--radius-glass);
   transform-origin:top right;opacity:0;visibility:hidden;pointer-events:none;
@@ -1263,6 +1269,45 @@ html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]){
     radial-gradient(circle,var(--star-c) 0 1px,transparent 1.5px);
   --stars-dense-size:149px 167px,191px 139px,113px 181px,223px 197px,97px 127px,257px 233px;
   --stars-dense-pos:12px 24px,63px 8px,31px 79px,88px 41px,17px 102px,121px 63px;
+  /* Header sky glass: the hero's own night, not a pale grey-green slab.
+     Deep navy at the top into deep green at the horizon, a faint cool
+     hairline instead of a white rim, and the SAME star colours as the
+     starfield above — placed, not tiled, along the top and bottom edges
+     of the capsule so no star speckles a label. Dawn/dusk only remap
+     these (and --star-* fades their stars for free). */
+  --t-nav-chrome:rgba(6,18,18,.84);
+  --t-nav-sky:linear-gradient(180deg,rgba(4,11,24,.58),rgba(6,20,19,.34) 54%,rgba(9,32,21,.42));
+  --t-nav-horizon:radial-gradient(ellipse 66% 130% at 86% 125%,rgba(92,171,59,.12),transparent 62%);
+  --t-nav-glass:rgba(10,31,28,.58);
+  --t-nav-tint:linear-gradient(180deg,rgba(16,36,44,.46),rgba(11,34,29,.26) 52%,rgba(13,42,28,.40));
+  --t-nav-border:rgba(139,189,165,.27); --t-nav-edge:rgba(183,222,202,.14);
+  --t-nav-panel:#081714;
+  --stars-header:
+    radial-gradient(circle at 4% 22%,var(--star-a) 0 1.1px,transparent 1.9px),
+    radial-gradient(circle at 11% 78%,var(--star-b) 0 1px,transparent 1.7px),
+    radial-gradient(circle at 19% 14%,var(--star-warm) 0 1px,transparent 1.7px),
+    radial-gradient(circle at 27% 62%,var(--star-c) 0 1px,transparent 1.6px),
+    radial-gradient(circle at 36% 18%,var(--star-b) 0 1px,transparent 1.7px),
+    radial-gradient(circle at 45% 84%,var(--star-a) 0 1.1px,transparent 1.9px),
+    radial-gradient(circle at 54% 12%,var(--star-c) 0 1px,transparent 1.6px),
+    radial-gradient(circle at 63% 70%,var(--star-warm) 0 1px,transparent 1.7px),
+    radial-gradient(circle at 72% 20%,var(--star-b) 0 1px,transparent 1.7px),
+    radial-gradient(circle at 81% 82%,var(--star-c) 0 1px,transparent 1.6px),
+    radial-gradient(circle at 90% 16%,var(--star-a) 0 1.2px,transparent 2px),
+    radial-gradient(circle at 97% 64%,var(--star-b) 0 1px,transparent 1.7px);
+  --stars-capsule:
+    radial-gradient(circle at 6% 15%,var(--star-a) 0 1.1px,transparent 1.9px),
+    radial-gradient(circle at 19% 87%,var(--star-b) 0 1px,transparent 1.7px),
+    radial-gradient(circle at 34% 12%,var(--star-warm) 0 1px,transparent 1.7px),
+    radial-gradient(circle at 48% 89%,var(--star-c) 0 1px,transparent 1.6px),
+    radial-gradient(circle at 63% 14%,var(--star-b) 0 1px,transparent 1.7px),
+    radial-gradient(circle at 77% 86%,var(--star-a) 0 1.2px,transparent 2px),
+    radial-gradient(circle at 91% 16%,var(--star-warm) 0 1px,transparent 1.7px),
+    radial-gradient(circle at 97% 76%,var(--star-c) 0 1px,transparent 1.6px);
+  --stars-more:
+    radial-gradient(circle at 13% 16%,var(--star-a) 0 1.1px,transparent 1.9px),
+    radial-gradient(circle at 56% 88%,var(--star-b) 0 1px,transparent 1.7px),
+    radial-gradient(circle at 89% 20%,var(--star-warm) 0 1px,transparent 1.7px);
 }
 /* Dawn: dark green warmed through, amber horizon, stars fading */
 html[data-theme=dawn]{
@@ -1276,6 +1321,13 @@ html[data-theme=dawn]{
   --t-glow:rgba(238,168,84,.20); --t-horizon:rgba(238,168,84,.15);
   --star-a:rgba(247,243,234,.40); --star-b:rgba(247,243,234,.24);
   --star-c:rgba(247,243,234,.14); --star-warm:rgba(247,220,143,.30);
+  --t-nav-chrome:rgba(10,18,18,.86);
+  --t-nav-sky:linear-gradient(180deg,rgba(10,16,28,.56),rgba(20,26,22,.34) 54%,rgba(38,34,20,.42));
+  --t-nav-horizon:radial-gradient(ellipse 70% 140% at 84% 128%,rgba(238,168,84,.26),transparent 64%);
+  --t-nav-glass:rgba(16,30,24,.60);
+  --t-nav-tint:linear-gradient(180deg,rgba(18,32,38,.44),rgba(20,34,24,.26) 52%,rgba(52,42,22,.38));
+  --t-nav-border:rgba(190,198,160,.26); --t-nav-edge:rgba(232,214,178,.15);
+  --t-nav-panel:#0d1a15;
 }
 /* Dusk: dark blue-green evening, ember horizon, stars returning */
 html[data-theme=dusk]{
@@ -1288,6 +1340,13 @@ html[data-theme=dusk]{
   --t-glow:rgba(232,130,80,.17); --t-horizon:rgba(232,130,80,.14);
   --star-a:rgba(247,243,234,.52); --star-b:rgba(247,243,234,.30);
   --star-c:rgba(247,243,234,.17); --star-warm:rgba(247,220,143,.38);
+  --t-nav-chrome:rgba(8,13,22,.87);
+  --t-nav-sky:linear-gradient(180deg,rgba(6,10,24,.60),rgba(13,18,28,.36) 54%,rgba(34,26,22,.42));
+  --t-nav-horizon:radial-gradient(ellipse 70% 140% at 84% 128%,rgba(232,130,80,.24),transparent 64%);
+  --t-nav-glass:rgba(13,24,30,.62);
+  --t-nav-tint:linear-gradient(180deg,rgba(15,28,44,.46),rgba(14,28,30,.28) 52%,rgba(48,34,24,.38));
+  --t-nav-border:rgba(150,180,190,.26); --t-nav-edge:rgba(196,214,222,.14);
+  --t-nav-panel:#0c141b;
 }
 
 html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) body{
@@ -1404,23 +1463,22 @@ html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .icon-button:hov
 /* Dark chrome: utility bar, header, glass on scroll, menus, sticky */
 html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .top-bar{
   background-color:var(--t-deep);color:var(--t-text);
-  background-image:var(--stars-dense);background-size:var(--stars-dense-size);
-  background-position:var(--stars-dense-pos);
+  background-image:var(--stars-dense),var(--t-nav-horizon),var(--t-nav-sky);
+  background-size:var(--stars-dense-size),100% 100%,100% 100%;
+  background-position:var(--stars-dense-pos),0 0,0 0;
+  background-repeat:repeat,repeat,repeat,repeat,repeat,repeat,no-repeat,no-repeat;
   border-bottom:1px solid var(--t-line)}
 html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .top-bar__contact{
   color:var(--cream-muted)}
 html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .navbar{
-  background-color:var(--t-chrome);
-  background-color:color-mix(in srgb,var(--t-chrome) 76%,transparent);
-  border-bottom-color:rgba(247,243,234,.16);
-  background-image:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.02) 58%,rgba(92,171,59,.07)),
-  var(--stars-faint);
-  background-size:auto,var(--stars-faint-size);
-  background-position:0 0,var(--stars-faint-pos);
-  box-shadow:0 1px 0 rgba(0,0,0,.30),inset 0 1px 0 rgba(255,255,255,.16)}
+  background-color:var(--t-nav-chrome);
+  border-bottom-color:var(--t-nav-border);
+  background-image:var(--stars-header),var(--t-nav-horizon),var(--t-nav-sky);
+  background-repeat:no-repeat;
+  box-shadow:0 1px 0 rgba(0,0,0,.34),inset 0 1px 0 var(--t-nav-edge)}
 html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .navbar.is-scrolled{
-  box-shadow:0 16px 40px rgba(0,0,0,.50),0 2px 12px rgba(0,0,0,.30),
-  inset 0 1px 0 rgba(255,255,255,.20)}
+  box-shadow:0 16px 40px rgba(0,0,0,.54),0 2px 12px rgba(0,0,0,.32),
+  inset 0 1px 0 var(--t-nav-edge)}
 html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .brand,
 html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .brand:hover{color:var(--t-text)}
 html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-link,
@@ -1454,13 +1512,18 @@ html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-panel-foote
   border-top-color:var(--t-line)}
 html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-panel-footer a{
   color:var(--green-300)}
+/* Same sky, still a menu you read: solid deep base, faint stars and
+   horizon painted over it, never alpha (see the base rule). */
 html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .navbar .nav-more .nav-more__panel{
-  background-color:var(--t-glass-solid); /* solid token, no alpha */
-  background-image:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.03) 42%,rgba(92,171,59,.08));
-  -webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);
-  border-color:rgba(247,243,234,.30);
-  box-shadow:0 24px 58px rgba(0,0,0,.58),inset 0 1px 0 rgba(255,255,255,.24),
-  inset 0 -1px 0 rgba(0,0,0,.32)}
+  background-color:var(--t-nav-panel); /* solid token, no alpha */
+  background-image:var(--stars-faint),var(--t-nav-horizon),var(--t-nav-sky);
+  background-size:var(--stars-faint-size),100% 100%,100% 100%;
+  background-position:var(--stars-faint-pos),0 0,0 0;
+  background-repeat:repeat,repeat,repeat,repeat,no-repeat,no-repeat;
+  -webkit-backdrop-filter:blur(30px) saturate(160%);backdrop-filter:blur(30px) saturate(160%);
+  border-color:var(--t-nav-border);
+  box-shadow:0 24px 58px rgba(0,0,0,.62),inset 0 1px 0 var(--t-nav-edge),
+  inset 0 -1px 0 rgba(0,0,0,.36)}
 html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-more__button{color:var(--t-text)}
 html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-more__button:hover,
 html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-more__button.is-current{color:var(--green-300)}
@@ -1472,32 +1535,42 @@ html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-more__panel
   background:rgba(92,171,59,.24);color:var(--t-text)}
 html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-more__panel .nav-more__phone a{color:var(--green-300)}
 
+/* The capsule the user rejected was cream at 9% under white at 26%
+   with a white rim: pale grey-green, no sky in it. Now it is deep
+   green-navy glass a step lighter than the header, cool hairline,
+   dark shadow, and stars inside it along its edges. */
 html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-quick,
 html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-more__button{
-  background-color:rgba(247,243,234,.09);
-  background-image:linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,.08) 46%,rgba(255,255,255,.02) 54%,rgba(92,171,59,.13)),
-  linear-gradient(115deg,rgba(255,255,255,.20),transparent 38%,transparent 68%,rgba(156,201,138,.10));
-  border-color:rgba(247,243,234,.36);
-  box-shadow:0 12px 32px rgba(0,0,0,.50),0 3px 9px rgba(0,0,0,.30),
-  inset 0 1px 0 rgba(255,255,255,.42),inset 0 2px 7px rgba(255,255,255,.12),
-  inset 0 -1px 0 rgba(0,0,0,.38),inset 1px 0 0 rgba(255,255,255,.18)}
-/* Filled green indicator, brighter than day so it glows on dark glass;
-   cream label on top. Donate stays one small lime dot. */
+  background-color:var(--t-nav-glass);
+  background-repeat:no-repeat;
+  -webkit-backdrop-filter:blur(24px) saturate(150%);backdrop-filter:blur(24px) saturate(150%);
+  border-color:var(--t-nav-border);
+  box-shadow:0 12px 32px rgba(0,0,0,.52),0 3px 9px rgba(0,0,0,.32),
+  inset 0 1px 0 var(--t-nav-edge),inset 0 -1px 0 rgba(0,0,0,.42),
+  inset 1px 0 0 rgba(183,222,202,.06)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-quick{
+  background-image:var(--stars-capsule),var(--t-nav-horizon),var(--t-nav-tint)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-more__button{
+  background-image:var(--stars-more),var(--t-nav-horizon),var(--t-nav-tint)}
+/* Active: deep green with a soft green glow, never pale, no white
+   sheen; cream label on top. Donate stays one small lime dot. */
 html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-liquid,
 html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-more__button.is-current{
-  background-color:#245233;
-  background-image:linear-gradient(140deg,rgba(255,255,255,.26),rgba(255,255,255,.05) 46%,rgba(0,0,0,.12)),
-  linear-gradient(180deg,#38754a,#245233);
-  border-color:rgba(156,201,138,.58);
-  box-shadow:0 6px 20px rgba(0,0,0,.46),inset 0 1px 0 rgba(255,255,255,.45),
-  inset 0 -1px 0 rgba(0,0,0,.28)}
+  background-color:#17452a;
+  background-image:radial-gradient(ellipse 90% 130% at 50% -30%,rgba(92,171,59,.34),transparent 66%),
+  linear-gradient(180deg,#205735,#143d25);
+  border-color:rgba(130,190,125,.44);
+  box-shadow:0 0 16px rgba(92,171,59,.24),0 6px 20px rgba(0,0,0,.50),
+  inset 0 1px 0 rgba(183,222,202,.24),inset 0 -1px 0 rgba(0,0,0,.34)}
 html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .navbar:not(.has-liquid) .nav-link:hover{
-  background:rgba(247,243,234,.10)}
+  background:rgba(92,171,59,.16)}
 html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .navbar:not(.has-liquid) .nav-link.is-current{
   color:var(--cream-100);
-  background-image:linear-gradient(140deg,rgba(255,255,255,.32),rgba(255,255,255,.05) 46%),
-  linear-gradient(180deg,#38754a,#245233);
-  box-shadow:0 6px 20px rgba(0,0,0,.44),inset 0 1px 0 rgba(255,255,255,.42)}
+  background-color:#17452a;
+  background-image:radial-gradient(ellipse 90% 130% at 50% -30%,rgba(92,171,59,.34),transparent 66%),
+  linear-gradient(180deg,#205735,#143d25);
+  box-shadow:0 0 16px rgba(92,171,59,.24),0 6px 20px rgba(0,0,0,.50),
+  inset 0 1px 0 rgba(183,222,202,.24)}
 html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-donate{
   color:var(--green-300)}
 html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-link.is-liquid-target{
@@ -1844,7 +1917,8 @@ html[data-theme=day] .section--cream{
   background-image:radial-gradient(ellipse 75% 90% at 88% -10%,rgba(247,220,143,.38),transparent 62%)}
 html[data-theme=day] .prayer-overlap{
   background:linear-gradient(180deg,#e2eff0 0,#f3efdc 46%,var(--t-warm) 100%)}
-html[data-theme=day] .navbar{background-color:rgba(253,248,236,.80)}
+/* Day header/capsule/More keep the base sky glass: blue, sunlight,
+   warm horizon. No flat cream override. */
 html[data-theme=day] .nav-panel,html[data-theme=day] .nav-mobile,
 html[data-theme=day] [data-nav-mobile],html[data-theme=day] .filter-bar,
 html[data-theme=day] .sticky-bar{
