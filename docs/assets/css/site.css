@@ -2216,6 +2216,169 @@ html[data-theme=day] .hero-sky .button--ghost:hover{
     background-color:var(--t-glass-solid);background-image:none}
 }
 
+/* ---------- Approved Dec 11: floating water glass + desktop scale ----------
+   Supersedes the utility band / boxed capsule above. The glass lives on
+   .navbar-content::before, not the content box, so the More dropdown can
+   still blur the page behind it. The sticky bar overlaps the sky (its
+   negative margin is exactly its in-flow height) and first sections carry
+   that height as top padding. Phone content sizes below 768px are left
+   alone; only the header arrangement and its sky offset change. */
+@media screen{
+:root{--header-h:86px}
+.navbar{top:12px;margin-top:12px;margin-bottom:-86px;border-bottom:0;
+  background:transparent;box-shadow:none}
+.navbar::before{display:none}
+.navbar.is-scrolled{box-shadow:none}
+.navbar-content{isolation:isolate;min-height:74px;padding:7px 10px 7px 16px;
+  gap:12px;flex-wrap:nowrap}
+.navbar-content::before{content:"";position:absolute;inset:0;z-index:-1;
+  pointer-events:none;border-radius:var(--radius-nav);
+  background-color:rgba(255,255,255,.10);
+  background-image:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,0) 24%,
+  rgba(255,255,255,0) 80%,rgba(169,214,232,.12));
+  -webkit-backdrop-filter:blur(14px) saturate(185%) brightness(1.03);
+  backdrop-filter:blur(14px) saturate(185%) brightness(1.03);
+  border:1px solid rgba(31,68,41,.17);
+  box-shadow:0 10px 30px rgba(15,42,25,.12),0 2px 6px rgba(15,42,25,.06),
+  inset 0 1px 0 rgba(255,255,255,.80),inset 0 -1px 0 rgba(255,255,255,.38),
+  inset 1px 0 0 rgba(255,255,255,.32),inset -1px 0 0 rgba(255,255,255,.18);
+  transition:background-color 220ms var(--ease-out),box-shadow 220ms var(--ease-out)}
+.navbar.is-scrolled .navbar-content::before{background-color:rgba(253,250,240,.54);
+  -webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);
+  box-shadow:0 14px 36px rgba(15,42,25,.16),0 2px 8px rgba(15,42,25,.07),
+  inset 0 1px 0 rgba(255,255,255,.80),inset 0 -1px 0 rgba(255,255,255,.34)}
+/* One bar only: no capsule or button box inside the glass. */
+.nav-quick,.nav-more__button{background:transparent;background-image:none;
+  border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.nav-quick{padding:0;gap:2px;flex-wrap:nowrap}
+.nav-link,.nav-more__button{white-space:nowrap}
+.nav-more__button{min-height:44px;padding:10px 12px;border-radius:var(--radius-nav-inner)}
+.nav-more__button.is-current{background-color:rgba(92,171,59,.24);
+  box-shadow:inset 0 0 0 1px rgba(47,107,63,.42),inset 0 1px 0 rgba(255,255,255,.70)}
+/* Approved look #1: Donate is the dark-green item, no dot. Its solid
+   ground sits above the liquid indicator, so hover/current stay legible. */
+.nav-donate{background:var(--deep);color:var(--cream-100);padding-inline:16px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 3px 10px rgba(15,42,25,.16)}
+.nav-donate::before{display:none}
+.nav-donate:hover,.nav-donate.is-liquid-target,
+.navbar:not(.has-liquid) .nav-donate.is-current{background:#265433;color:var(--cream-100)}
+.navbar .nav-more .nav-more__panel{top:calc(100% + 16px)}
+.hero-sky__content{padding-top:150px}
+.page-hero{padding-top:124px}
+.page-hero--compact{padding-top:112px}
+main>.section:first-child{padding-top:calc(var(--section) + 86px)}
+
+/* Dark themes: same hollow bar, clear centre over the starry sky; the
+   scrolled tint is the theme chrome so cream type survives light posters. */
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .navbar-content::before{
+  background-color:var(--t-nav-glass);
+  background-image:var(--stars-header),var(--t-nav-horizon),var(--t-nav-tint);
+  background-repeat:no-repeat;border-color:var(--t-nav-border);
+  -webkit-backdrop-filter:blur(14px) saturate(170%);backdrop-filter:blur(14px) saturate(170%);
+  box-shadow:0 10px 30px rgba(0,0,0,.30),0 2px 6px rgba(0,0,0,.18),
+  inset 0 1px 0 var(--t-nav-edge),inset 0 -1px 0 rgba(183,222,202,.20),
+  inset 1px 0 0 rgba(183,222,202,.16),inset -1px 0 0 rgba(183,222,202,.08)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .navbar.is-scrolled .navbar-content::before{
+  background-color:var(--t-nav-chrome-scrolled)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-quick,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-more__button{
+  background:transparent;background-image:none;border:0;box-shadow:none;
+  -webkit-backdrop-filter:none;backdrop-filter:none}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-more__button.is-current{
+  background-color:rgba(92,171,59,.28);
+  box-shadow:inset 0 0 0 1px rgba(156,201,138,.58),inset 0 1px 0 rgba(214,240,226,.55)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-donate{
+  background:var(--deep);color:var(--cream-100);
+  box-shadow:inset 0 0 0 1px rgba(156,201,138,.42),inset 0 1px 0 rgba(214,240,226,.30),
+  0 3px 10px rgba(0,0,0,.24)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-donate:hover,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-donate.is-liquid-target,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .navbar:not(.has-liquid) .nav-donate.is-current{
+  background:#265433;color:var(--cream-100)}
+
+/* Laptop and up: fluid width instead of a 1200px island. 768px gets
+   720px, 1280px gets 1232px, and the cap only lands on big monitors. */
+@media (min-width:768px){
+  .container,.page-hero__inner{width:min(1580px,100% - 48px)}
+  .container--narrow{width:min(820px,100% - 48px)}
+  .hero-sky__content{width:min(1080px,100% - 64px)}
+  .section-heading{max-width:820px}
+}
+@media (min-width:1024px){
+  :root{--section:76px}
+  h1{font-size:clamp(2.625rem,2rem + 1.5vw,3.75rem)}
+  h2{font-size:clamp(1.875rem,1.5rem + .9vw,2.625rem)}
+  .lead{font-size:clamp(1.125rem,1.05rem + .25vw,1.3125rem)}
+  .hero-sky{min-height:clamp(680px,86svh,860px)}
+  .hero-sky__content h1{max-width:20ch;
+    font-size:clamp(3.5rem,2.5rem + 2.2vw,5.25rem)}
+  .hero-sky__content h1[data-prayer-headline].is-long{max-width:23ch;
+    font-size:clamp(3rem,2.2rem + 1.9vw,4.5rem)}
+  .basmala{font-size:1.75rem}
+  .hero-prayer,.prayer-card{width:min(780px,100%);padding:24px 32px 22px}
+  .prayer-card__name{font-size:2.125rem}
+  .prayer-card__time{font-size:2.5rem}
+  .prayer-panel{padding:34px 40px 30px}
+  .page-hero h1{font-size:clamp(2.75rem,2rem + 1.8vw,4rem)}
+  .page-hero--compact h1{font-size:clamp(2.25rem,1.8rem + 1.1vw,3rem)}
+  .section--home{padding:52px 0}
+}
+@media (min-width:1600px){
+  :root{--section:96px}
+  body{font-size:18px}
+  .container--narrow{width:min(880px,100% - 48px)}
+  .hero-sky__content{width:min(1240px,100% - 96px)}
+  .hero-prayer,.prayer-card{width:min(860px,100%)}
+  .brand img.brand__logo,.brand__logo{height:60px}
+  .nav-link,.nav-more__button{font-size:1rem}
+  .nav-link{padding-inline:16px}
+  .nav-donate{padding-inline:20px}
+  .section--home{padding:64px 0}
+}
+
+/* Phone: logo row, then Prayer / Donate / Free Qur'an / Programs &
+   Events / More on ONE line. Type and padding, never labels, give way. */
+@media (max-width:767px){
+  :root{--header-h:120px}
+  .navbar{top:8px;margin-top:8px;margin-bottom:-120px}
+  .navbar-content{width:calc(100% - 16px);min-height:112px;padding:8px;
+    grid-template-columns:minmax(0,1fr) auto;
+    grid-template-areas:"brand brand" "nav more";
+    column-gap:2px;row-gap:4px}
+  .nav-quick{width:auto;min-width:0;gap:1px}
+  .nav-quick .nav-link{flex:1 1 auto;min-width:0;padding-inline:6px}
+  .nav-more__button{min-height:42px;padding:8px 8px;gap:5px;font-size:.8125rem}
+  .navbar.is-compact .navbar-content{min-height:0;padding:6px 8px;row-gap:2px}
+  .hero-sky__content{padding-top:162px}
+  .page-hero{padding-top:148px}
+  .page-hero--compact{padding-top:140px}
+  main>.section:first-child{padding-top:calc(var(--section) + 120px)}
+}
+@media (max-width:479px){
+  /* 360px arithmetic: 344px bar - 16px padding = 328px. Five full
+     labels at 11.7px semibold run about 282px, Donate/More padding and
+     gaps about 38px: one line with spare room, no sideways scroll. */
+  .nav-quick .nav-link,.nav-more__button{
+    font-size:min(.75rem,3.25vw);letter-spacing:-.025em;
+    padding-inline:clamp(3px,1.2vw,6px)}
+  .nav-quick .nav-donate{padding-inline:clamp(7px,2.2vw,11px)}
+  .nav-more__button{gap:4px}
+}
+
+/* No blur / reduced transparency: the floating bar goes opaque. */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .navbar-content::before{background-color:#fdf9ef;background-image:none}
+  html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .navbar-content::before{
+    background-color:var(--t-glass-solid);background-image:none}
+}
+@media (prefers-reduced-transparency:reduce){
+  .navbar-content::before{background-color:#fdf9ef;background-image:none;
+    -webkit-backdrop-filter:none;backdrop-filter:none}
+  html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .navbar-content::before{
+    background-color:var(--t-glass-solid);background-image:none}
+}
+}
+
 @media print{
   .site-header,.top-bar,.navbar,.footer,.hero-actions,.filter-bar,.sticky-bar,
   .display-controls,.skip-link,.bulletin-form,.carousel-controls{display:none!important}

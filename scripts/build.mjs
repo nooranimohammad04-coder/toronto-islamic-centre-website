@@ -209,12 +209,10 @@ const navState = (route, target) => {
 const navPill = (route, target, label, cls = '', attrs = '') =>
   `<a class="nav-link${cls}${navState(route, target)}" data-nav-pill${attrs} href="${url(route, Array.isArray(target) ? target[0] : target)}">${label}</a>`;
 
-/* Exact top bar (user, Dec 10 2026): Prayer, Donate, Free Qur'an,
-   and Programs & Events as ONE button at logo level, plus ONE dropdown
-   category, More, holding About / Announcements / Volunteer first and
-   the rest below so nothing is lost. No hamburger, no mega-menus.
-   On phones the bar is two honest rows (logo + More, then the full
-   capsule): all four buttons visible at once, never scrolled or cut. */
+/* Approved Dec 11 2026: one floating water-glass bar, no dark utility
+   band. Prayer, Donate, Free Qur'an, Programs & Events and More stay in
+   one line; Search and the phone number live in More. On phones the
+   logo gets its own row and all five menu items share the next line. */
 const MORE_ROUTES = ['about','announcements','volunteer','contact','khutbahs','live-stream','search'];
 const moreLink = (route, target, label, cls = '') =>
   `<a class="nav-more__link${cls}${navState(route, target)}" href="${url(route, target)}">${label}</a>`;
@@ -223,10 +221,6 @@ function header(route) {
   const r = cleanRoute(route);
   const moreCurrent = MORE_ROUTES.some((t) => r === t || r.startsWith(t + '/'));
   return `<header class="site-header">
-<div class="top-bar"><div class="top-bar__inner container">
-<a class="top-bar__prayer" href="${url(route, 'prayer')}"><span class="top-bar__dot" aria-hidden="true"></span><span data-prayer-loading>Loading prayer times…</span><noscript>Prayer times</noscript><span data-hero-next-name></span> <span data-hero-next-time></span> <span data-hero-countdown></span></a>
-<p class="top-bar__contact">${esc(site.address.street)}, ${esc(site.address.city)} · <a href="${esc(site.phoneHref)}">${esc(site.phoneDisplay)}</a> · <a href="mailto:${esc(site.email)}">${esc(site.email)}</a> · <a href="${url(route, 'search')}">Search</a></p>
-</div></div>
 <nav class="navbar" aria-label="Primary"><div class="navbar-content container">
 <a class="brand" href="${url(route)}" aria-label="${esc(site.name)} — home"><img class="brand__logo brand__logo--colour" src="${mediaUrl(route, ASSETS.logo)}" alt="${esc(site.name)}" width="220" height="48"><img class="brand__logo brand__logo--white" src="${mediaUrl(route, ASSETS.logoWhite)}" alt="" aria-hidden="true" width="220" height="48"></a>
 <div class="nav-quick" data-nav-capsule role="group" aria-label="Main pages"><span class="nav-liquid" data-nav-liquid aria-hidden="true"></span>${navPill(route, 'prayer', 'Prayer')}${navPill(route, 'donations', 'Donate', ' nav-donate')}${navPill(route, 'order-free-quran', "Free Qur'an")}${navPill(route, ['programs','events'], 'Programs &amp; Events')}</div>
@@ -311,7 +305,7 @@ ${bulletinForm('footer-bulletin-email', 'Email address')}</div>` : `<div><p clas
 const NOSCRIPT_STYLE = `<noscript><style>
 [data-prayer-loading],[data-prayer-skeleton],[data-hero-skeleton],[data-prayer-table],
 [data-monthly-download],[data-monthly-download-status],.filter-bar,.nav-more__button{display:none!important}
-.navbar{position:static}
+.navbar{position:static;margin:12px 0}
 .navbar-content{display:flex;flex-wrap:wrap}
 .nav-more{position:static;flex:1 1 100%}
 .navbar .nav-more .nav-more__panel{display:flex!important;position:static;width:auto;
