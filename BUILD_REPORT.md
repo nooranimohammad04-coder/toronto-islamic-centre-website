@@ -679,3 +679,21 @@ the hero disc already key off TICTheme.override, so the restored
 override is never re-decided and parks the matching sun/moon.
 Tests simulate page loads sharing one tab store: persistence,
 replacement, invalid param, auto clear, bogus and blocked storage.
+
+## TEMPORARY forced day — Dec 10, 2026 (after 55a11c4)
+
+User asked to force day from here: refresh or click anything and it
+stays day until he tells us to bring it back to normal. No second
+copy; this is the same site. One flag in
+src/assets/js/tic-theme-core.js, inlined before CSS on every page:
+
+  var FORCE_THEME = 'day';
+
+While set it outranks real Toronto time, prayer-data refinement,
+?theme= params (including auto/night) and stored session previews,
+so homepage, logo, nav and every internal page stay day with no
+flash; the hero disc parks in day. Prayer times, countdown and the
+adhan headline still use real time. RESTORE NORMAL: change that one
+line to var FORCE_THEME = null; then rebuild — real-time and preview
+logic is unchanged and still tested (tests load the same code with
+the flag null, plus a verbatim shipped-flag test).

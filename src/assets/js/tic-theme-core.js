@@ -15,11 +15,17 @@
  * navigation in that tab (still before CSS, so no flash). ?theme=auto
  * clears it and returns to real time. No param + no stored preview is
  * always the real Toronto theme; storage being unavailable never breaks
- * a page, it only means the preview cannot persist. */
+ * a page, it only means the preview cannot persist.
+ * TEMPORARY FORCE_THEME below outranks all of that while it is set. */
 (function () {
   'use strict';
   var THEMES = ['night', 'dawn', 'day', 'dusk'], current = null;
   var STORAGE_KEY = 'tic-theme-override';
+  /* TEMPORARY (user request Dec 10, 2026): force this same site to day
+   * on every page/refresh/click, ignoring real time, ?theme= and stored
+   * previews, until he says bring it back to normal. To restore normal:
+   * change 'day' to null on this one line. Prayer/headline stay real. */
+  var FORCE_THEME = 'day';
   function themeParam(search) { // a valid theme, 'auto', or null
     var m = /(?:^|[?&])theme=([^&#]*)/.exec(String(search || ''));
     if (!m) return null;
@@ -51,7 +57,8 @@
     if (stored !== null) clear(); // never let a bogus stored value decide
     return null;
   }
-  var override = resolveOverride();
+  var forced = THEMES.indexOf(FORCE_THEME) >= 0 ? FORCE_THEME : null;
+  var override = forced || resolveOverride();
   function phaseAt(now, sr, ss) { // epoch seconds; null on unusable times
     if (!Number.isFinite(now) || !Number.isFinite(sr) || !Number.isFinite(ss) || ss <= sr) return null;
     return now < sr - 2700 || now >= ss + 2700 ? 'night'
@@ -106,12 +113,12 @@
   /* Decide + apply. `sun` is {sunrise, sunset} epoch seconds when real
    * prayer data is in hand; omitted/unusable = the solar calculation. */
   function update(sun, ms) {
-    if (override) return apply(override); // preview override wins and stays
+    if (override) return apply(override); // forced/preview wins and stays
     ms = ms == null ? Date.now() : ms;
     var s = sun && phaseAt(ms / 1000, sun.sunrise, sun.sunset) ? sun : solar(ms);
     return apply(phaseAt(ms / 1000, s.sunrise, s.sunset) || 'night');
   }
-  window.TICTheme = { override: override, phaseAt: phaseAt, solar: solar,
+  window.TICTheme = { override: override, forceTheme: forced, phaseAt: phaseAt, solar: solar,
     parseOverride: parseOverride, torontoDate: torontoDate, apply: apply,
     update: update, current: function () { return current; },
     _test: { phaseAt: phaseAt, solar: solar, parseOverride: parseOverride,

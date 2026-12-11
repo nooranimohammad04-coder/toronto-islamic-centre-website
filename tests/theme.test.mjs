@@ -8,13 +8,17 @@ const refine = readFileSync(new URL('../src/assets/js/tic-theme.js', import.meta
 
 /* Load the exact files the browser runs: core inline in <head>, then the
    deferred refinement. Fresh context per scenario, like prayer.test.mjs. */
-function load(search = '', prayer = null, sessionStorage = undefined) {
+/* Shipped source currently has TEMPORARY FORCE_THEME='day'. Real-time
+   and preview tests load the same code with that one line set to null,
+   exactly the later revert; the forced test loads it verbatim. */
+const normalCore = core.replace(/var FORCE_THEME = '[^']*';/, 'var FORCE_THEME = null;');
+function load(search = '', prayer = null, sessionStorage = undefined, source = normalCore) {
   const window = prayer ? { TICPrayer: prayer } : {};
   const document = { documentElement: { dataset: {}, style: {} },
     addEventListener: () => {}, hidden: false };
   const ctx = vm.createContext({ window, document, console, sessionStorage,
     location: { search }, setInterval: () => 0, clearInterval: () => {} });
-  vm.runInContext(core, ctx);
+  vm.runInContext(source, ctx);
   if (prayer) vm.runInContext(refine, ctx);
   return { T: window.TICTheme, document };
 }
@@ -156,4 +160,24 @@ test('adhan sunrise/Maghrib refine the theme; stale or down = solar', () => {
   state.today = '2026-12-10'; state.status = 'unavailable';
   assert.equal(t._test.prayerSun(ms), null);
   assert.equal(t.update(t._test.prayerSun(ms), ms), 'night'); // solar still flips it
+});
+
+test('TEMPORARY shipped FORCE_THEME: same site stays day everywhere', () => {
+  assert.match(core, /var FORCE_THEME = 'day';/); // one-line revert: null
+  assert.notEqual(normalCore, core);
+  const prayer = { state: { status: 'ok', today: '2026-12-10',
+    adhan: { '2026-12-10': { sunrise: sr, maghrib: ss } } },
+    ready: Promise.resolve() };
+  // Plain page, stored night, explicit night/auto, prayer refinement:
+  // none may move it while the flag is set.
+  for (const [search, store] of [['', tab()], ['', tab({ 'tic-theme-override': 'night' })],
+      ['?theme=night', tab()], ['?theme=auto', tab()]]) {
+    const { T: t, document } = load(search, prayer, store, core);
+    assert.equal(t.forceTheme, 'day');
+    assert.equal(t.override, 'day'); // theme refinement + hero disc key off this
+    assert.equal(document.documentElement.dataset.theme, 'day');
+    assert.equal(document.documentElement.style.colorScheme, 'light');
+    assert.equal(t.update({ sunrise: sr, sunset: ss }, (ss + 7200) * 1000), 'day');
+    assert.equal(t.update(null, Date.parse('2026-12-10T08:00:00Z')), 'day');
+  }
 });
