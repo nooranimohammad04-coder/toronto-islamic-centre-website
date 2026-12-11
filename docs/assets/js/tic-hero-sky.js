@@ -10,11 +10,15 @@
  *  <div class="hero-sky__content">Basmala, H1, prayer strip, CTAs</div>
  * </section>
  *
- * The hero is ALWAYS in the deep-green family — dawn, day, dusk and night
- * are four dark-green gradients (warm horizon glow at dawn/dusk), so
- * data-sky is always "dark" and cream text reads at every hour (worst case,
- * cream over the day base plus its glow, is still past 4.5:1). No light
- * palette, no ink-on-cream flip for CSS to chase.
+ * The hero follows the SITE theme (<html data-theme>, decided by
+ * tic-theme-core.js + tic-theme.js — this file never re-decides it, so the
+ * sky can never contradict the page): night is dark green/ink with stars,
+ * dawn and dusk are dark and warm (deep green-plum into an amber horizon
+ * glow), and day is a bright sunny sky (pale blue into a warm cream
+ * horizon, sun glow, no stars). data-sky is "light" for day, else "dark";
+ * CSS puts ink/deep-green hero text on the day sky and cream on the rest.
+ * A ?theme= preview override also parks the matching disc on the arc
+ * (sun low at dawn/dusk, high by day, moon by night) so previews are true.
  *
  * A body is ALWAYS visible and always inside the hero: the sun between
  * sunrise and Maghrib, the moon for the rest of the night. Both ride the
@@ -25,7 +29,9 @@
  * the horizon all evening; its PHASE shadow is the real synodic phase, and
  * even a new moon keeps a faint disc and ring.
  * DOWN: iqamah down -> sky still works off the adhan; adhan down/invalid ->
- * clock-only by Toronto hour, still showing a sun or a moon.
+ * the Toronto solar calculation from tic-theme-core.js (same times that
+ * decided the site theme), still showing a sun or a moon. Only if that
+ * core is somehow absent does it fall back to the crude Toronto clock.
  * Reduced motion: correct static sky, no transitions. Nothing loops; the
  * disc glides once a minute and palettes crossfade on phase change.
  */
@@ -42,14 +48,14 @@
   /* top, mid, base, horizon glow, star opacity. Disc gradients and glow
      are site.css — this file never repaints them flat. */
   var P = {
-    dawn:  ['#0f2a19', '#173a22', '#1f4429', 'rgba(232,170,90,.34)',
-            .3],
-    day:   ['#142f1d', '#1f4429', '#265733', 'rgba(253,246,224,.16)',
-            0],
-    dusk:  ['#0f2a19', '#142f1d', '#1f4429', 'rgba(237,164,94,.36)',
-            .55],
+    dawn:  ['#12241b', '#2d2a33', '#3d2c22', 'rgba(238,176,92,.36)',
+            .3],  // deep green-plum, amber horizon; cream text
+    day:   ['#a9d6e8', '#d3ecf2', '#f8ecd0', 'rgba(255,211,130,.50)',
+            0],   // bright sunny sky, warm cream horizon; ink text (CSS)
+    dusk:  ['#0e2016', '#2a2330', '#3a2a20', 'rgba(237,164,94,.38)',
+            .55], // dark warm, first stars; cream text
     night: ['#0a1f12', '#0f2a19', '#142f1d', 'rgba(156,201,138,.10)',
-            1]
+            1]    // dark green/ink, full stars; cream text
   };
   var shadow = document.createElement('div');
   shadow.style.cssText = 'position:absolute;inset:0;border-radius:50%;' +
@@ -80,7 +86,8 @@
     });
     back.style.opacity = 1; front.style.opacity = 0;
     front = back; phase = next;
-    hero.dataset.phase = next; hero.dataset.sky = 'dark'; // always: see header
+    hero.dataset.phase = next;
+    hero.dataset.sky = next === 'day' ? 'light' : 'dark';
     if (stars) {
       stars.style.transition = still.matches || first ? 'none' : 'opacity 2000ms' + E;
       stars.style.opacity = p[4];
@@ -94,7 +101,29 @@
     t = Math.max(0, Math.min(1, t));
     var w = hero.clientWidth, h = hero.clientHeight;
     var x = w * (.08 + .84 * t);
-    var y = h * (.38 - .26 * Math.sin(Math.PI * t)); // 38% at the ends, 12% at the top
+    var y = h * (.30 - .22 * Math.sin(Math.PI * t)); // 30% at the ends, 8% at the top
+    /* Clear zone: the disc (plus its glow) never sits behind the Basmala or
+       the headline. Measured from the real text, so it holds at every width:
+       lift above the text if there is sky, otherwise step to the nearer
+       side lane. The arc's progress (t) is still the real prayer progress. */
+    var r = (el.offsetWidth || 48) / 2 + 16; // disc + glow
+    var hr = hero.getBoundingClientRect();
+    var text = [hero.querySelector('.basmala'), hero.querySelector('h1')].filter(Boolean);
+    if (text.length) {
+      var top = 1e9, bottom = 0, left = 1e9, right = 0;
+      text.forEach(function (n) {
+        var b = n.getBoundingClientRect();
+        top = Math.min(top, b.top - hr.top); bottom = Math.max(bottom, b.bottom - hr.top);
+        if (n.tagName === 'H1') { left = b.left - hr.left; right = b.right - hr.left; }
+      });
+      if (left === 1e9) { left = w * .15; right = w * .85; }
+      if (x + r > left && x - r < right && y + r > top && y - r < bottom) {
+        if (top - r - 6 >= r - 10) y = top - r - 6;
+        else x = t < .5 ? Math.max(r - 6, left - r - 8) : Math.min(w - r + 6, right + r + 8);
+      }
+    }
+    x = Math.max(20, Math.min(w - 20, x));
+    y = Math.max(20, Math.min(h - 20, y));
     el.style.transition = still.matches || instant || !el._placed ? 'none'
       : 'transform 2000ms' + E + ',opacity 200ms' + E;
     el.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) +
@@ -113,40 +142,64 @@
     function pad(v) { return (v < 10 ? '0' : '') + v; }
     return d.getUTCFullYear() + '-' + pad(d.getUTCMonth() + 1) + '-' + pad(d.getUTCDate());
   }
+  /* The site theme is the decision; `fallback` only covers a missing core. */
+  function siteTheme(fallback) {
+    var t = document.documentElement.dataset.theme;
+    return P[t] ? t : fallback;
+  }
   function tick(instant) {
-    var now = Date.now() / 1000;
+    var ms = Date.now(), now = ms / 1000, T = window.TICTheme;
     moonPhase(now);
+    if (T && T.override) { // ?theme= preview: that sky, its disc on the arc
+      hero.dataset.skyState = 'preview';
+      paint(T.override);
+      var at = { dawn: .08, day: .5, dusk: .92 }[T.override];
+      if (at != null) { place(sun, at, instant); place(moon, null); }
+      else { place(sun, null); place(moon, .5, instant); }
+      return;
+    }
     var ad = state && state.adhan && state.adhan[state.today];
     var ok = state && (state.status === 'ok' || state.status === 'adhan-only') &&
-             ad && ad.sunrise != null && ad.maghrib != null;
-    hero.dataset.skyState = ok ? state.status : 'clock-only';
-    if (!ok) { // Toronto clock only — a sun or a moon either way, never bare
+             ad && ad.sunrise != null && ad.maghrib != null &&
+             (!T || state.today === T.torontoDate(ms).key);
+    /* Real adhan times, else the same Toronto solar calculation that
+       decided the site theme — never a crude clock while the core lives. */
+    var times = ok ? { sunrise: ad.sunrise, sunset: ad.maghrib } // Maghrib = sunset
+      : T ? T.solar(ms) : null;
+    hero.dataset.skyState = ok ? state.status : times ? 'solar' : 'clock-only';
+    if (!times) { // core absent: Toronto clock — a sun or a moon, never bare
       var p = {};
       new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Toronto', hour: '2-digit',
         minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date())
         .forEach(function (x) { p[x.type] = x.value; });
       var hr = (+p.hour % 24) + (+p.minute) / 60;
       if (hr >= 6 && hr < 18) {
-        paint(hr < 8 ? 'dawn' : hr < 16 ? 'day' : 'dusk');
+        paint(siteTheme(hr < 8 ? 'dawn' : hr < 16 ? 'day' : 'dusk'));
         place(sun, (hr - 6) / 12, instant); place(moon, null);
       } else {
-        paint('night');
+        paint(siteTheme('night'));
         place(sun, null); place(moon, ((hr + 24 - 18) % 24) / 12, instant);
       }
       return;
     }
-    var sr = ad.sunrise, ss = ad.maghrib; // Maghrib = sunset
-    paint(now < sr - 2700 || now >= ss + 2700 ? 'night' :
-          now < sr + 3600 ? 'dawn' : now < ss - 3600 ? 'day' : 'dusk');
+    var sr = times.sunrise, ss = times.sunset;
+    paint(siteTheme(T ? T.phaseAt(now, sr, ss) :
+      now < sr - 2700 || now >= ss + 2700 ? 'night' :
+      now < sr + 3600 ? 'dawn' : now < ss - 3600 ? 'day' : 'dusk'));
     if (now >= sr && now <= ss) {
       place(sun, (now - sr) / (ss - sr), instant); place(moon, null);
     } else {
-      /* Night progress, sunset -> sunrise, from the neighbouring day's real
-         times when the month data has them. Clamped in place(), so the moon
-         is on the arc from Maghrib to sunrise without exception. */
-      var other = state.adhan[addDays(state.today, now >= ss ? 1 : -1)] || {};
-      var from = now >= ss ? ss : (other.maghrib != null ? other.maghrib : ss - 86400);
-      var to = now >= ss ? (other.sunrise != null ? other.sunrise : sr + 86400) : sr;
+      /* Night progress, sunset -> sunrise, from the neighbouring day's
+         times (adhan month data, or the solar calculation a day over).
+         Clamped in place(), so the moon is on the arc from Maghrib to
+         sunrise without exception. */
+      var next = now >= ss, other = {};
+      if (ok) {
+        var o = state.adhan[addDays(state.today, next ? 1 : -1)] || {};
+        other = { sunrise: o.sunrise, sunset: o.maghrib };
+      } else if (T) other = T.solar(ms + (next ? 864e5 : -864e5));
+      var from = next ? ss : (other.sunset != null ? other.sunset : ss - 86400);
+      var to = next ? (other.sunrise != null ? other.sunrise : sr + 86400) : sr;
       place(sun, null); place(moon, (now - from) / (to - from), instant);
     }
   }

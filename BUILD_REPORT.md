@@ -123,3 +123,63 @@ weight, the Qur'an Class `_1.png` vs spec `_11.png` note above, longest branded
 program name in 16/10 frame, fieldset
 legend rendering, sticky filter offset, glass blur cost on mid Android, hero disc
 position vs headline, logo aspect at 220x48.
+
+## Visual QA fix pass — Dec 10, 2026, evening (after commit 55a5d78)
+
+- Qur'an Class (Sisters 7+) poster corrected to the directly verified
+  `6ae8f30cd25399355878115b_11.png` (the captured `…_1.png` was wrong/broken).
+- Hero disc: smaller (48/38px), dimmer glow, higher arc (30%→8%), and a
+  measured clear zone around the Basmala/headline — it lifts into empty sky or
+  steps to the nearer side lane, still on the real prayer-progress arc.
+- Lattice: true eight-point stars on a 144px tile at half opacity, no
+  connector grid, and only in the hero and footer. Removed from deep sections,
+  detail aside, Jumu'ah band, announcements, branded cards, page heroes, display.
+- Footer social icons: CSS `fill:currentColor` was overriding `fill="none"` and
+  making blobs; proper Instagram/YouTube/TikTok glyphs now render in lime.
+- Sticky mobile bar: smaller, hides on scroll down, returns on scroll up,
+  with body/scroll padding so nothing is covered.
+- Posters: foreground always contained with visible edges (8px inset, shadow)
+  over a darker, more blurred fill. The old edge-to-edge contain blended into
+  the cropped blurred copy behind it, which read as a vertical crop.
+- Event date chip smaller in the corner over the blurred fill; announcements
+  bottom padding cut; Shorts contained with blurred sides (cards and detail).
+- Visitor-visible editorial copy removed ("also listed in the navigation",
+  snapshot/not-a-live-feed, landscape meta); "Videos from the centre" instead
+  of an unverifiable "latest".
+- Display: one next-prayer line with separators ("Next: Fajr tomorrow · Adhan
+  … · in …"), no duplicated date/countdown/as-of inside the table.
+- Interior heroes vary by section tone and are shorter; volunteer/contact/
+  search heroes are compact. Branded artwork no longer repeats the card title.
+  Phone number added to the mobile menu.
+
+Verification: rebuild 48+404+20; npm test 11/11; checker 69 HTML, 3,702
+internal refs, zero broken/duplicate/missing/unlabelled; secret scan clean.
+Still no VM screenshots — real-browser QA must confirm pixel polish.
+
+## Whole-site day/night (user clarification, Dec 10, 2026)
+
+Not just the hero: the entire site follows real Toronto sun. Night is dark
+everywhere with static starfields (faint behind prose, denser in heroes,
+announcements, loan, display, footer); day is bright sunny cream/sky with a
+pale-blue hero, ink text and no stars; dawn/dusk are dark-based with warm
+amber/ember horizons and fainter stars.
+
+- Decision: inline head script (before any stylesheet, no FOUC) runs a
+  NOAA-style solar calculation for 43.6663/-79.3857, DST-aware, and sets
+  html[data-theme=night|dawn|day|dusk] + color-scheme. Phases: night
+  <sunrise-45m or >=sunset+45m; dawn sunrise-45m..+60m; day
+  sunrise+60m..sunset-60m; dusk sunset-60m..+45m. When live adhan data
+  arrives, tic-theme.js refines from real sunrise/Maghrib and re-checks
+  every minute, so open pages flip at sunset; stale/down keeps solar.
+- QA override: ?theme=night|dawn|day|dusk (valid values only, stays).
+- Dark cards/forms/tables/menus/glass at night; light by day; logo switches
+  colour (day) / white (dark); posters and photos unchanged. Computed text
+  contrast >=4.5:1 in all themes (tightest: dawn hero lead over amber glow,
+  4.56:1). Display page stays deep green by day (white logo). Print stays
+  black-on-white. No manual toggle; automatic only.
+
+Verification: rebuild 48+404+20; npm test 18/18 (7 new theme tests: exact
+boundaries, Toronto Dec/Jun solar, midnight anchoring, inline-before-CSS,
+override, adhan refinement); checker 69 HTML, 3,751 internal refs, zero
+broken/duplicate/missing/unlabelled; secret scan clean. Real-browser QA
+still needed: night live, day via ?theme=day, star repetition, dawn glow.

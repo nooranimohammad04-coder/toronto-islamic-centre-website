@@ -25,9 +25,9 @@
   --glass-sheen:linear-gradient(135deg, rgba(255,255,255,.28), rgba(255,255,255,0) 42%);
   --glass-sheen-dark:linear-gradient(135deg, rgba(255,255,255,.14), rgba(255,255,255,0) 42%);
   --scrim:rgba(15,42,25,.45);
-  /* Eight-point star lattice (two squares, one at 45°), cream, subtle */
-  --lattice:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%23f7f3ea' stroke-opacity='.16' stroke-width='1'%3E%3Crect x='20' y='20' width='32' height='32'/%3E%3Crect x='20' y='20' width='32' height='32' transform='rotate(45 36 36)'/%3E%3Ccircle cx='36' cy='36' r='4'/%3E%3Cpath d='M0 36h13M59 36h13M36 0v13M36 59v13'/%3E%3C/g%3E%3C/svg%3E");
-  --lattice-ink:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%231f4429' stroke-opacity='.10' stroke-width='1'%3E%3Crect x='20' y='20' width='32' height='32'/%3E%3Crect x='20' y='20' width='32' height='32' transform='rotate(45 36 36)'/%3E%3Ccircle cx='36' cy='36' r='4'/%3E%3Cpath d='M0 36h13M59 36h13M36 0v13M36 59v13'/%3E%3C/g%3E%3C/svg%3E");
+  /* True eight-point stars, 144px tile, no connector grid; hero + footer only */
+  --lattice:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27144%27%20height%3D%27144%27%20viewBox%3D%270%200%20144%20144%27%3E%3Cg%20fill%3D%27none%27%20stroke%3D%27%23f7f3ea%27%20stroke-opacity%3D%27.08%27%20stroke-width%3D%271%27%3E%3Cpolygon%20points%3D%2772.0%2C32.0%2079.3%2C54.4%20100.3%2C43.7%2089.6%2C64.7%20112.0%2C72.0%2089.6%2C79.3%20100.3%2C100.3%2079.3%2C89.6%2072.0%2C112.0%2064.7%2C89.6%2043.7%2C100.3%2054.4%2C79.3%2032.0%2C72.0%2054.4%2C64.7%2043.7%2C43.7%2064.7%2C54.4%27%2F%3E%3Ccircle%20cx%3D%2772%27%20cy%3D%2772%27%20r%3D%277%27%2F%3E%3Cpolygon%20points%3D%2772%2C6%2077%2C11%2072%2C16%2067%2C11%27%2F%3E%3Cpolygon%20points%3D%2772%2C128%2077%2C133%2072%2C138%2067%2C133%27%2F%3E%3Cpolygon%20points%3D%276%2C72%2011%2C67%2016%2C72%2011%2C77%27%2F%3E%3Cpolygon%20points%3D%27128%2C72%20133%2C67%20138%2C72%20133%2C77%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+  --lattice-ink:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27144%27%20height%3D%27144%27%20viewBox%3D%270%200%20144%20144%27%3E%3Cg%20fill%3D%27none%27%20stroke%3D%27%231f4429%27%20stroke-opacity%3D%27.05%27%20stroke-width%3D%271%27%3E%3Cpolygon%20points%3D%2772.0%2C32.0%2079.3%2C54.4%20100.3%2C43.7%2089.6%2C64.7%20112.0%2C72.0%2089.6%2C79.3%20100.3%2C100.3%2079.3%2C89.6%2072.0%2C112.0%2064.7%2C89.6%2043.7%2C100.3%2054.4%2C79.3%2032.0%2C72.0%2054.4%2C64.7%2043.7%2C43.7%2064.7%2C54.4%27%2F%3E%3Ccircle%20cx%3D%2772%27%20cy%3D%2772%27%20r%3D%277%27%2F%3E%3Cpolygon%20points%3D%2772%2C6%2077%2C11%2072%2C16%2067%2C11%27%2F%3E%3Cpolygon%20points%3D%2772%2C128%2077%2C133%2072%2C138%2067%2C133%27%2F%3E%3Cpolygon%20points%3D%276%2C72%2011%2C67%2016%2C72%2011%2C77%27%2F%3E%3Cpolygon%20points%3D%27128%2C72%20133%2C67%20138%2C72%20133%2C77%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
   --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
   --serif:"Newsreader",Georgia,"Times New Roman",serif;
   --arabic:"Noto Naskh Arabic",serif; --quran:"Amiri Quran","Noto Naskh Arabic",serif;
@@ -107,7 +107,7 @@ a:hover{color:var(--deep)}
 .section{padding:var(--section) 0}
 .section--cream{background:var(--cream-100)}
 .section--green{background:var(--deep);color:var(--cream-100)}
-.section--deep{background-color:var(--green-900);background-image:var(--lattice);
+.section--deep{background-color:var(--green-900);background-image:radial-gradient(ellipse 70% 90% at 85% 0%,rgba(92,171,59,.16),transparent 60%);
   color:var(--cream-100)}
 .section--green .muted,.section--deep .muted{color:var(--cream-muted)}
 .section--green a:not(.button),.section--deep a:not(.button){color:var(--green-300)}
@@ -117,8 +117,7 @@ a:hover{color:var(--deep)}
 .split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:48px;align-items:start}
 .detail-layout{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:48px;align-items:start}
 .detail-aside{position:sticky;top:calc(var(--header-h) + 20px);padding:26px 24px 24px;
-  background-color:var(--green-50);background-image:var(--lattice-ink);
-  background-size:72px 72px;background-repeat:repeat-x;background-position:top left;
+  background-color:var(--green-50);
   border:1px solid var(--ink-10);border-top:3px solid var(--brand);
   border-radius:var(--radius-media);color:var(--ink);box-shadow:var(--shadow-card)}
 .detail-aside>*+*{margin-top:14px}
@@ -319,6 +318,9 @@ ul.fact-list{list-style:none;padding:0}
   margin:20px auto 0;max-width:420px}
 .nav-mobile__actions .button{flex:1 1 150px}
 .nav-mobile a{min-height:44px}
+.nav-mobile__phone{margin:14px 0 0;text-align:center}
+.nav-mobile__phone a{display:inline-flex;align-items:center;min-height:44px;padding:6px 14px;
+  color:var(--deep);font-weight:600;font-size:1.0625rem;text-decoration:none}
 /* Sticky mobile action bar (<=767 only; parent adds body.has-sticky-bar) */
 .sticky-bar{display:none}
 
@@ -334,11 +336,11 @@ ul.fact-list{list-style:none;padding:0}
 .hero-sky__lattice{z-index:1;background-image:var(--lattice);opacity:.45}
 .hero-sky__stars{z-index:1;opacity:0;transition:opacity 2000ms var(--ease-out)}
 .hero-sky__sun,.hero-sky__moon{position:absolute;top:0;left:0;z-index:2;
-  width:64px;height:64px;border-radius:50%;opacity:0;pointer-events:none}
+  width:48px;height:48px;border-radius:50%;opacity:0;pointer-events:none}
 .hero-sky__sun{background:radial-gradient(circle at 42% 42%,#fffbe8 0%,#f7dc8f 55%,#eec25e 100%);
-  box-shadow:0 0 32px 10px rgba(247,220,143,.45),0 0 90px 34px rgba(247,220,143,.18)}
+  box-shadow:0 0 18px 5px rgba(247,220,143,.34),0 0 48px 16px rgba(247,220,143,.10)}
 .hero-sky__moon{background:radial-gradient(circle at 38% 36%,#fffdf4 0%,#f1ead6 58%,#d9cfb2 100%);
-  box-shadow:0 0 26px 7px rgba(247,243,234,.35),0 0 76px 26px rgba(247,243,234,.14)}
+  box-shadow:0 0 14px 4px rgba(247,243,234,.26),0 0 40px 12px rgba(247,243,234,.08)}
 .hero-sky__content{position:relative;z-index:3;
   width:min(880px,100% - (var(--gutter) * 2));margin-inline:auto;
   padding:52px 0 76px;text-align:center}
@@ -419,7 +421,7 @@ ul.fact-list{list-style:none;padding:0}
   background:var(--brand);box-shadow:0 0 0 3px rgba(92,171,59,.25)}
 .jumuah-band{display:flex;flex-wrap:wrap;align-items:center;gap:6px 24px;
   margin-top:16px;padding:16px 20px;border-radius:var(--radius-card);
-  background-color:var(--deep);background-image:var(--lattice);
+  background-color:var(--deep);
   color:var(--cream-100);font-variant-numeric:tabular-nums}
 .jumuah-band p{margin-top:0}
 .jumuah-band strong,.jumuah-band h2,.jumuah-band h3{color:var(--cream-100)}
@@ -436,8 +438,8 @@ ul.fact-list{list-style:none;padding:0}
 .empty-state h2,.empty-state h3{color:var(--ink);margin-bottom:10px}
 
 /* ---------- Announcements: glass carousel on green-900 ---------- */
-.announcement-strip{background-color:var(--green-900);background-image:var(--lattice);
-  color:var(--cream-100);padding:44px 0}
+.announcement-strip{background-color:var(--green-900);background-image:radial-gradient(ellipse 60% 100% at 10% 0%,rgba(92,171,59,.14),transparent 65%);
+  color:var(--cream-100);padding:40px 0 22px}
 .announcement-strip .section-heading{margin-bottom:20px}
 .announcement-strip .eyebrow{margin-bottom:18px}
 .announcement-strip a:not(.button){color:var(--green-300);font-weight:600}
@@ -524,29 +526,31 @@ a.announcement-card:active,a.video-card:active{
   aspect-ratio:16/10;background:var(--deep)}
 .card-media img{max-width:none}
 .card-media .card-media__blur{position:absolute;inset:0;width:100%;height:100%;
-  object-fit:cover;filter:blur(18px) saturate(1.1);transform:scale(1.2)}
-.card-media .card-media__poster{position:absolute;inset:0;width:100%;height:100%;
-  max-width:100%;object-fit:contain}
-.card-media:not(.card-media--branded)>img:not(.card-media__blur):not(.card-media__poster){
-  position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  object-fit:cover;filter:blur(26px) saturate(1.05) brightness(.72);transform:scale(1.25)}
+/* Foreground is ALWAYS the whole poster: inset so its edges are visible
+   against the blurred fill (the old edge-to-edge contain blended into the
+   cropped blurred copy behind it and read as a vertical crop). */
+.card-media .card-media__poster{position:absolute;inset:8px;z-index:2;
+  width:calc(100% - 16px);height:calc(100% - 16px);max-width:none;
+  object-fit:contain;filter:drop-shadow(0 4px 14px rgba(15,42,25,.35))}
 /* No poster? A rich branded panel, never a blank card */
 .card-media--branded{display:flex;flex-direction:column;align-items:center;
   justify-content:center;gap:4px;padding:14px 18px;text-align:center;color:var(--cream-100);
   background-color:var(--deep);
-  background-image:var(--lattice),linear-gradient(150deg,#265433 0%,var(--deep) 48%,var(--green-900) 100%)}
+  background-image:radial-gradient(circle at 82% 12%,rgba(156,201,138,.22),transparent 46%),linear-gradient(150deg,#265433 0%,var(--deep) 48%,var(--green-900) 100%)}
 .card-media--branded[data-tone="1"]{
-  background-image:var(--lattice),linear-gradient(150deg,#175045 0%,#0f3d36 52%,#0a2925 100%)}
+  background-image:radial-gradient(circle at 82% 12%,rgba(156,201,138,.22),transparent 46%),linear-gradient(150deg,#175045 0%,#0f3d36 52%,#0a2925 100%)}
 .card-media--branded[data-tone="2"]{
-  background-image:var(--lattice),linear-gradient(150deg,#3a5220 0%,#27401a 52%,#17280f 100%)}
+  background-image:radial-gradient(circle at 82% 12%,rgba(156,201,138,.22),transparent 46%),linear-gradient(150deg,#3a5220 0%,#27401a 52%,#17280f 100%)}
 .card-media--branded[data-tone="3"]{
-  background-image:var(--lattice),linear-gradient(150deg,#1d4a5a 0%,#143845 52%,#0c2630 100%)}
-.branded__arabic{font-family:var(--arabic);font-size:1.625rem;line-height:1.55;
+  background-image:radial-gradient(circle at 82% 12%,rgba(156,201,138,.22),transparent 46%),linear-gradient(150deg,#1d4a5a 0%,#143845 52%,#0c2630 100%)}
+.branded__arabic{font-family:var(--arabic);font-size:2.5rem;line-height:1.55;
   color:var(--green-300);margin-top:0}
 .branded__name{font-family:var(--serif);font-size:1.3125rem;font-weight:600;
   line-height:1.18;color:var(--cream-100);max-width:24ch;margin-top:0}
 .branded__day{margin-top:2px;font-size:.8125rem;font-weight:600;
   letter-spacing:.12em;text-transform:uppercase;color:var(--green-300)}
-.branded__mark{height:28px;width:auto;max-width:110px;object-fit:contain;opacity:.92}
+.branded__mark{height:34px;width:auto;max-width:110px;object-fit:contain;opacity:.92}
 .card-media-link{display:block;flex:none;text-decoration:none}
 .card-media__thumb{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 a.card-media--video{display:block;text-decoration:none;
@@ -583,14 +587,14 @@ a.card-media--video{display:block;text-decoration:none;
 .card__body-wrap>*:last-child.button{margin-top:auto}
 .announcement-card{border-left:4px solid var(--brand)}
 /* Event date chip + video play chip: glass on imagery, scrimmed */
-.date-chip{position:absolute;top:12px;left:12px;z-index:3;
-  display:flex;flex-direction:column;align-items:center;min-width:56px;
-  padding:7px 12px;border-radius:var(--radius-card);text-align:center;
+.date-chip{position:absolute;top:8px;left:8px;z-index:3;
+  display:flex;flex-direction:column;align-items:center;min-width:46px;
+  padding:4px 8px;border-radius:var(--radius-card);text-align:center;
   color:var(--ink);line-height:1.15;
   background-color:var(--glass-light);background-image:var(--glass-sheen);
   -webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
   border:1px solid var(--glass-border-l);box-shadow:var(--glass-shadow)}
-.date-chip strong{font-family:var(--serif);font-size:1.375rem;font-weight:600}
+.date-chip strong{font-family:var(--serif);font-size:1.125rem;font-weight:600}
 .date-chip span,.date-chip small{font-size:.75rem;font-weight:600;
   letter-spacing:.1em;text-transform:uppercase;color:var(--deep)}
 .play-chip{position:absolute;top:50%;left:50%;z-index:3;width:58px;height:58px;
@@ -651,8 +655,15 @@ a.card-media--video{display:block;text-decoration:none;
 
 /* ---------- Inner page hero + breadcrumbs ---------- */
 .page-hero{background-color:var(--deep);
-  background-image:var(--lattice),linear-gradient(160deg,#265433 0%,var(--deep) 46%,var(--green-900) 100%);
-  color:var(--cream-100);padding:56px 0 48px}
+  background-image:radial-gradient(circle at 82% 12%,rgba(156,201,138,.22),transparent 46%),linear-gradient(160deg,#265433 0%,var(--deep) 46%,var(--green-900) 100%);
+  color:var(--cream-100);padding:48px 0 42px}
+.page-hero[data-hero-tone="1"]{background-image:radial-gradient(circle at 88% 0%,rgba(156,201,138,.20),transparent 48%),linear-gradient(160deg,#175045 0%,#0f3d36 52%,#0a2925 100%)}
+.page-hero[data-hero-tone="2"]{background-image:radial-gradient(circle at 8% 0%,rgba(92,171,59,.20),transparent 48%),linear-gradient(160deg,#3a5220 0%,#27401a 52%,#17280f 100%)}
+.page-hero[data-hero-tone="3"]{background-image:radial-gradient(circle at 88% 100%,rgba(156,201,138,.16),transparent 50%),linear-gradient(160deg,#1d4a5a 0%,#143845 52%,#0c2630 100%)}
+.page-hero--compact{padding:30px 0 28px}
+.page-hero--compact h1{font-size:clamp(1.875rem,1.6rem + 1vw,2.5rem)}
+.page-hero--compact .breadcrumbs{margin-bottom:12px}
+.page-hero--compact .lead{margin-top:8px}
 .page-hero__inner{width:min(1200px,100% - (var(--gutter) * 2));margin-inline:auto}
 .page-hero h1{max-width:22ch;color:var(--cream-100);
   font-size:clamp(2.25rem,1.85rem + 1.6vw,3.25rem);letter-spacing:-.02em}
@@ -734,7 +745,7 @@ fieldset.field>legend+*{clear:both}
 .search-form input:focus{outline:2px solid var(--mid);outline-offset:0;
   border-color:var(--mid);box-shadow:0 0 0 3px var(--green-50)}
 .field [aria-invalid="true"],.form [aria-invalid="true"]{border-color:var(--red)}
-.field input::placeholder,.field textarea::placeholder{color:rgba(21,24,15,.58)}
+.field input::placeholder,.field textarea::placeholder{color:rgba(21,24,15,.64)}
 .checkbox-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .choice{display:flex;align-items:center;gap:12px;min-height:52px;padding:12px 16px;
   cursor:pointer;background:var(--white);color:var(--ink);
@@ -796,7 +807,8 @@ img.footer__logo,.footer__logo{height:56px;width:auto;max-width:260px;object-fit
   transition:border-color 150ms var(--ease-out),color 150ms var(--ease-out)}
 .footer a.social-chip:hover{color:var(--green-300);border-color:var(--white-40);
   text-decoration:none}
-.social-chip svg{width:20px;height:20px;fill:currentColor}
+.social-chip svg{width:21px;height:21px;fill:none}
+.social-chip svg [fill='currentColor']{fill:currentColor}
 .footer__bottom{margin-top:44px;padding-top:20px;border-top:1px solid var(--white-20);
   display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 32px;
   font-size:.875rem;color:var(--cream-muted)}
@@ -804,7 +816,7 @@ img.footer__logo,.footer__logo{height:56px;width:auto;max-width:260px;object-fit
 
 /* ---------- Masjid display: huge cream type, never dark-on-dark ---------- */
 body.display-page,.display-page{background-color:var(--green-900);
-  background-image:var(--lattice);color:var(--cream-100)}
+  color:var(--cream-100)}
 body.display-page{overflow-x:hidden}
 section.display-page{min-height:100svh}
 .display-shell{min-height:100svh;display:flex;flex-direction:column;gap:2.5vmin;
@@ -892,18 +904,19 @@ section.display-page{min-height:100svh}
   .steps,.form-grid{grid-template-columns:minmax(0,1fr)}
   .detail-aside{position:static}
   .filter-bar{position:static}
-  .page-hero{padding:40px 0 36px}
+  .page-hero{padding:36px 0 32px}
+  .page-hero--compact{padding:24px 0 22px}
   .page-hero__media img,img.page-hero__media{aspect-ratio:16/10}
   .hero-sky{min-height:min(78svh,680px)}
   .hero-sky__content{padding:40px 0 68px}
-  .hero-sky__sun,.hero-sky__moon{width:48px;height:48px}
+  .hero-sky__sun,.hero-sky__moon{width:38px;height:38px}
   .basmala{font-size:1.375rem;margin-bottom:14px}
   .hero-prayer,.prayer-card{padding:16px 18px 14px}
   .prayer-panel{padding:20px 18px 18px}
   .prayer-table th,.prayer-table td{padding:12px 12px}
   .section-heading{margin-bottom:24px}
   .loan-inner{padding:22px 20px}
-  .announcement-strip{padding:36px 0}
+  .announcement-strip{padding:32px 0 18px}
   .announcement-slide{padding:20px}
   .top-bar__inner{justify-content:center;text-align:center}
   .top-bar__contact{display:none}
@@ -911,21 +924,25 @@ section.display-page{min-height:100svh}
   .display-grid>*:first-child{grid-column:auto}
   /* Sticky Prayer · Donate · Directions bar */
   .sticky-bar{position:fixed;z-index:90;left:12px;right:12px;
-    bottom:calc(12px + env(safe-area-inset-bottom,0px));
-    display:flex;align-items:center;gap:6px;padding:8px;
+    bottom:calc(8px + env(safe-area-inset-bottom,0px));
+    display:flex;align-items:center;gap:4px;padding:5px;
+    transition:transform 220ms var(--ease-out),opacity 180ms var(--ease-out);
     border-radius:var(--radius-glass);color:var(--ink);
     background-color:var(--glass-light);background-image:var(--glass-sheen);
     -webkit-backdrop-filter:var(--glass-blur-chrome);backdrop-filter:var(--glass-blur-chrome);
     border:1px solid var(--glass-border-l);box-shadow:var(--glass-shadow)}
   .sticky-bar a{flex:1 1 0;display:inline-flex;align-items:center;justify-content:center;
-    gap:6px;min-height:48px;padding:10px 8px;border-radius:var(--radius-pill);
-    color:var(--ink);font-size:.9375rem;font-weight:600;text-decoration:none;
+    gap:5px;min-height:44px;padding:7px 6px;border-radius:var(--radius-pill);
+    color:var(--ink);font-size:.875rem;font-weight:600;text-decoration:none;
     white-space:nowrap}
   .sticky-bar a svg{width:18px;height:18px;flex:none}
   .sticky-bar a.sticky-bar__donate,.sticky-bar a[href*="donat"],.sticky-bar a.button--donate{
     background:var(--brand);color:var(--ink)}
   .sticky-bar a:active{transform:scale(.97)}
-  body.has-sticky-bar{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+  .sticky-bar.is-hidden{transform:translateY(calc(100% + 20px));opacity:0;pointer-events:none}
+  body.has-sticky-bar{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+  html{scroll-padding-bottom:84px}
+  section,article,aside{scroll-margin-bottom:84px}
 }
 @media (max-width:479px){
   :root{--gutter:16px}
@@ -982,6 +999,733 @@ section.display-page{min-height:100svh}
   .button--donate::after{display:none}
   .hero-sky__stars{transition:none}
   .skeleton-line,.skeleton-lines>*{animation:none}
+}
+
+/* ---------- Whole-site day / night, Dec 10 2026 ----------
+   html[data-theme=night|dawn|day|dusk] is set before this file loads.
+   One shared dark rule set; dawn and dusk only remap the variables.
+   No data-theme (no JS) keeps the light design above untouched.
+   Screen only, so print stays black on white in every theme.
+   Stars are static radial-gradient tiles: no animation, nothing to
+   reduce. Faint (1px, low alpha) behind reading text, denser in the
+   chrome, heroes, announcements, loan, display and footer. */
+@media screen{
+
+/* Logo: colour by day / by default, white on every dark header */
+.brand__logo--white{display:none}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .brand__logo--white{display:block}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .brand__logo--colour{display:none}
+
+/* ================= DARK: night, dawn, dusk ================= */
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]){
+  color-scheme:dark;
+  --t-bg:#0b1a12; --t-bg-alt:#0e2116; --t-surface:#132a1c;
+  --t-surface-2:#183423; --t-input:#0d2016; --t-deep:#06130c;
+  --t-green:#173a26; --t-chrome:#0c1e13; --t-aside:#16301f;
+  --t-text:#f7f3ea; --t-muted:#c9d4c2; --t-faint:#aebba8;
+  --t-link:#a8d68f; --t-error:#ffb3ab;
+  --t-line:rgba(247,243,234,.13); --t-line-strong:rgba(247,243,234,.30);
+  --t-hover:rgba(247,243,234,.08);
+  --t-glass:rgba(10,26,17,.78); --t-glass-chrome:rgba(10,24,16,.87);
+  --t-glass-solid:#0e2116; --t-scrim:rgba(4,12,8,.80);
+  --t-is-next:#1d4a2c; --t-is-next-hover:#225634;
+  --t-secondary:#2a5c38; --t-secondary-hover:#326b42;
+  --t-disabled:#243228; --t-skeleton:rgba(247,243,234,.18);
+  --t-glow:rgba(92,171,59,.16); --t-horizon:transparent;
+  --t-shadow:0 2px 10px rgba(0,0,0,.30),0 12px 30px rgba(0,0,0,.26);
+  --t-shadow-lift:0 18px 44px rgba(0,0,0,.44);
+  /* Remap the shared materials too, so nothing keeps a light shadow */
+  --glass-dark:var(--t-glass); --scrim:var(--t-scrim);
+  --shadow-card:var(--t-shadow);
+  --glass-shadow:0 12px 40px rgba(0,0,0,.46),inset 0 1px 0 rgba(255,255,255,.16),inset 0 -1px 0 rgba(0,0,0,.25);
+  --star-a:rgba(247,243,234,.72); --star-b:rgba(247,243,234,.42);
+  --star-c:rgba(247,243,234,.24); --star-warm:rgba(247,220,143,.52);
+  --stars-faint:
+    radial-gradient(circle,var(--star-b) 0 1px,transparent 1.6px),
+    radial-gradient(circle,var(--star-c) 0 1px,transparent 1.6px),
+    radial-gradient(circle,var(--star-warm) 0 1px,transparent 1.6px),
+    radial-gradient(circle,var(--star-c) 0 1px,transparent 1.5px);
+  --stars-faint-size:211px 197px,167px 223px,283px 257px,139px 163px;
+  --stars-faint-pos:18px 32px,74px 9px,41px 118px,96px 57px;
+  --stars-dense:
+    radial-gradient(circle,var(--star-a) 0 1.3px,transparent 2px),
+    radial-gradient(circle,var(--star-b) 0 1px,transparent 1.6px),
+    radial-gradient(circle,var(--star-warm) 0 1px,transparent 1.6px),
+    radial-gradient(circle,var(--star-c) 0 1px,transparent 1.5px),
+    radial-gradient(circle,var(--star-b) 0 1px,transparent 1.6px),
+    radial-gradient(circle,var(--star-c) 0 1px,transparent 1.5px);
+  --stars-dense-size:149px 167px,191px 139px,113px 181px,223px 197px,97px 127px,257px 233px;
+  --stars-dense-pos:12px 24px,63px 8px,31px 79px,88px 41px,17px 102px,121px 63px;
+}
+/* Dawn: dark green warmed through, amber horizon, stars fading */
+html[data-theme=dawn]{
+  --t-bg:#111a12; --t-bg-alt:#162116; --t-surface:#1c281b;
+  --t-surface-2:#233120; --t-input:#141f15; --t-deep:#0a120b;
+  --t-green:#21351f; --t-chrome:#131e14; --t-aside:#1e2e1d;
+  --t-muted:#d3d0bf; --t-faint:#b9b7a4; --t-link:#b5d69a;
+  --t-glass:rgba(18,24,15,.80); --t-glass-chrome:rgba(17,23,14,.88);
+  --t-glass-solid:#162116; --t-is-next:#2a4a28; --t-is-next-hover:#30552d;
+  --t-secondary:#335c33; --t-secondary-hover:#3c6a3a; --t-disabled:#2c3226;
+  --t-glow:rgba(238,168,84,.20); --t-horizon:rgba(238,168,84,.15);
+  --star-a:rgba(247,243,234,.40); --star-b:rgba(247,243,234,.24);
+  --star-c:rgba(247,243,234,.14); --star-warm:rgba(247,220,143,.30);
+}
+/* Dusk: dark blue-green evening, ember horizon, stars returning */
+html[data-theme=dusk]{
+  --t-bg:#12151a; --t-bg-alt:#171a20; --t-surface:#1e2329;
+  --t-surface-2:#262d33; --t-input:#151a1f; --t-deep:#090b10;
+  --t-green:#173327; --t-chrome:#141820; --t-aside:#1a2b24;
+  --t-muted:#d0cbc4; --t-faint:#b3aea6;
+  --t-glass:rgba(16,19,24,.80); --t-glass-chrome:rgba(15,18,23,.88);
+  --t-glass-solid:#171a20; --t-disabled:#2a2f33;
+  --t-glow:rgba(232,130,80,.17); --t-horizon:rgba(232,130,80,.14);
+  --star-a:rgba(247,243,234,.52); --star-b:rgba(247,243,234,.30);
+  --star-c:rgba(247,243,234,.17); --star-warm:rgba(247,220,143,.38);
+}
+
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) body{
+  background-color:var(--t-bg);color:var(--t-text);
+  background-image:var(--stars-faint),
+    radial-gradient(ellipse 90% 480px at 50% -120px,var(--t-horizon),transparent 68%);
+  background-size:var(--stars-faint-size),100% 560px;
+  background-position:var(--stars-faint-pos),50% 0;
+  background-repeat:repeat,repeat,repeat,repeat,no-repeat}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) ::selection{
+  background:var(--brand);color:var(--ink)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) a{color:var(--t-link)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) a:hover{color:var(--t-text)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) :focus-visible{
+  outline-color:var(--t-link)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .skip-link{
+  background:var(--brand);color:var(--ink)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .skip-link:focus{color:var(--ink)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .muted,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .quote footer,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .quote cite,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .fact-list dt,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .stat__label,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .loading-text{
+  color:var(--t-muted)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .eyebrow{color:var(--green-300)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .divider,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .fact-list>div,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .fact-list li,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .stat{
+  border-color:var(--t-line)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .tag{
+  background:var(--t-is-next);color:var(--t-text)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .skeleton-line,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .skeleton-lines>*,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .skeleton:empty::before{
+  background:var(--t-skeleton)}
+
+/* Dark sections: alt ground faint, identity blocks darker + dense */
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .section--cream,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .prayer-overlap{
+  background-color:var(--t-bg-alt);background-image:var(--stars-faint);
+  background-size:var(--stars-faint-size);background-position:var(--stars-faint-pos)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .section--green{
+  background-color:var(--t-green);color:var(--t-text);
+  background-image:var(--stars-dense),
+    radial-gradient(ellipse 70% 90% at 85% 0%,var(--t-glow),transparent 60%);
+  background-size:var(--stars-dense-size),auto;
+  background-position:var(--stars-dense-pos),0 0}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .section--deep,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .announcement-strip{
+  background-color:var(--t-deep);color:var(--t-text);
+  background-image:var(--stars-dense),
+    radial-gradient(ellipse 70% 90% at 85% 0%,var(--t-glow),transparent 62%),
+    radial-gradient(ellipse 90% 60% at 50% 115%,var(--t-horizon),transparent 70%);
+  background-size:var(--stars-dense-size),auto,auto;
+  background-position:var(--stars-dense-pos),0 0,0 0}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .section--green .muted,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .section--deep .muted,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .loan-inner .muted,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .jumuah-band .muted{
+  color:var(--cream-muted)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .section--green a:not(.button),
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .section--deep a:not(.button),
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .announcement-strip a:not(.button){
+  color:var(--green-300)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .detail-aside{
+  background-color:var(--t-aside);color:var(--t-text);border-color:var(--t-line);
+  border-top-color:var(--brand);box-shadow:var(--t-shadow)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .photo-slot{
+  border-color:var(--t-line);
+  background:linear-gradient(160deg,var(--t-surface-2),var(--t-surface) 62%,var(--t-deep))}
+
+/* Dark buttons: lime keeps ink text (6.28:1), never cream on lime */
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .button{color:var(--t-text)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .button--primary,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .button--donate,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .button--card{
+  background:var(--brand);border-color:var(--brand);color:var(--ink)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .button--primary:hover,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .button--donate:hover,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .button--card:hover,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .button--primary:active,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .button--donate:active,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .button--card:active{
+  background:var(--brand-hover);border-color:var(--brand-hover);color:var(--ink)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .button--secondary{
+  background:var(--t-secondary);border-color:var(--t-secondary);color:var(--t-text)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .button--secondary:hover,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .button--secondary:active{
+  background:var(--t-secondary-hover);border-color:var(--t-secondary-hover);color:var(--t-text)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .footer .button--secondary,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .section--deep .button--secondary{
+  background:transparent;border-color:var(--white-40);color:var(--t-text)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .footer .button--secondary:hover,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .section--deep .button--secondary:hover{
+  background:var(--t-hover)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .button--ghost{
+  border-color:var(--t-line-strong);color:var(--t-text)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .button--ghost:hover{
+  background:var(--t-hover);color:var(--t-text)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .button--glass{
+  background-color:var(--t-glass);color:var(--t-text)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .button:disabled,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .button[aria-disabled="true"]{
+  background:var(--t-disabled);border-color:var(--t-disabled);color:var(--t-muted)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .text-link{color:var(--t-link)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .text-link:hover{color:var(--t-text)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .icon-button{
+  border-color:var(--t-line-strong);color:var(--t-text)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .icon-button:hover{
+  background:var(--t-hover)}
+
+/* Dark chrome: utility bar, header, glass on scroll, menus, sticky */
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .top-bar{
+  background-color:var(--t-deep);color:var(--t-text);
+  background-image:var(--stars-dense);background-size:var(--stars-dense-size);
+  background-position:var(--stars-dense-pos);
+  border-bottom:1px solid var(--t-line)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .top-bar__contact{
+  color:var(--cream-muted)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .navbar{
+  background-color:var(--t-chrome);border-bottom-color:var(--t-line);
+  background-image:var(--stars-faint);background-size:var(--stars-faint-size);
+  background-position:var(--stars-faint-pos)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .navbar.is-scrolled{
+  background-color:var(--t-glass-chrome);background-image:var(--glass-sheen-dark);
+  background-size:auto;background-position:0 0;
+  border-bottom-color:var(--glass-border-d);
+  box-shadow:0 10px 32px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.14)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .brand,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .brand:hover{color:var(--t-text)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .brand__text small{
+  color:var(--t-muted)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-link,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-menu>a,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-group>a{color:var(--t-text)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-link:hover,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-menu>a:hover,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-group>a:hover{
+  color:var(--t-text);background:var(--t-surface-2)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-link[aria-current="page"],
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-menu>a[aria-current="page"],
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-group>a[aria-current="page"]{
+  color:var(--t-text)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-panel,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-mobile,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) [data-nav-mobile],
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .filter-bar,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .sticky-bar{
+  background-color:var(--t-glass-chrome);background-image:var(--glass-sheen-dark);
+  border-color:var(--glass-border-d);color:var(--t-text);
+  box-shadow:0 12px 40px rgba(0,0,0,.46),inset 0 1px 0 rgba(255,255,255,.14)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-panel-title{
+  color:var(--green-300)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-panel a{color:var(--t-text)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-panel a:hover{
+  color:var(--green-300)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-panel a small,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-panel a span{
+  color:var(--t-muted)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-panel-footer{
+  border-top-color:var(--t-line)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-panel-footer a{
+  color:var(--green-300)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-toggle{
+  background:var(--t-surface);border-color:var(--t-line-strong)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-toggle span{
+  background:var(--t-text)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-mobile__links a,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-mobile__programs summary,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-mobile__sub a{
+  color:var(--t-text)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-mobile__links a:hover,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-mobile__sub a:hover,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-mobile__links a[aria-current="page"],
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-mobile__phone a{
+  color:var(--green-300)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-mobile__sub{
+  border-color:var(--t-line)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-mobile__programs summary::after{
+  border-color:var(--green-300)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .sticky-bar a{color:var(--t-text)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .sticky-bar a.sticky-bar__donate,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .sticky-bar a[href*="donat"],
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .sticky-bar a.button--donate{
+  background:var(--brand);color:var(--ink)}
+
+/* Dark hero: pre-JS paint from html[data-theme] (markup ships
+   data-phase=night and the sky JS repaints on defer; its inline
+   gradients then win). Cream text; glass opaque enough over stars. */
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .hero-sky{
+  background:var(--t-deep);color:var(--t-text)}
+html[data-theme=night] .hero-sky__gradient--a{
+  background:linear-gradient(180deg,#06130c 0%,#0f2a19 52%,#0b1f13 100%)}
+html[data-theme=dawn] .hero-sky__gradient--a{
+  background:linear-gradient(180deg,#12241b 0%,#2d2a33 55%,#3d2c22 100%)}
+html[data-theme=dusk] .hero-sky__gradient--a{
+  background:linear-gradient(180deg,#0d1017 0%,#1d1c26 55%,#33241e 100%)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .hero-prayer,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .prayer-card,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .announcement-slide,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .loan-inner,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .breadcrumbs,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .carousel-btn,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .photo-caption,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .play-chip,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .social-chip{
+  background-color:var(--t-glass);color:var(--t-text)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .social-chip{color:var(--brand)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .announcement-slide p,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .announcement-slide .muted{
+  color:var(--cream-muted)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .ann-pill,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .card__pill{
+  background:var(--brand);color:var(--ink)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .ann-pill--urgent,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .card__pill--urgent{
+  background:var(--red);color:#fff}
+
+/* Dark prayer, tables, notices */
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .prayer-panel,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .table-wrap{
+  background:var(--t-surface);color:var(--t-text);border-color:var(--t-line)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .prayer-panel{
+  box-shadow:var(--t-shadow-lift)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .prayer-panel .table-wrap{
+  background:transparent}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .prayer-table th,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .prayer-table td{
+  border-color:var(--t-line)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .prayer-table thead th{
+  color:var(--t-muted)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .prayer-table tbody tr:hover{
+  background:var(--t-surface-2)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .prayer-table tr.is-next,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .is-next{
+  background:var(--t-is-next);color:var(--t-text)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .prayer-table tbody tr.is-next:hover{
+  background:var(--t-is-next-hover)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .jumuah-band{
+  background-color:var(--t-green);color:var(--t-text);
+  background-image:var(--stars-faint);background-size:var(--stars-faint-size);
+  background-position:var(--stars-faint-pos);border:1px solid var(--t-line)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .notice{
+  background:var(--t-surface-2);color:var(--t-text);border-color:var(--t-line);
+  border-left-color:var(--brand)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .notice--error{
+  border-left-color:#e35d52}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .notice--success{
+  background:var(--t-green);border-left-color:var(--brand)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .empty-state{
+  background:var(--t-surface);color:var(--t-muted);border-color:var(--t-line)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .empty-state h2,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .empty-state h3{
+  color:var(--t-text)}
+
+/* Dark cards, tiles, media chrome. Posters, photos and the branded
+   panels themselves are unchanged in every theme. */
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .card,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .program-card,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .event-card,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .announcement-card,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .video-card,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .intent-tile,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .step,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .form-section,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .search-result,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .search-results>*{
+  background:var(--t-surface);color:var(--t-text);border-color:var(--t-line);
+  box-shadow:var(--t-shadow)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .announcement-card{
+  border-left-color:var(--brand)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .card>img,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .program-card>img,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .event-card>img,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .video-card>img,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .photo-frame{
+  background:var(--t-surface-2)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .photo-frame,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .card-media--detail{
+  border-color:var(--t-line);box-shadow:var(--t-shadow)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .card__eyebrow{
+  color:var(--green-300)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .card__title a:hover{
+  color:var(--green-300)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .card__meta,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .card__body,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .intent-tile span,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .intent-tile small,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .step p,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .search-result p{
+  color:var(--t-muted)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .card__link{
+  color:var(--t-link)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .intent-tile:hover{
+  background:var(--t-surface-2);border-color:var(--t-line-strong);color:var(--t-text)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .intent-tile svg{
+  color:var(--green-300)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .date-chip{
+  background-color:var(--t-glass-chrome);background-image:var(--glass-sheen-dark);
+  border-color:var(--glass-border-d);color:var(--t-text);
+  box-shadow:0 8px 24px rgba(0,0,0,.44),inset 0 1px 0 rgba(255,255,255,.14)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .date-chip span,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .date-chip small{
+  color:var(--green-300)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .video-badge{
+  background:var(--t-scrim);color:var(--t-text)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .step::before{
+  background:var(--brand);color:var(--ink)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .section--green .step,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .section--deep .step{
+  background-color:var(--t-glass);background-image:var(--glass-sheen-dark);
+  border-color:var(--glass-border-d);color:var(--t-text)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .section--green .step p,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .section--deep .step p{
+  color:var(--cream-muted)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .progress{
+  background:rgba(247,243,234,.16)}
+
+/* Dark interior heroes: same four tones, taken down, plus stars */
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .page-hero{
+  background-color:var(--t-deep);color:var(--t-text);
+  background-image:var(--stars-dense),
+    radial-gradient(circle at 82% 12%,var(--t-glow),transparent 48%),
+    radial-gradient(ellipse 90% 70% at 50% 118%,var(--t-horizon),transparent 70%),
+    linear-gradient(160deg,#173a26 0%,#102a1a 46%,#06130c 100%);
+  background-size:var(--stars-dense-size),auto,auto,auto;
+  background-position:var(--stars-dense-pos),0 0,0 0,0 0}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .page-hero[data-hero-tone="1"]{
+  background-image:var(--stars-dense),
+    radial-gradient(circle at 88% 0%,var(--t-glow),transparent 48%),
+    radial-gradient(ellipse 90% 70% at 50% 118%,var(--t-horizon),transparent 70%),
+    linear-gradient(160deg,#0f3a32 0%,#0a2a25 52%,#051a17 100%)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .page-hero[data-hero-tone="2"]{
+  background-image:var(--stars-dense),
+    radial-gradient(circle at 8% 0%,var(--t-glow),transparent 48%),
+    radial-gradient(ellipse 90% 70% at 50% 118%,var(--t-horizon),transparent 70%),
+    linear-gradient(160deg,#273b17 0%,#1a2c12 52%,#0d1808 100%)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .page-hero[data-hero-tone="3"]{
+  background-image:var(--stars-dense),
+    radial-gradient(circle at 88% 100%,var(--t-glow),transparent 50%),
+    radial-gradient(ellipse 90% 70% at 50% 118%,var(--t-horizon),transparent 70%),
+    linear-gradient(160deg,#14333f 0%,#0e2630 52%,#07171f 100%)}
+
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .card__title a,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .search-result h2 a,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .search-result h3 a,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .search-results h2 a,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .search-results h3 a,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .announcement-slide h2 a,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .announcement-slide h3 a,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .top-bar a{color:var(--t-text)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .top-bar a:hover,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .breadcrumbs a{color:var(--green-300)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .breadcrumbs a:hover{color:var(--t-text)}
+
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .section--green .stat__label,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .section--deep .stat__label,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .loan-inner .stat__label{
+  color:var(--green-300)}
+
+/* Dark filters: active chip is lime with ink, unmistakable */
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .filter-chip{
+  background:var(--t-surface-2);border-color:var(--t-line-strong);color:var(--t-text)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .filter-chip:hover{
+  background:var(--t-green);color:var(--t-text)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .filter-chip[aria-current="true"],
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .filter-chip[aria-pressed="true"],
+html:is([data-theme=night],[data-theme=dusk],[data-theme=dawn]) .filter-chip.is-active{
+  background:var(--brand);border-color:var(--brand);color:var(--ink)}
+
+/* Dark forms */
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .field__hint{
+  color:var(--t-muted)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .required-mark,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .field__error,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .footer .field__error{
+  color:var(--t-error)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .field input,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .field select,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .field textarea,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .form input[type="text"],
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .form input[type="email"],
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .form input[type="tel"],
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .form input[type="date"],
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .form input[type="search"],
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .form input[type="number"],
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .form select,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .form textarea,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .bulletin-form input,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .search-form input,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .filter-bar input[type="search"]{
+  background:var(--t-input);color:var(--t-text);border-color:var(--t-line-strong)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .field input:focus,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .field select:focus,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .field textarea:focus,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .form input:focus,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .form select:focus,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .form textarea:focus,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .bulletin-form input:focus,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .search-form input:focus{
+  outline-color:var(--green-300);border-color:var(--green-300);
+  box-shadow:0 0 0 3px rgba(92,171,59,.30)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .field [aria-invalid="true"],
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .form [aria-invalid="true"]{
+  border-color:#e35d52}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .field input::placeholder,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .field textarea::placeholder,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .form input::placeholder,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .bulletin-form input::placeholder,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .search-form input::placeholder{
+  color:var(--t-faint)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .choice{
+  background:var(--t-input);color:var(--t-text);border-color:var(--t-line-strong)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .choice:hover{
+  border-color:var(--green-300)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .choice:has(input:checked){
+  background:var(--t-green);border-color:var(--green-300);
+  box-shadow:inset 0 0 0 1px var(--green-300)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .choice:has(:focus-visible){
+  outline-color:var(--green-300)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .choice input,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .form input[type="checkbox"],
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .form input[type="radio"],
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .field input[type="checkbox"],
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .field input[type="radio"]{
+  accent-color:var(--brand)}
+
+/* Dark footer + display: deepest ground, dense stars, lattice kept */
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .footer{
+  background-color:var(--t-deep);color:var(--t-text);
+  background-image:var(--stars-dense),var(--lattice),
+    radial-gradient(ellipse 90% 50% at 50% 112%,var(--t-horizon),transparent 70%);
+  background-size:var(--stars-dense-size),144px 144px,auto;
+  background-position:var(--stars-dense-pos),0 0,0 0;
+  border-top:1px solid var(--t-line)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .footer__bottom{
+  border-top-color:var(--t-line);color:var(--cream-muted)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) body.display-page,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .display-page{
+  background-color:var(--t-deep);color:var(--t-text);
+  background-image:var(--stars-dense),
+    radial-gradient(ellipse 80% 60% at 50% -10%,var(--t-glow),transparent 65%),
+    radial-gradient(ellipse 90% 50% at 50% 112%,var(--t-horizon),transparent 70%);
+  background-size:var(--stars-dense-size),auto,auto;
+  background-position:var(--stars-dense-pos),0 0,0 0}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .display-grid>*,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .display-controls .icon-button{
+  background-color:var(--t-glass);color:var(--t-text)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .display-page .table-wrap{
+  background:transparent;color:var(--t-text)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .display-page .prayer-table tr.is-next,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .display-page .is-next{
+  background:var(--t-is-next);color:var(--t-text)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .display-page .prayer-table tr.is-next th,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .display-page .prayer-table tr.is-next td{
+  color:var(--t-text)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .display-page .jumuah-band{
+  background-color:var(--t-green)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .display-page .notice{
+  background:var(--t-surface-2);color:var(--t-text)}
+/* .display-qr stays white in every theme: a QR must scan. */
+
+/* ================= DAY: sunny =================
+   The light design above is the base; day warms it, tints the
+   prayer ground with sky, and turns the home hero to daylight.
+   Identity blocks (interior heroes, announcements, loan, footer,
+   display) stay deep green with sun warmth and no stars. */
+html[data-theme=day]{
+  color-scheme:light;
+  --t-sun:rgba(247,220,143,.42); --t-warm:#f9efdb; --t-card:#fffdf7;
+}
+html[data-theme=day] body{
+  background-color:#fdf8ec;
+  background-image:
+    radial-gradient(ellipse 85% 520px at 85% -120px,var(--t-sun),transparent 66%),
+    linear-gradient(180deg,#fef4da 0,#fdf8ec 520px);
+  background-repeat:no-repeat}
+html[data-theme=day] .section--cream{
+  background-color:var(--t-warm);
+  background-image:radial-gradient(ellipse 75% 90% at 88% -10%,rgba(247,220,143,.38),transparent 62%)}
+html[data-theme=day] .prayer-overlap{
+  background:linear-gradient(180deg,#e2eff0 0,#f3efdc 46%,var(--t-warm) 100%)}
+html[data-theme=day] .navbar{background:#fdf8ec}
+html[data-theme=day] .navbar.is-scrolled,
+html[data-theme=day] .nav-panel,html[data-theme=day] .nav-mobile,
+html[data-theme=day] [data-nav-mobile],html[data-theme=day] .filter-bar,
+html[data-theme=day] .sticky-bar{
+  background-color:rgba(253,248,236,.76)}
+html[data-theme=day] .nav-toggle{background:#fdf8ec}
+html[data-theme=day] .card,html[data-theme=day] .program-card,
+html[data-theme=day] .event-card,html[data-theme=day] .announcement-card,
+html[data-theme=day] .video-card,html[data-theme=day] .intent-tile,
+html[data-theme=day] .step,html[data-theme=day] .form-section,
+html[data-theme=day] .search-result,html[data-theme=day] .search-results>*,
+html[data-theme=day] .prayer-panel,html[data-theme=day] .table-wrap,
+html[data-theme=day] .empty-state{background-color:var(--t-card)}
+html[data-theme=day] .prayer-panel .table-wrap{background:transparent}
+html[data-theme=day] .display-page .table-wrap{background:transparent}
+html[data-theme=day] .notice{background:#faf1dc}
+html[data-theme=day] .notice--success{background:var(--green-50)}
+html[data-theme=day] .section--green .step,
+html[data-theme=day] .section--deep .step{background-color:var(--glass-dark)}
+/* Sun on the deep green identity blocks, no stars anywhere */
+html[data-theme=day] .section--deep,html[data-theme=day] .announcement-strip,
+html[data-theme=day] .display-page{
+  background-image:
+    radial-gradient(ellipse 65% 90% at 88% -10%,rgba(247,220,143,.22),transparent 60%),
+    radial-gradient(ellipse 70% 90% at 85% 0%,rgba(92,171,59,.16),transparent 62%)}
+html[data-theme=day] .footer{
+  background-image:var(--lattice),
+    radial-gradient(ellipse 65% 70% at 88% -10%,rgba(247,220,143,.16),transparent 62%)}
+html[data-theme=day] .page-hero{
+  background-image:
+    radial-gradient(circle at 86% -6%,rgba(247,220,143,.34),transparent 46%),
+    radial-gradient(circle at 82% 12%,rgba(156,201,138,.22),transparent 46%),
+    linear-gradient(160deg,#265433 0%,var(--deep) 46%,var(--green-900) 100%)}
+html[data-theme=day] .page-hero[data-hero-tone="1"]{
+  background-image:
+    radial-gradient(circle at 86% -6%,rgba(247,220,143,.30),transparent 46%),
+    radial-gradient(circle at 88% 0%,rgba(156,201,138,.20),transparent 48%),
+    linear-gradient(160deg,#175045 0%,#0f3d36 52%,#0a2925 100%)}
+html[data-theme=day] .page-hero[data-hero-tone="2"]{
+  background-image:
+    radial-gradient(circle at 86% -6%,rgba(247,220,143,.32),transparent 46%),
+    radial-gradient(circle at 8% 0%,rgba(92,171,59,.20),transparent 48%),
+    linear-gradient(160deg,#3a5220 0%,#27401a 52%,#17280f 100%)}
+html[data-theme=day] .page-hero[data-hero-tone="3"]{
+  background-image:
+    radial-gradient(circle at 86% -6%,rgba(247,220,143,.30),transparent 46%),
+    radial-gradient(circle at 88% 100%,rgba(156,201,138,.16),transparent 50%),
+    linear-gradient(160deg,#1d4a5a 0%,#143845 52%,#0c2630 100%)}
+
+/* Day home hero, keyed off html[data-theme] so first paint is already
+   daylight (markup ships data-phase=night; sky JS inlines the same
+   #a9d6e8 to #d3ecf2 to #f8ecd0 palette on defer and then wins).
+   Ink and deep green only: mid green is 4.09:1 on the sky. */
+html[data-theme=day] .hero-sky{background:#a9d6e8;color:var(--ink)}
+html[data-theme=day] .hero-sky__gradient--a{
+  background:linear-gradient(180deg,#a9d6e8 0%,#d3ecf2 52%,#f8ecd0 100%)}
+html[data-theme=day] .hero-sky__lattice{background-image:var(--lattice-ink);opacity:.8}
+html[data-theme=day] .hero-sky__stars{opacity:0}
+html[data-theme=day] .hero-sky__sun{
+  box-shadow:0 0 22px 7px rgba(247,220,143,.62),0 0 70px 24px rgba(247,220,143,.30)}
+html[data-theme=day] .hero-sky__content h1{color:var(--ink)}
+html[data-theme=day] .hero-sky__content .lead{color:rgba(21,24,15,.82)}
+html[data-theme=day] .basmala{color:var(--deep)}
+html[data-theme=day] .hero-sky .eyebrow{color:var(--deep)}
+html[data-theme=day] .hero-sky :focus-visible{outline-color:var(--deep)}
+html[data-theme=day] .hero-sky .text-link{color:var(--deep)}
+html[data-theme=day] .hero-prayer,html[data-theme=day] .prayer-card{
+  background-color:rgba(253,250,242,.84);background-image:var(--glass-sheen);
+  border-color:rgba(255,255,255,.70);color:var(--ink);
+  box-shadow:0 12px 40px rgba(31,68,41,.18),inset 0 1px 0 rgba(255,255,255,.80)}
+html[data-theme=day] .prayer-card__label{color:var(--deep)}
+html[data-theme=day] .prayer-card__name,
+html[data-theme=day] .prayer-card__time,
+html[data-theme=day] .hero-prayer__jumuah{color:var(--ink)}
+html[data-theme=day] .prayer-card__meta,
+html[data-theme=day] .prayer-card__state{color:var(--muted)}
+html[data-theme=day] .prayer-card__state,
+html[data-theme=day] .hero-prayer__jumuah{border-top-color:var(--ink-10)}
+html[data-theme=day] .hero-prayer .text-link,
+html[data-theme=day] .prayer-card .text-link{color:var(--deep)}
+html[data-theme=day] .hero-prayer .loading-text{color:var(--muted)}
+html[data-theme=day] .hero-prayer .skeleton-line,
+html[data-theme=day] .prayer-card .skeleton-line,
+html[data-theme=day] .hero-prayer .skeleton-lines>*,
+html[data-theme=day] .hero-prayer .skeleton:empty::before{
+  background:rgba(21,24,15,.14)}
+html[data-theme=day] .hero-sky .button--glass{
+  background-color:rgba(253,250,242,.78);background-image:var(--glass-sheen);
+  border-color:rgba(255,255,255,.70);color:var(--ink);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.80),0 6px 20px rgba(31,68,41,.12)}
+html[data-theme=day] .hero-sky .button--glass:hover{
+  color:var(--deep);border-color:rgba(31,68,41,.35)}
+html[data-theme=day] .hero-sky .button--ghost{
+  border-color:var(--ink-40);color:var(--ink)}
+html[data-theme=day] .hero-sky .button--ghost:hover{
+  background:rgba(255,255,255,.42);color:var(--deep)}
+
+/* Glass fallbacks per theme: opaque, same contrast, no blur */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .navbar.is-scrolled,
+  html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-panel,
+  html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-mobile,
+  html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) [data-nav-mobile],
+  html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .filter-bar,
+  html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .date-chip,
+  html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .sticky-bar,
+  html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .hero-prayer,
+  html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .prayer-card,
+  html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .announcement-slide,
+  html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .loan-inner,
+  html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .breadcrumbs,
+  html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .photo-caption,
+  html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .play-chip,
+  html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .carousel-btn,
+  html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .button--glass,
+  html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .social-chip,
+  html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .display-grid>*,
+  html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .section--green .step,
+  html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .section--deep .step,
+  html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .display-controls .icon-button{
+    background-color:var(--t-glass-solid);background-image:none}
+  html[data-theme=day] .hero-prayer,html[data-theme=day] .prayer-card,
+  html[data-theme=day] .hero-sky .button--glass,
+  html[data-theme=day] .navbar.is-scrolled,html[data-theme=day] .nav-panel,
+  html[data-theme=day] .nav-mobile,html[data-theme=day] [data-nav-mobile],
+  html[data-theme=day] .filter-bar,html[data-theme=day] .sticky-bar{
+    background-color:rgba(253,250,242,.96);background-image:none}
+}
+@media (prefers-reduced-transparency:reduce){
+  html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .navbar.is-scrolled,
+  html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-panel,
+  html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-mobile,
+  html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) [data-nav-mobile],
+  html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .filter-bar,
+  html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .date-chip,
+  html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .sticky-bar,
+  html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .hero-prayer,
+  html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .prayer-card,
+  html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .announcement-slide,
+  html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .loan-inner,
+  html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .breadcrumbs,
+  html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .photo-caption,
+  html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .play-chip,
+  html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .carousel-btn,
+  html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .button--glass,
+  html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .social-chip,
+  html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .display-grid>*,
+  html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .section--green .step,
+  html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .section--deep .step,
+  html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .display-controls .icon-button{
+    background-color:var(--t-glass-solid);background-image:none;
+    -webkit-backdrop-filter:none;backdrop-filter:none}
+  html[data-theme=day] .hero-prayer,html[data-theme=day] .prayer-card,
+  html[data-theme=day] .hero-sky .button--glass,
+  html[data-theme=day] .navbar.is-scrolled,html[data-theme=day] .nav-panel,
+  html[data-theme=day] .nav-mobile,html[data-theme=day] [data-nav-mobile],
+  html[data-theme=day] .filter-bar,html[data-theme=day] .sticky-bar{
+    background-color:rgba(253,250,242,.96);background-image:none;
+    -webkit-backdrop-filter:none;backdrop-filter:none}
+}
 }
 
 @media print{

@@ -3,6 +3,98 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>/* TIC theme decision — the whole site follows Toronto's real sun.
+ * scripts/build.mjs inlines this file verbatim in <head>, BEFORE the
+ * stylesheet, so the first paint is already the right theme (no flash);
+ * tests load this same file. Deferred tic-theme.js then refines the
+ * decision from the real adhan sunrise/Maghrib and re-checks each minute.
+ * CONTRACT for CSS: <html data-theme="night|dawn|day|dusk">, plus
+ * color-scheme (light for day, dark for dawn/dusk/night) set inline here.
+ * PHASES (sr = sunrise, ss = sunset/Maghrib):
+ *   night  now < sr-45m  or  now >= ss+45m
+ *   dawn   sr-45m <= now < sr+60m
+ *   day    sr+60m <= now < ss-60m
+ *   dusk   ss-60m <= now < ss+45m
+ * Preview override: ?theme=night|dawn|day|dusk — harmless, read-only,
+ * wins over the sun and the prayer data, and stays for that page view. */
+(function () {
+  'use strict';
+  var THEMES = ['night', 'dawn', 'day', 'dusk'], current = null;
+  function parseOverride(search) {
+    var m = /(?:^|[?&])theme=([^&#]*)/.exec(String(search || ''));
+    if (!m) return null;
+    var v = m[1];
+    try { v = decodeURIComponent(v); } catch (e) { /* keep raw */ }
+    v = v.trim().toLowerCase();
+    return THEMES.indexOf(v) >= 0 ? v : null;
+  }
+  var override = parseOverride(typeof location !== 'undefined' ? location.search : '');
+  function phaseAt(now, sr, ss) { // epoch seconds; null on unusable times
+    if (!Number.isFinite(now) || !Number.isFinite(sr) || !Number.isFinite(ss) || ss <= sr) return null;
+    return now < sr - 2700 || now >= ss + 2700 ? 'night'
+      : now < sr + 3600 ? 'dawn' : now < ss - 3600 ? 'day' : 'dusk';
+  }
+  /* Toronto calendar date (DST-aware) for an instant: {y,m,d,key}. */
+  function torontoDate(ms) {
+    var p = {}, d = new Date(ms);
+    try {
+      new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Toronto', year: 'numeric',
+        month: '2-digit', day: '2-digit' }).formatToParts(d)
+        .forEach(function (x) { p[x.type] = x.value; });
+    } catch (e) { p = { year: d.getUTCFullYear(), month: d.getUTCMonth() + 1, day: d.getUTCDate() }; }
+    function pad(v) { return (+v < 10 ? '0' : '') + +v; }
+    return { y: +p.year, m: +p.month, d: +p.day,
+      key: p.year + '-' + pad(p.month) + '-' + pad(p.day) };
+  }
+  /* Sunrise/sunset for the masjid (43.6663, -79.3857) on the Toronto date
+   * containing `ms`, as epoch seconds. Standard NOAA/SunCalc solar-position
+   * calculation (mean anomaly, equation of centre, declination, hour angle
+   * at -0.833 deg for refraction + solar disc) — good to a couple of
+   * minutes, and the adhan times supersede it as soon as they arrive.
+   * Anchored at 17:00 UTC (midday in Toronto year-round) so the Julian
+   * cycle can never round to the neighbouring day near midnight. */
+  function solar(ms) {
+    var R = Math.PI / 180, lw = 79.3857 * R, phi = 43.6663 * R; // lw = -lng
+    var t = torontoDate(ms == null ? Date.now() : ms);
+    var d = Date.UTC(t.y, t.m - 1, t.d, 17) / 864e5 - 10957.5; // days since J2000
+    var n = Math.round(d - .0009 - lw / (2 * Math.PI));
+    var ds = .0009 + lw / (2 * Math.PI) + n; // approximate solar transit
+    var M = (357.5291 + .98560028 * ds) * R; // solar mean anomaly
+    var L = M + (1.9148 * Math.sin(M) + .02 * Math.sin(2 * M) +
+      .0003 * Math.sin(3 * M)) * R + 282.9372 * R; // ecliptic longitude
+    var dec = Math.asin(Math.sin(L) * Math.sin(23.4397 * R));
+    var transit = function (x) { return 2451545 + x + .0053 * Math.sin(M) - .0069 * Math.sin(2 * L); };
+    var noon = transit(ds);
+    var H = Math.acos((Math.sin(-.833 * R) - Math.sin(phi) * Math.sin(dec)) /
+      (Math.cos(phi) * Math.cos(dec))); // hour angle at sunrise/sunset
+    var set = transit(.0009 + (H + lw) / (2 * Math.PI) + n);
+    var sec = function (j) { return (j - 2440587.5) * 86400; }; // Julian -> epoch s
+    return { sunrise: sec(noon - (set - noon)), sunset: sec(set) };
+  }
+  function apply(theme) {
+    if (THEMES.indexOf(theme) < 0) return current;
+    current = theme;
+    if (typeof document !== 'undefined' && document.documentElement) {
+      document.documentElement.dataset.theme = theme;
+      document.documentElement.style.colorScheme = theme === 'day' ? 'light' : 'dark';
+    }
+    return current;
+  }
+  /* Decide + apply. `sun` is {sunrise, sunset} epoch seconds when real
+   * prayer data is in hand; omitted/unusable = the solar calculation. */
+  function update(sun, ms) {
+    if (override) return apply(override); // preview override wins and stays
+    ms = ms == null ? Date.now() : ms;
+    var s = sun && phaseAt(ms / 1000, sun.sunrise, sun.sunset) ? sun : solar(ms);
+    return apply(phaseAt(ms / 1000, s.sunrise, s.sunset) || 'night');
+  }
+  window.TICTheme = { override: override, phaseAt: phaseAt, solar: solar,
+    parseOverride: parseOverride, torontoDate: torontoDate, apply: apply,
+    update: update, current: function () { return current; },
+    _test: { phaseAt: phaseAt, solar: solar, parseOverride: parseOverride,
+      torontoDate: torontoDate, update: update } };
+  update(); // first paint: override, else Toronto sun right now
+})();</script>
 
 <title>Qur&#39;an Hifz and Tajweed | Toronto Islamic Centre</title>
 <meta name="description" content="Qur&#39;an memorisation (Hifz) and Tajweed for brothers aged 7 and up, with individual revision and regular review.">
@@ -29,7 +121,7 @@
 <p class="top-bar__contact">817 Yonge St, Toronto · <a href="tel:+16473504262">(647) 350-4262</a> · <a href="mailto:info@torontoislamiccentre.com">info@torontoislamiccentre.com</a> · <a href="../../search/">Search</a></p>
 </div></div>
 <nav class="navbar" aria-label="Primary"><div class="navbar-content container">
-<a class="brand" href="../../" aria-label="Toronto Islamic Centre — home"><img class="brand__logo" src="https://cdn.prod.website-files.com/6aa2d782632b6a1b74e48617/6aa7425b7c6fd66c86bbb9d5_logo-horizontal-colorful.svg" alt="Toronto Islamic Centre" width="220" height="48"></a>
+<a class="brand" href="../../" aria-label="Toronto Islamic Centre — home"><img class="brand__logo brand__logo--colour" src="https://cdn.prod.website-files.com/6aa2d782632b6a1b74e48617/6aa7425b7c6fd66c86bbb9d5_logo-horizontal-colorful.svg" alt="Toronto Islamic Centre" width="220" height="48"><img class="brand__logo brand__logo--white" src="https://cdn.prod.website-files.com/6aa2d782632b6a1b74e48617/6aa7425b2125ef805b40cc51_logo-horizontal-white.svg" alt="" aria-hidden="true" width="220" height="48"></a>
 <div class="nav-menu">
 <a class="nav-link" href="../../prayer/">Prayer</a>
 <div class="nav-group" data-nav-group="programs"><a class="nav-link" href="../../programs/">Programs</a>
@@ -61,10 +153,11 @@
 </nav>
 <details class="nav-mobile__programs"><summary>Program groups</summary>
 <div class="nav-mobile__sub"><a href="../../programs/?group=classes">Classes</a><a href="../../programs/?group=weekly">Weekly</a><a href="../../programs/?group=services">Services</a><a href="../../khutbahs/">Khutbahs and videos</a><a href="../../search/">Search</a></div></details>
+<p class="nav-mobile__phone"><a href="tel:+16473504262">(647) 350-4262</a></p>
 <p class="nav-mobile__actions"><a class="button button--donate" href="../../donations/">Donate</a> <a class="button button--ghost" href="../../volunteer/">Volunteer</a></p>
 </div></nav></header>
 <main id="main">
-<section class="page-hero"><div class="page-hero__inner container">
+<section class="page-hero" data-hero-tone="3"><div class="page-hero__inner container">
 <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="../../">Home</a></li><li><a href="../../programs/">Programs</a></li><li aria-current="page">Qur&#39;an Hifz and Tajweed</li></ol></nav>
 <p class="eyebrow">Classes</p><h1>Qur&#39;an Hifz and Tajweed</h1><p class="lead">Ustadh Ammar Sharif · Mon &amp; Thu, 7:00 pm</p>
 </div></section><section class="section "><div class="container"><div class="detail-layout"><div class="prose stack"><div class="card-media card-media--poster card-media--detail">
@@ -109,6 +202,7 @@
 <nav class="sticky-bar" aria-label="Quick actions"><a href="../../prayer/"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3c3 3.5 5 5.5 5 9v9H7v-9c0-3.5 2-5.5 5-9z"/><circle cx="12" cy="2" r="1" fill="currentColor"/></svg><span>Prayer</span></a><a class="sticky-bar__donate" href="../../donations/"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20s-7-4.3-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.7-9 9-9 9z"/></svg><span>Donate</span></a><a href="https://www.google.com/maps/search/?api=1&query=817+Yonge+St+Toronto+ON+M4W+2G9" rel="noopener"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span>Directions</span></a></nav>
 <script src="../../assets/js/tic-fluid-type.js" defer></script>
 <script src="../../assets/js/tic-prayer.js" defer></script>
+<script src="../../assets/js/tic-theme.js" defer></script>
 <script src="../../assets/js/tic-hero-sky.js" defer></script>
 <script src="../../assets/js/tic-loan-figures.js" defer></script>
 <script src="../../assets/js/tic-nav.js" defer></script>

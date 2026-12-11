@@ -52,7 +52,13 @@ const stripTags = (h) => h.replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<
   .replace(/&amp;/g, '&').replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/\s+/g, ' ').trim();
 const safeJSON = (o) => JSON.stringify(o).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026');
 
-const JS_FILES = ['tic-fluid-type.js', 'tic-prayer.js', 'tic-hero-sky.js', 'tic-loan-figures.js', 'tic-nav.js', 'forms.js', 'site.js'];
+// Order matters: tic-theme (adhan refinement + minute re-check) registers
+// before tic-hero-sky, so the hero always reads the just-updated data-theme.
+const JS_FILES = ['tic-fluid-type.js', 'tic-prayer.js', 'tic-theme.js', 'tic-hero-sky.js', 'tic-loan-figures.js', 'tic-nav.js', 'forms.js', 'site.js'];
+/* Theme decision, inlined verbatim in <head> before the stylesheet (no
+   flash of the wrong theme). Single source: tests load this same file. */
+const THEME_CORE = readFileSync(join(ROOT, 'src/assets/js/tic-theme-core.js'), 'utf8').trim();
+if (/<\/script/i.test(THEME_CORE)) throw new Error('tic-theme-core.js must not contain a closing script tag');
 const pages = []; // {route,title,description,type,text}
 
 /* Centre's own original-site assets (preview hotlinks to the current Webflow
@@ -84,7 +90,6 @@ const programMedia = (p, cls='', opts={}) => p.poster ? posterMedia(p, cls, opts
   : `<div class="card-media card-media--branded ${cls}" data-tone="${tone(p.slug)}" role="img" aria-label="${esc(p.name)} program artwork">
 <img class="branded__mark" src="${ASSETS.mark}" alt="" width="48" height="48" loading="lazy">
 <p class="branded__arabic" lang="ar" dir="rtl" aria-hidden="true">${esc(ARABIC[p.slug] || 'علم')}</p>
-<p class="branded__name" aria-hidden="true">${esc(p.name)}</p>
 ${has(p.days) ? `<p class="branded__day" aria-hidden="true">${esc(pub(p.days))}</p>` : ''}</div>`;
 const photoFrame = (src, alt, caption='', cls='') => `<figure class="photo-frame ${cls}"><img src="${src}" alt="${esc(alt)}" width="1200" height="900" loading="lazy">${caption ? `<figcaption class="photo-caption">${esc(caption)}</figcaption>` : ''}</figure>`;
 const ICONS = {
@@ -124,7 +129,7 @@ function header(route) {
 <p class="top-bar__contact">${esc(site.address.street)}, ${esc(site.address.city)} · <a href="${esc(site.phoneHref)}">${esc(site.phoneDisplay)}</a> · <a href="mailto:${esc(site.email)}">${esc(site.email)}</a> · <a href="${url(route, 'search')}">Search</a></p>
 </div></div>
 <nav class="navbar" aria-label="Primary"><div class="navbar-content container">
-<a class="brand" href="${url(route)}" aria-label="${esc(site.name)} — home"><img class="brand__logo" src="${ASSETS.logo}" alt="${esc(site.name)}" width="220" height="48"></a>
+<a class="brand" href="${url(route)}" aria-label="${esc(site.name)} — home"><img class="brand__logo brand__logo--colour" src="${ASSETS.logo}" alt="${esc(site.name)}" width="220" height="48"><img class="brand__logo brand__logo--white" src="${ASSETS.logoWhite}" alt="" aria-hidden="true" width="220" height="48"></a>
 <div class="nav-menu">
 <a class="nav-link" href="${url(route, 'prayer')}">Prayer</a>
 <div class="nav-group" data-nav-group="programs"><a class="nav-link" href="${url(route, 'programs')}">Programs</a>
@@ -154,6 +159,7 @@ ${kinds.map((k) => `<a href="${url(route, 'events', '?kind=' + k)}" data-descrip
 </nav>
 <details class="nav-mobile__programs"><summary>Program groups</summary>
 <div class="nav-mobile__sub">${['Classes','Weekly','Services'].map((g)=>`<a href="${url(route,'programs','?group='+slugify(g))}">${g}</a>`).join('')}<a href="${url(route,'khutbahs')}">Khutbahs and videos</a><a href="${url(route,'search')}">Search</a></div></details>
+<p class="nav-mobile__phone"><a href="${esc(site.phoneHref)}">${esc(site.phoneDisplay)}</a></p>
 <p class="nav-mobile__actions"><a class="button button--donate" href="${url(route, 'donations')}">Donate</a> <a class="button button--ghost" href="${url(route, 'volunteer')}">Volunteer</a></p>
 </div></nav></header>`;
 }
@@ -211,6 +217,7 @@ function layout(route, { title, description, body, bare = false, notFound = fals
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>${THEME_CORE}</script>
 ${notFoundScript}
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
@@ -252,7 +259,7 @@ function addPage(route, title, description, body, opts = {}) {
   return html;
 }
 
-const pageHero = (route, eyebrow, h1, lead = '', crumbs = []) => `<section class="page-hero"><div class="page-hero__inner container">
+const pageHero = (route, eyebrow, h1, lead = '', crumbs = []) => `<section class="page-hero${['volunteer','contact','search'].includes(cleanRoute(route)) ? ' page-hero--compact' : ''}" data-hero-tone="${tone(cleanRoute(route).split('/')[0] || route)}"><div class="page-hero__inner container">
 ${crumbs.length ? `<nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="${url(route)}">Home</a></li>${crumbs.map((c) => c.route !== undefined ? `<li><a href="${url(route, c.route)}">${esc(c.label)}</a></li>` : `<li aria-current="page">${esc(c.label)}</li>`).join('')}</ol></nav>` : ''}
 ${eyebrow ? `<p class="eyebrow">${esc(eyebrow)}</p>` : ''}<h1>${esc(h1)}</h1>${lead ? `<p class="lead">${esc(lead)}</p>` : ''}
 </div></section>`;
@@ -261,17 +268,16 @@ const section = (inner, cls = '') => `<section class="section ${cls}"><div class
 const heading = (eyebrow, h2, lead = '') => `<div class="section-heading" data-reveal>${eyebrow ? `<p class="eyebrow">${esc(eyebrow)}</p>` : ''}<h2>${esc(h2)}</h2>${lead ? `<p class="lead">${esc(lead)}</p>` : ''}</div>`;
 
 /* ---------------- prayer fragments ---------------- */
-function prayerTable() {
+function prayerTable({ compact = false } = {}) {
   const rows = [['fajr', 'Fajr'], ['sunrise', 'Sunrise'], ['dhuhr', 'Dhuhr'], ['asr', 'Asr'], ['maghrib', 'Maghrib'], ['isha', 'Isha']];
-  return `<p class="muted" data-prayer-date></p>
-<p data-prayer-countdown></p>
+  return `${compact ? '' : '<p class="muted" data-prayer-date></p>\n<p data-prayer-countdown></p>'}
 <div class="skeleton" data-prayer-skeleton><p class="loading-text">Loading prayer times…</p><div class="skeleton-line"></div><div class="skeleton-line"></div><div class="skeleton-line"></div></div>
 <p class="notice" data-prayer-state role="status" hidden></p>
 <div class="table-wrap"><table class="prayer-table" data-prayer-table>
 <thead><tr><th scope="col">Prayer</th><th scope="col">Adhan</th><th scope="col">Iqamah</th></tr></thead>
 <tbody>${rows.map(([k, n]) => `<tr data-prayer-row="${k}"><th scope="row">${n}</th><td><span data-tic-adhan="${k}"></span></td><td>${k === 'sunrise' ? '—' : `<span data-iqamah-time="${k}"></span>`}</td></tr>`).join('\n')}</tbody>
 </table></div>
-<p class="muted" data-prayer-asof></p>
+${compact ? '' : '<p class="muted" data-prayer-asof></p>'}
 <noscript><p class="notice">Live prayer times need JavaScript. Call the office on ${esc(site.phoneDisplay)} for today's times.</p></noscript>`;
 }
 function jumuahBlock() {
@@ -300,7 +306,7 @@ const eventCard = (route, e) => { const d = isoDay(e.date); const [y,m,day] = d.
     : `<div class="card-media card-media--branded" data-tone="${tone(e.slug)}" role="img" aria-label="${esc(e.name)} event artwork">
 <img class="branded__mark" src="${ASSETS.mark}" alt="" width="48" height="48" loading="lazy">
 <p class="branded__arabic" lang="ar" dir="rtl" aria-hidden="true">أهلاً</p>
-<p class="branded__name" aria-hidden="true">${esc(e.name)}</p>${chip}</div>`;
+${chip}</div>`;
   return `<article class="card event-card" data-filter-item="${esc(slugify(e.kind))}" data-filter-category="${esc(slugify(e.kind))}" data-date="${esc(d)}">
 ${media}
 <div class="card__body-wrap">
@@ -319,10 +325,12 @@ const announcementCard = (route, a) => `<article class="card announcement-card" 
 ${has(a.excerpt) ? `<p class="card__body">${esc(pub(a.excerpt))}</p>` : ''}
 <p class="card__cta"><a class="button button--card" href="${url(route, 'announcements/' + a.slug)}">Read announcement</a></p></div></article>`;
 
+const isShort = (v) => /short|portrait/i.test([v.badge, v.meta].filter(Boolean).join(' '));
+const videoMedia = (v, cls='') => thumb(v) ? `<a class="card-media card-media--video${isShort(v) ? ' card-media--short' : ''} ${cls}" href="${esc(v.url)}" rel="noopener" aria-label="Watch on YouTube: ${esc(v.title)}">
+${isShort(v) ? `<img class="card-media__blur" src="${thumb(v)}" alt="" aria-hidden="true" loading="lazy">` : ''}<img class="${isShort(v) ? 'card-media__poster' : 'card-media__thumb'}" src="${thumb(v)}" alt="" width="${isShort(v) ? 720 : 1280}" height="${isShort(v) ? 1280 : 720}" loading="lazy">
+<span class="play-chip">${ICONS.play}</span>${v.badge ? `<span class="video-badge">${esc(v.badge)}</span>` : ''}</a>` : '';
 const videoCard = (route, v) => `<article class="card video-card" data-filter-item="${esc(slugify(v.type))}" data-filter-category="${esc(slugify(v.type))}">
-<a class="card-media card-media--video" href="${esc(v.url)}" rel="noopener" aria-label="Watch on YouTube: ${esc(v.title)}">
-${thumb(v) ? `<img class="card-media__thumb" src="${thumb(v)}" alt="" width="1280" height="720" loading="lazy">` : ''}
-<span class="play-chip">${ICONS.play}</span>${v.badge ? `<span class="video-badge">${esc(v.badge)}</span>` : ''}</a>
+${videoMedia(v)}
 <div class="card__body-wrap">
 <p><span class="card__pill">${esc([v.type, v.badge].filter(Boolean).join(' · ') || 'Video')}</span></p>
 <h3 class="card__title"><a href="${url(route, 'khutbahs/' + v.slug)}">${esc(v.title)}</a></h3>
@@ -380,7 +388,6 @@ const past = sortedEvents.filter((e) => !isFuture(e));
   const r = '';
   const featured = (programs.filter((p) => p.featured).length ? programs.filter((p) => p.featured) : programs).slice(0, 3);
   const homeAnn = sortedAnn.filter((a) => a.showOnHomepage);
-  const snap = videos.find((v) => v.snapshotDate)?.snapshotDate;
   addPage(r, 'Toronto Islamic Centre | Masjid at Yonge & Bloor',
     "Five daily prayers, Qur'an classes, youth programs and community events at 817 Yonge St. A masjid built by the community, owned by the community.",
 `<section class="hero-sky" data-phase="night" data-sky="dark">
@@ -435,7 +442,7 @@ ${section(`${heading('Events', upcoming.length ? 'Coming up' : 'Recent events')}
 ${upcoming.length ? `<div class="card-grid card-grid--3">${upcoming.slice(0, 3).map((e) => eventCard(r, e)).join('')}</div>`
   : `<p class="muted">No upcoming events are listed right now. These are the most recent past events.</p><div class="card-grid card-grid--3">${past.slice(0, 3).map((e) => eventCard(r, e)).join('')}</div>`}
 <p><a class="text-link" href="${url(r, 'events')}">All events</a></p>`)}
-${videos.length ? section(`${heading('Watch', 'Latest videos', snap ? `A snapshot of the centre's YouTube channel captured ${fmtDate(snap)} — not a live feed.` : "From the centre's YouTube channel.")}
+${videos.length ? section(`${heading('Watch', 'Videos from the centre', "Talks and recitations from the centre's YouTube channel.")}
 <div class="card-grid card-grid--3">${videos.slice(0, 3).map((v) => videoCard(r, v)).join('')}</div>
 <p><a class="text-link" href="${url(r, 'khutbahs')}">Khutbahs and videos</a></p>`, 'section--cream') : ''}
 ${section(`<div class="container--narrow">${heading('Stay in touch', 'The weekly bulletin', 'Prayer changes, programs and announcements. One email, Thursday evening.')}${bulletinForm('home-bulletin-email', 'Your best email')}</div>`)}`,
@@ -627,8 +634,8 @@ ${honeypot()}<button class="button button--primary" type="submit">Notify me</but
 `<section class="display-page"><div class="display-shell"><img class="display-logo" src="${ASSETS.logoWhite}" alt="${esc(site.name)}" width="260" height="56">
 <p class="display-clock" data-display-clock></p>
 <p data-display-date></p>
-<p class="display-next">Next · <span data-hero-next-name></span> <span data-hero-next-label></span> <span data-hero-next-time></span> <span data-hero-countdown></span></p>
-<div class="display-grid"><div>${prayerTable()}</div>
+<p class="display-next" data-prayer-countdown></p>
+<div class="display-grid"><div>${prayerTable({ compact: true })}</div>
 <aside><h2>Jumu'ah</h2>${(site.jumuah || []).map((j) => `<p>${esc(j.name)}<br>Khutbah ${esc(j.khutbah)} · Iqamah ${esc(j.iqamah)}</p>`).join('')}</aside>
 <aside><h1 class="visually-hidden">Masjid display</h1>
 <h2>Coming up</h2>
@@ -680,7 +687,7 @@ ${loanBlock(r, true)}
 <h2>Questions lenders ask</h2>
 <h3>Can I be repaid early?</h3><p>Yes. Contact the finance committee and the request goes to the next board meeting.</p>
 <h3>Can I convert my loan into a donation?</h3><p>Many have. A receipt is issued for the forgiven amount in the year you sign the waiver.</p>
-<h3>Where are the audited statements?</h3><p>Audited statements will be published on the <a href="${url(r, 'about')}">About page</a> when the centre supplies them.</p>
+<h3>Where are the audited statements?</h3><p>Audited statements are not posted online yet. Ask the office if you would like to see them.</p>
 <blockquote class="quote"><p class="verse-quran arabic" lang="ar" dir="rtl">مَن ذَا الَّذِي يُقْرِضُ اللَّهَ قَرْضًا حَسَنًا</p>
 <p>Who is it that will lend to Allah a goodly loan? <cite>Al-Baqarah 2:245</cite></p></blockquote>
 <p class="cluster"><a class="button button--donate" href="${url(r, 'donations')}">Donate</a> <a class="button button--ghost" href="${url(r, 'contact')}">Talk to the finance committee</a></p>
@@ -713,7 +720,7 @@ ${photoFrame(ASSETS.masjid, '817 Yonge Street, bought outright in 2019', '817 Yo
 <h2>What we do</h2>
 <ul><li>Daily prayers and Jumu'ah — two jama'ahs every Friday</li><li>Qur'an classes for every age</li><li>Weekend school for children</li><li>Youth programs</li><li>New Muslim support</li><li>Nikah, janazah, and family services</li><li>A library, a kitchen, and a hall open to the neighbourhood</li></ul>
 <h2>Audited statements</h2>
-<p>Audited statements will be published here when the centre supplies them.</p>
+<p>Audited statements are not posted online yet. Ask the office if you would like to see them.</p>
 <h2>Visit us</h2>
 <p>${esc(site.address.full)}<br>Office: ${esc(site.officeHours)}<br><a href="${esc(site.phoneHref)}">${esc(site.phoneDisplay)}</a> · <a href="mailto:${esc(site.email)}">${esc(site.email)}</a><br>Registered charity ${esc(site.charityNumber)}.</p>
 <p class="cluster"><a class="button button--donate" href="${url(r, 'donations')}">Donate</a> <a class="button button--secondary" href="${url(r, 'volunteer')}">Volunteer</a> <a class="button button--ghost" href="${url(r, 'contact')}">Contact us</a></p>
@@ -761,9 +768,8 @@ ${ls.isLive && ls.embedUrl
 
   const k = 'khutbahs';
   const types = [...new Set(videos.map((v) => v.type).filter(Boolean))];
-  const snap = videos.find((v) => v.snapshotDate)?.snapshotDate;
   addPage(k, 'Khutbahs and videos | Toronto Islamic Centre', 'Talks and recitations recorded at the Toronto Islamic Centre.',
-    pageHero(k, 'Watch', 'Khutbahs and videos', snap ? `Talks and recitations from the centre's YouTube channel — a snapshot captured ${fmtDate(snap)}, not a live feed.` : 'Talks and recitations recorded at the centre.', [{ label: 'Khutbahs and videos' }])
+    pageHero(k, 'Watch', 'Khutbahs and videos', 'Talks and recitations recorded at the centre.', [{ label: 'Khutbahs and videos' }])
     + section(`<div data-filter-group="type">${types.length > 1 ? filterBar(types, 'type') : ''}
 <div class="card-grid card-grid--3">${videos.map((v) => videoCard(k, v)).join('')}</div>
 <p class="empty-state" data-filter-empty hidden>Nothing in this group.</p></div>
@@ -773,10 +779,8 @@ ${ls.isLive && ls.embedUrl
     const d = 'khutbahs/' + v.slug;
     addPage(d, `${v.title} | Toronto Islamic Centre`, pub(v.description) || v.title,
       pageHero(d, v.type || 'Video', v.title, has(v.speaker) ? pub(v.speaker) : '', [{ label: 'Khutbahs and videos', route: 'khutbahs' }, { label: v.title }])
-      + section(`<div class="container--narrow prose stack">${thumb(v) ? `<a class="card-media card-media--video card-media--detail" href="${esc(v.url)}" rel="noopener" aria-label="Watch on YouTube: ${esc(v.title)}"><img class="card-media__thumb" src="${thumb(v)}" alt="" width="1280" height="720"><span class="play-chip">${ICONS.play}</span></a>` : ''}
+      + section(`<div class="container--narrow prose stack">${videoMedia(v, 'card-media--detail')}
 ${has(v.description) ? `<p class="lead">${esc(pub(v.description))}</p>` : ''}
-${has(v.meta) ? `<p class="muted">${esc(pub(v.meta))}</p>` : ''}
-${v.snapshotDate ? `<p class="muted">Listed from a snapshot of the centre's YouTube channel captured ${esc(fmtDate(v.snapshotDate))}.</p>` : ''}
 <p><a class="button button--primary" href="${esc(v.url)}" rel="noopener">Watch on YouTube</a></p>
 <p><a class="text-link" href="${url(d, 'khutbahs')}">All khutbahs and videos</a></p></div>`),
       { type: 'Video' });

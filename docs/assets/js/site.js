@@ -244,8 +244,24 @@
       els.forEach(function (e) { e.classList.remove('will-reveal'); });
     }
   }
+  function stickyBar() {
+    var bar = document.querySelector('.sticky-bar');
+    if (!bar) return;
+    var last = window.scrollY, ticking = false;
+    function update() {
+      ticking = false;
+      var y = window.scrollY, d = y - last;
+      if (Math.abs(d) < 6) return;
+      /* Out of the way while reading down; back on scroll up or at the top */
+      bar.classList.toggle('is-hidden', d > 0 && y > 180);
+      last = y;
+    }
+    window.addEventListener('scroll', function () {
+      if (!ticking) { ticking = true; requestAnimationFrame(update); }
+    }, { passive: true });
+  }
   function run() {
-    [filters, search, clock, display, carousels, reveal].forEach(function (fn) {
+    [filters, search, clock, display, carousels, reveal, stickyBar].forEach(function (fn) {
       try { fn(); } catch (e) { console.warn('[TIC site]', e); } // one failure, not six
     });
   }
