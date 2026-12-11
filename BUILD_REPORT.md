@@ -402,3 +402,50 @@ mega-menu or mobile-sheet markup in output. No VM screenshots —
 real-browser QA must confirm: 360/443px logo size and capsule scroll,
 fade and snap, current-button reveal, More panel position and touch
 close behaviour, watermark recognisable but quiet, desktop bar.
+
+## Phone capsule rebuilt — Dec 10, 2026 (after e8d3221)
+
+QA verdict on the scrollable capsule: annoying and broken (only Prayer
+and a fade-clipped Donate visible, truncated "ograms" at rest).
+Horizontal nav scroll is deleted entirely — CSS, snap, fade, spacer
+and the JS reveal code.
+
+- Desktop/tablet (768px+): one row as before, logo + Prayer / Donate /
+  Free Qur'an / Programs / Events capsule + More; 768-991px compacted
+  (50px logo, 13px labels) to fit honestly.
+- Phone (<=767px): one integrated sticky glass bar, two rows, utility
+  strip removed (countdown is in the hero and in Prayer). Row 1: 48px
+  stacked logo + More. Row 2: full-width capsule, all five buttons
+  visible at once, 42px targets, sharing the row by label. Full
+  "Free Qur'an" at 443px; under 420px it shortens to "Qur'an"
+  (aria-label keeps the full name), so 360px keeps breathing room.
+  Total sticky height 113px; anchors get scroll-padding-top.
+- Active vs Donate is unambiguous: the sliding indicator is now a
+  filled deep-green glossy pill with a cream label (JS marks the pill
+  it is under; no-JS fallback paints the same fill), and Donate is a
+  normal pill with a lime dot and ring, never solid. Donate is in the
+  indicator system, so on Donations it takes the green fill itself.
+  More also takes the green fill when a More page is current.
+- Glass strengthened day and night: the navbar is translucent with
+  blur/saturate throughout (80% cream by day, 76% chrome + faint stars
+  on dark), not flat solid; capsule and More get a brighter sheen,
+  white hairline plus a green outer hairline, deeper shadow and inset
+  highlights. Scrolling only deepens the shadow. No-blur and
+  reduced-transparency fallbacks cover navbar, capsule and More.
+- Watermark: one large TIC mark, deliberate now — hero 10% dark /
+  7.5% day (was 4.5/3.5), gentler centre mask, pulled in from the
+  edge; footer 7% (was 2.5%), raised into view. Still above the
+  gradient and below content, shiny stars untouched.
+- More panel: 252px (was 300), sans 16px main links at 44px, 40px
+  rest — a small glass menu, not a serif slab.
+
+Verification: rebuild 48+404+20; npm test 20/20; checker 69 HTML,
+2,204 internal refs, zero broken/unversioned/duplicate/missing/
+unlabelled; JS syntax clean; secret scan clean; no nav overflow-x,
+snap or fade left in output (table-wrap scroll only). Label-width
+estimate at 13px leaves roughly 13px padding per button at 360px and
+22px at 443px. No VM screenshots — real-browser QA must confirm:
+360/443px two-row fit and sticky height, glass blur over hero/posters
+day and night, indicator slide and cream-on-green, Donate dot/ring,
+watermark recognisable but quiet, More panel size/position, 768px
+one-row fit, desktop.

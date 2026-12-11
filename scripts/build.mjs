@@ -132,15 +132,15 @@ const navState = (route, target) => {
   if (r === t) return ' is-current" aria-current="page';
   return t && r.startsWith(t + '/') ? ' is-current" aria-current="true' : '';
 };
-const navPill = (route, target, label, cls = '') =>
-  `<a class="nav-link${cls}${navState(route, target)}" data-nav-pill href="${url(route, target)}">${label}</a>`;
+const navPill = (route, target, label, cls = '', attrs = '') =>
+  `<a class="nav-link${cls}${navState(route, target)}" data-nav-pill${attrs} href="${url(route, target)}">${label}</a>`;
 
 /* Exact top bar (user, Dec 10 2026): Prayer, Donate, Free Qur'an,
    Programs and Events as buttons at logo level, plus ONE dropdown
    category, More, holding About / Announcements / Volunteer first and
    the rest below so nothing is lost. No hamburger, no mega-menus.
-   On phones the capsule itself scrolls sideways; no named button is
-   ever hidden and the logo never gives up its size. */
+   On phones the bar is two honest rows (logo + More, then the full
+   capsule): all five buttons visible at once, never scrolled or cut. */
 const MORE_ROUTES = ['about','announcements','volunteer','contact','khutbahs','live-stream','search'];
 const moreLink = (route, target, label, cls = '') =>
   `<a class="nav-more__link${cls}${navState(route, target)}" href="${url(route, target)}">${label}</a>`;
@@ -155,7 +155,7 @@ function header(route) {
 </div></div>
 <nav class="navbar" aria-label="Primary"><div class="navbar-content container">
 <a class="brand" href="${url(route)}" aria-label="${esc(site.name)} — home"><img class="brand__logo brand__logo--colour" src="${ASSETS.logo}" alt="${esc(site.name)}" width="220" height="48"><img class="brand__logo brand__logo--white" src="${ASSETS.logoWhite}" alt="" aria-hidden="true" width="220" height="48"></a>
-<div class="nav-quick" data-nav-capsule role="group" aria-label="Main pages"><span class="nav-liquid" data-nav-liquid aria-hidden="true"></span>${navPill(route, 'prayer', 'Prayer')}<a class="button button--donate${navState(route, 'donations')}" data-nav-item href="${url(route, 'donations')}">Donate</a>${navPill(route, 'order-free-quran', "Free Qur'an")}${navPill(route, 'programs', 'Programs')}${navPill(route, 'events', 'Events')}</div>
+<div class="nav-quick" data-nav-capsule role="group" aria-label="Main pages"><span class="nav-liquid" data-nav-liquid aria-hidden="true"></span>${navPill(route, 'prayer', 'Prayer')}${navPill(route, 'donations', 'Donate', ' nav-donate')}${navPill(route, 'order-free-quran', `<span class="nav-label--full">Free Qur'an</span><span class="nav-label--short" aria-hidden="true">Qur'an</span>`, '', ` aria-label="Free Qur'an"`)}${navPill(route, 'programs', 'Programs')}${navPill(route, 'events', 'Events')}</div>
 <div class="nav-more" data-nav-more>
 <button class="nav-more__button${moreCurrent ? ' is-current' : ''}" type="button" data-nav-more-button aria-expanded="false" aria-haspopup="true" aria-controls="nav-more-panel">More<span class="nav-more__chevron" aria-hidden="true"></span></button>
 <div class="nav-panel nav-more__panel" id="nav-more-panel" data-nav-more-panel hidden>
@@ -212,8 +212,8 @@ ${bulletinForm('footer-bulletin-email', 'Email address')}</div>` : `<div><p clas
 </div></footer>`;
 }
 
-/* No bottom sticky bar any more: the sticky top capsule (Prayer /
-   Programs / Donate + menu) is always there, so a second bar was clutter. */
+/* No bottom sticky bar any more: the sticky top capsule is always
+   there, so a second bar was clutter. */
 function layout(route, { title, description, body, bare = false, notFound = false, bodyClass = '', bulletin = true, sticky = false }) {
   const canonical = LAUNCH ? SITE_URL + '/' + (cleanRoute(route) ? cleanRoute(route) + '/' : '') : '';
   const org = { '@context': 'https://schema.org', '@type': 'Organization', name: site.name, description: site.description,

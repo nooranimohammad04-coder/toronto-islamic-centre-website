@@ -5,11 +5,9 @@
  * the rest below). No hamburger, no mega-menus, no links built at
  * runtime: markup is static from the generator, site.css owns design.
  *
- * On phones the capsule scrolls sideways inside its own box, so every
- * named button is present without shrinking the logo or overflowing the
- * page. The current button is scrolled into view on load. The liquid
- * indicator lives INSIDE the capsule, so it scrolls and clips with the
- * buttons it points at.
+ * On phones the bar is two rows (logo + More, then the full capsule),
+ * so all five buttons are visible at once: nothing scrolls sideways,
+ * nothing is truncated. The liquid indicator lives inside the capsule.
  *
  * More works by touch and click everywhere, opens on hover only where
  * hover is real, and closes on outside tap, Escape (focus back to the
@@ -23,14 +21,16 @@
     var $$ = function (s, r) { return Array.prototype.slice.call((r || nav).querySelectorAll(s)); };
     var still = matchMedia('(prefers-reduced-motion: reduce)');
 
-    /* ---- Header: solid at the top, glass once the page moves. ---- */
+    /* ---- Header: glass throughout, deeper shadow once it moves. ---- */
     function onScroll() { nav.classList.toggle('is-scrolled', window.scrollY > 24); }
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
 
-    /* ---- Liquid indicator inside the capsule. Donate is solid lime
-       and is not a pill. No active pill (home, More pages) = hidden
-       until hover/focus. Reduced motion: CSS kills the transition. ---- */
+    /* ---- Liquid indicator inside the capsule. All five buttons are
+       pills, Donate included (lime dot + ring, never a solid fill, so
+       the filled green indicator can only mean current/hovered). No
+       active pill (home, More pages) = hidden until hover/focus.
+       Reduced motion: CSS kills the transition. ---- */
     var capsule = nav.querySelector('[data-nav-capsule]');
     var liquid = nav.querySelector('[data-nav-liquid]');
     var pills = $$('[data-nav-pill]');
@@ -40,6 +40,7 @@
         return pills.filter(function (e) { return e.classList.contains('is-current'); })[0] || null;
       };
       var place = function (el, instant) {
+        pills.forEach(function (e) { e.classList.toggle('is-liquid-target', e === el); });
         if (!el) { liquid.classList.remove('is-on'); return; }
         if (instant) liquid.style.transition = 'none';
         liquid.style.width = el.offsetWidth + 'px';
@@ -49,30 +50,19 @@
         if (instant) requestAnimationFrame(function () { liquid.style.transition = ''; });
       };
       var reset = function () { place(home(), false); };
-      /* A current button scrolled out of sight may as well not be in
-         the bar: bring it in, without scrolling the page itself. */
-      var reveal = function () {
-        var el = capsule.querySelector('.is-current');
-        if (!el || capsule.scrollWidth <= capsule.clientWidth) return;
-        var left = el.offsetLeft - 8;
-        var right = el.offsetLeft + el.offsetWidth + 32; /* clear of the fade */
-        if (left < capsule.scrollLeft) capsule.scrollLeft = Math.max(0, left);
-        else if (right > capsule.scrollLeft + capsule.clientWidth)
-          capsule.scrollLeft = right - capsule.clientWidth;
-      };
       pills.forEach(function (e) {
         e.addEventListener('mouseenter', function () { place(e, false); });
         e.addEventListener('focus', function () { place(e, false); });
         e.addEventListener('click', function () { place(e, false); });
       });
-      $$('.nav-quick .button,[data-nav-more-button]').forEach(function (e) {
+      $$('[data-nav-more-button]').forEach(function (e) {
         e.addEventListener('mouseenter', reset); e.addEventListener('focus', reset);
       });
       capsule.addEventListener('mouseleave', reset);
       nav.addEventListener('focusout', function (e) {
         if (!nav.contains(e.relatedTarget)) reset();
       });
-      var settle = function () { reveal(); place(home(), true); };
+      var settle = function () { place(home(), true); };
       window.addEventListener('resize', settle);
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(settle);
       settle();

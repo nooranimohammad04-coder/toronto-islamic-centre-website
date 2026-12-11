@@ -40,7 +40,8 @@
   --gutter:32px; --section:64px; --header-h:72px;
 }
 *,*::before,*::after{box-sizing:border-box}
-html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;
+  scroll-padding-top:calc(var(--header-h) + 14px)}
 body{margin:0;background:var(--cream-50);color:var(--ink);
   font:400 17px/1.5 var(--sans);overflow-x:hidden;
   text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased}
@@ -216,14 +217,19 @@ ul.fact-list{list-style:none;padding:0}
   gap:4px 18px;color:var(--cream-muted);text-align:right}
 .top-bar a{color:var(--cream-100);text-decoration:none}
 .top-bar a:hover{color:var(--green-300);text-decoration:underline}
-/* Solid cream at the top so the real logo reads; glass chrome on scroll */
-.navbar{position:sticky;top:0;z-index:100;background:var(--cream-50);
-  border-bottom:1px solid var(--ink-10);will-change:background-color;
-  transition:background-color 200ms var(--ease-out),box-shadow 200ms var(--ease-out)}
-.navbar.is-scrolled{background-color:var(--glass-light);background-image:var(--glass-sheen);
+/* Glass chrome throughout, not only on scroll: translucent enough that
+   the hero and posters visibly blur under it, opaque enough that the
+   real logo and labels always read. Scrolling only deepens the shadow. */
+.navbar{position:sticky;top:0;z-index:100;
+  background-color:rgba(251,248,241,.80);
+  background-image:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.08) 58%,rgba(228,240,220,.18));
   -webkit-backdrop-filter:var(--glass-blur-chrome);backdrop-filter:var(--glass-blur-chrome);
-  border-bottom-color:var(--glass-border-l);
-  box-shadow:0 10px 32px rgba(15,42,25,.14),inset 0 1px 0 rgba(255,255,255,.65)}
+  border-bottom:1px solid rgba(255,255,255,.72);
+  box-shadow:0 1px 0 rgba(31,68,41,.07),inset 0 1px 0 rgba(255,255,255,.80);
+  transition:box-shadow 200ms var(--ease-out)}
+.navbar.is-scrolled{
+  box-shadow:0 14px 38px rgba(15,42,25,.18),0 2px 10px rgba(15,42,25,.08),
+  inset 0 1px 0 rgba(255,255,255,.85)}
 .navbar-content{width:min(1200px,100% - (var(--gutter) * 2));margin-inline:auto;
   min-height:var(--header-h);display:flex;align-items:center;gap:14px}
 .brand{display:inline-flex;align-items:center;gap:12px;min-height:44px;min-width:0;
@@ -236,49 +242,60 @@ ul.fact-list{list-style:none;padding:0}
 .brand img.brand__logo,.brand__logo{height:58px;width:auto;max-width:220px;
   object-fit:contain;flex:none}
 .brand__logo--white{display:none}
-/* Exact top bar at logo level: Prayer, Donate, Free Qur'an, Programs,
-   Events in one liquid-glass capsule (sliding glass indicator moved by
-   tic-nav.js, CSS active pill is the no-JS fallback, Donate solid lime),
-   plus More, the one dropdown. On phones the capsule scrolls sideways
-   inside its own box; the page and the logo never give. */
+/* Exact top bar: Prayer, Donate, Free Qur'an, Programs, Events in one
+   liquid-glass capsule, plus More, the one dropdown. Same row as the
+   logo wherever that honestly fits; on phones the capsule takes its
+   own full-width row. It never scrolls sideways and never truncates.
+   The filled deep-green indicator means current/hovered and nothing
+   else: Donate is a lime dot and ring, never a solid fill. */
+.nav-quick,.nav-more__button{
+  background-color:rgba(255,255,255,.36);
+  background-image:linear-gradient(135deg,rgba(255,255,255,.82),rgba(255,255,255,.30) 44%,rgba(205,228,192,.42) 100%);
+  -webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
+  border:1px solid rgba(255,255,255,.92);
+  box-shadow:0 0 0 1px rgba(31,68,41,.09),0 10px 28px rgba(15,42,25,.16),
+  inset 0 1px 0 rgba(255,255,255,.98),inset 0 -1px 0 rgba(31,68,41,.10),
+  inset 1px 0 0 rgba(255,255,255,.55)}
 .nav-quick{position:relative;display:flex;align-items:center;gap:1px;margin-left:auto;
-  min-width:0;
-  padding:3px;border-radius:var(--radius-pill);
-  background-color:rgba(255,255,255,.52);background-image:var(--glass-sheen);
-  border:1px solid rgba(255,255,255,.75);
-  box-shadow:0 6px 22px rgba(15,42,25,.12),inset 0 1px 0 rgba(255,255,255,.85),
-  inset 0 -1px 0 rgba(15,42,25,.06)}
-.nav-quick{-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
-  scrollbar-width:none}
-.nav-quick::-webkit-scrollbar{display:none}
+  min-width:0;padding:3px;border-radius:var(--radius-pill)}
 .nav-quick>*{flex:none}
 .nav-quick :focus-visible{outline-offset:-2px}
 .nav-liquid{position:absolute;left:0;top:0;z-index:1;width:0;height:44px;
   border-radius:var(--radius-pill);pointer-events:none;opacity:0;
-  background-color:rgba(228,240,220,.92);
-  background-image:linear-gradient(135deg,rgba(255,255,255,.75),rgba(255,255,255,0) 48%);
-  border:1px solid rgba(255,255,255,.9);
-  box-shadow:0 4px 14px rgba(15,42,25,.14),inset 0 1px 0 rgba(255,255,255,.95),
-  inset 0 -1px 0 rgba(15,42,25,.08);
-  transition:transform 430ms cubic-bezier(.22,1.18,.36,1),
-  width 430ms cubic-bezier(.22,1.18,.36,1),opacity 180ms var(--ease-out)}
+  background-color:var(--deep);
+  background-image:linear-gradient(140deg,rgba(255,255,255,.24),rgba(255,255,255,.04) 46%,rgba(0,0,0,.10)),
+  linear-gradient(180deg,#326a42,#1f4429);
+  border:1px solid rgba(255,255,255,.55);
+  box-shadow:0 6px 18px rgba(15,42,25,.30),inset 0 1px 0 rgba(255,255,255,.55),
+  inset 0 -1px 0 rgba(0,0,0,.22);
+  transition:transform 380ms cubic-bezier(.22,1.18,.36,1),
+  width 380ms cubic-bezier(.22,1.18,.36,1),opacity 180ms var(--ease-out)}
 .nav-liquid.is-on{opacity:1}
 .nav-link{position:relative;z-index:2;
   display:inline-flex;align-items:center;justify-content:center;
   min-height:44px;padding:10px 13px;color:var(--ink);font-size:.9375rem;font-weight:500;
   text-decoration:none;white-space:nowrap;border-radius:var(--radius-pill);
-  transition:color 150ms var(--ease-out),transform 180ms var(--ease-out)}
+  transition:color 220ms var(--ease-out),transform 180ms var(--ease-out)}
 .nav-link:hover{color:var(--deep)}
-.navbar:not(.has-liquid) .nav-link:hover{background:var(--green-50)}
+.navbar:not(.has-liquid) .nav-link:hover{background:rgba(228,240,220,.85)}
 .nav-link:active{transform:scale(.96);transition-duration:75ms;
   transition-timing-function:var(--ease-press)}
-.nav-link.is-current{color:var(--deep);font-weight:600}
-.navbar:not(.has-liquid) .nav-link.is-current{background:var(--green-50);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.9)}
-.nav-quick .button{position:relative;z-index:2;margin-inline:3px;
-  min-height:44px;padding:10px 20px}
-.nav-quick .button.is-current{
-  box-shadow:0 0 0 2px var(--cream-50),0 0 0 4px var(--mid)}
+.nav-link.is-current{font-weight:600}
+/* Cream only on the pill the deep-green indicator is actually under
+   (tic-nav.js marks it); the no-JS fallback paints the same fill. */
+.nav-link.is-liquid-target{color:var(--cream-100)}
+.navbar:not(.has-liquid) .nav-link.is-current{color:var(--cream-100);
+  background-image:linear-gradient(140deg,rgba(255,255,255,.30),rgba(255,255,255,.04) 46%),
+  linear-gradient(180deg,#326a42,#1f4429);
+  box-shadow:0 6px 18px rgba(15,42,25,.28),inset 0 1px 0 rgba(255,255,255,.50)}
+/* Donate: lime dot + ring + deep label. Recognisable at a glance, but
+   it can never be mistaken for the filled current page. */
+.nav-donate{gap:6px;font-weight:600;color:var(--deep);
+  box-shadow:inset 0 0 0 1.5px rgba(92,171,59,.72)}
+.nav-donate::before{content:"";width:7px;height:7px;flex:none;border-radius:50%;
+  background:var(--brand);box-shadow:0 0 0 3px rgba(92,171,59,.22)}
+.nav-donate.is-liquid-target{color:var(--cream-100)}
+.nav-label--short{display:none}
 .nav-group{position:static}
 /* Mega menu: light glass panel under the header. Layout only —
    tic-nav.js injects open/close states and timing. */
@@ -307,44 +324,41 @@ ul.fact-list{list-style:none;padding:0}
 .nav-more{position:relative;flex:none}
 .nav-more__button{display:inline-flex;align-items:center;justify-content:center;gap:7px;
   min-height:46px;padding:10px 17px;border-radius:var(--radius-pill);
-  border:1px solid rgba(255,255,255,.75);color:var(--ink);
-  font-size:.9375rem;font-weight:600;white-space:nowrap;
-  background-color:rgba(255,255,255,.52);background-image:var(--glass-sheen);
-  -webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
-  box-shadow:0 6px 22px rgba(15,42,25,.12),inset 0 1px 0 rgba(255,255,255,.85),
-  inset 0 -1px 0 rgba(15,42,25,.06);
+  color:var(--ink);font-size:.9375rem;font-weight:600;white-space:nowrap;
   transition:transform 180ms var(--ease-out),color 150ms var(--ease-out)}
 .nav-more__button:hover{color:var(--deep)}
 .nav-more__button:active{transform:scale(.96);transition-duration:75ms;
   transition-timing-function:var(--ease-press)}
-.nav-more__button.is-current{color:var(--deep);
-  box-shadow:0 6px 22px rgba(15,42,25,.12),inset 0 0 0 2px var(--green-50),
-  inset 0 1px 0 rgba(255,255,255,.85)}
+.nav-more__button.is-current{color:var(--cream-100);border-color:rgba(255,255,255,.55);
+  background-color:var(--deep);
+  background-image:linear-gradient(140deg,rgba(255,255,255,.24),rgba(255,255,255,.04) 46%,rgba(0,0,0,.10)),
+  linear-gradient(180deg,#326a42,#1f4429);
+  box-shadow:0 6px 18px rgba(15,42,25,.30),inset 0 1px 0 rgba(255,255,255,.55)}
 .nav-more__chevron{width:8px;height:8px;flex:none;margin-top:-3px;
   border-right:2px solid currentColor;border-bottom:2px solid currentColor;
   transform:rotate(45deg);transition:transform 260ms cubic-bezier(.22,1.18,.36,1)}
 .nav-more__button[aria-expanded="true"] .nav-more__chevron{
   transform:rotate(225deg) translate(-2px,-2px)}
 .nav-more__panel{left:auto;right:0;top:calc(100% + 10px);
-  width:min(300px,calc(100vw - 16px));padding:10px;
+  width:min(252px,calc(100vw - 16px));padding:7px;border-radius:20px;
   transform-origin:top right;opacity:0;transform:translateY(-6px) scale(.97);
   transition:opacity 180ms var(--ease-out),
   transform 320ms cubic-bezier(.22,1.18,.36,1)}
 .nav-more__panel.is-open{opacity:1;transform:none}
 .nav-more__main,.nav-more__rest{display:flex;flex-direction:column}
 .nav-more__panel .nav-more__link{display:flex;align-items:center;
-  padding:8px 14px;border-radius:14px;text-decoration:none;
+  padding:6px 12px;border-radius:13px;text-decoration:none;
   transition:background-color 150ms var(--ease-out),color 150ms var(--ease-out)}
-.nav-more__main .nav-more__link{min-height:52px;font-family:var(--serif);
-  font-size:1.1875rem;font-weight:600}
+.nav-more__main .nav-more__link{min-height:44px;font-size:1rem;font-weight:600;
+  letter-spacing:-.01em}
 .nav-more__panel .nav-more__link:hover{background:var(--green-50);
   color:var(--deep);text-decoration:none}
 .nav-more__panel .nav-more__link.is-current{background:var(--green-50);color:var(--deep)}
-.nav-more__rest{margin-top:8px;padding-top:8px;border-top:1px solid var(--ink-10)}
-.nav-more__rest .nav-more__link{min-height:44px;font-size:.9375rem;font-weight:500}
-.nav-more__phone{margin:8px 0 2px;text-align:center}
+.nav-more__rest{margin-top:6px;padding-top:6px;border-top:1px solid var(--ink-10)}
+.nav-more__rest .nav-more__link{min-height:40px;font-size:.90625rem;font-weight:500}
+.nav-more__phone{margin:4px 0 1px;text-align:center}
 .nav-more__panel .nav-more__phone a{display:inline-flex;align-items:center;
-  min-height:44px;padding:6px 14px;color:var(--deep);font-weight:600}
+  min-height:40px;padding:4px 12px;color:var(--deep);font-weight:600;font-size:.90625rem}
 /* Sticky mobile action bar (<=767 only; parent adds body.has-sticky-bar) */
 .sticky-bar{display:none}
 
@@ -362,11 +376,11 @@ ul.fact-list{list-style:none;padding:0}
    mark, cropped by the right edge and masked down behind the headline —
    never a tiled windowpane. */
 .hero-sky__lattice{z-index:1;background-image:var(--tic-mark);
-  background-size:clamp(380px,58vw,600px) auto;background-repeat:no-repeat;
-  background-position:right -80px center;
-  filter:brightness(0) invert(1);opacity:.045;
-  -webkit-mask-image:radial-gradient(ellipse 74% 60% at 50% 36%,rgba(0,0,0,.25) 0 46%,#000 80%);
-  mask-image:radial-gradient(ellipse 74% 60% at 50% 36%,rgba(0,0,0,.25) 0 46%,#000 80%)}
+  background-size:clamp(340px,52vw,560px) auto;background-repeat:no-repeat;
+  background-position:right -46px top 40%;
+  filter:brightness(0) invert(1);opacity:.10;
+  -webkit-mask-image:radial-gradient(ellipse 74% 60% at 50% 36%,rgba(0,0,0,.45) 0 46%,#000 80%);
+  mask-image:radial-gradient(ellipse 74% 60% at 50% 36%,rgba(0,0,0,.45) 0 46%,#000 80%)}
 /* Stars fade to almost nothing behind the Basmala/headline/lead, so no
    star speckles a letterform; full starfield at the edges and corners. */
 .hero-sky__stars{z-index:1;opacity:0;transition:opacity 2000ms var(--ease-out);
@@ -881,9 +895,9 @@ fieldset.field>legend+*{clear:both}
   background-color:var(--green-900);color:var(--cream-100);padding:60px 0 30px}
 .footer::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
   background-image:var(--tic-mark);
-  background-size:clamp(340px,42vw,520px) auto;background-repeat:no-repeat;
-  background-position:right -90px bottom -130px;
-  filter:brightness(0) invert(1);opacity:.025}
+  background-size:clamp(320px,40vw,480px) auto;background-repeat:no-repeat;
+  background-position:right -58px bottom -84px;
+  filter:brightness(0) invert(1);opacity:.07}
 .footer>.container{position:relative;z-index:1}
 .footer__grid{display:grid;
   grid-template-columns:minmax(0,1.6fr) repeat(3,minmax(140px,.7fr));gap:40px}
@@ -981,14 +995,16 @@ section.display-page{min-height:100svh}
 @media (max-width:1150px){
   .navbar-content{gap:10px}
   .nav-link{padding-inline:11px;font-size:.875rem}
-  .nav-quick .button{padding-inline:16px}
   .top-bar__contact{font-size:.8125rem}
 }
 @media (max-width:991px){
   :root{--section:52px}
-  .navbar-content{gap:8px}
-  .nav-quick{flex:1 1 auto;overflow-x:auto;overflow-y:hidden;
-    -webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+  /* Tablet: still one row, compacted to fit 768px with room to spare
+     (50px logo + five buttons + More), nothing scrolled or hidden. */
+  .navbar-content{width:calc(100% - 32px);gap:8px}
+  .brand img.brand__logo,.brand__logo{height:50px;max-width:148px}
+  .nav-link{padding:8px 9px;font-size:.8125rem;font-weight:600}
+  .nav-more__button{min-height:44px;padding:8px 13px;font-size:.8125rem}
   .explore-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
   .card-grid--3,.steps,.checkbox-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 22px}
@@ -1000,28 +1016,25 @@ section.display-page{min-height:100svh}
   .display-grid>*:first-child{grid-column:1/-1}
 }
 @media (max-width:767px){
-  :root{--gutter:24px;--section:44px;--header-h:68px}
-  /* Phone: logo first and never tiny (58px stacked lockup, up from the
-     cramped 48px), More always fixed at the right, and the capsule
-     between them scrolls sideways with snap and a fade edge. All five
-     named buttons are in the top bar at 360px and 443px alike; none is
-     hidden, the page itself cannot overflow, and the current button is
-     scrolled into view on load (tic-nav.js). */
-  .navbar-content{width:calc(100% - 16px);gap:6px}
-  .brand{flex:none}
-  .brand img.brand__logo,.brand__logo{height:58px;max-width:168px}
-  .nav-quick{gap:0;padding:2px;scroll-snap-type:x proximity;
-    scroll-padding-inline:4px;
-    -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);
-    mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
-  .nav-quick .nav-link,.nav-quick .button{scroll-snap-align:start}
-  /* End spacer so the fade never eats Events once scrolled to the end */
-  .nav-quick::after{content:"";flex:0 0 26px}
-  .nav-quick .nav-link{min-height:40px;padding:8px 9px;font-size:.8125rem;
-    font-weight:600}
-  .nav-quick .button{min-height:40px;margin-inline:2px;padding:8px 13px;
-    font-size:.8125rem}
-  .nav-more__button{min-height:44px;padding:8px 12px;gap:6px;font-size:.8125rem}
+  :root{--gutter:24px;--section:44px;--header-h:113px}
+  /* Phone: one integrated glass bar, two rows, utility strip gone (its
+     countdown is in the hero and one tap away in Prayer). Row 1 is the
+     48px stacked logo and More; row 2 is the capsule at full width with
+     ALL five buttons visible at once. No sideways scroll, no fade, no
+     truncation at 360px or 443px: the buttons share the row by their
+     labels, and only Free Qur'an shortens to Qur'an under 420px. */
+  .top-bar{display:none}
+  .navbar-content{width:calc(100% - 16px);min-height:0;
+    display:grid;grid-template-columns:minmax(0,1fr) auto;
+    grid-template-areas:"brand more" "nav nav";
+    column-gap:10px;row-gap:4px;padding:5px 0 6px}
+  .brand{grid-area:brand;justify-self:start}
+  .brand img.brand__logo,.brand__logo{height:48px;max-width:168px}
+  .nav-more{grid-area:more;justify-self:end}
+  .nav-more__button{min-height:42px;padding:8px 15px;gap:6px;font-size:.84375rem}
+  .nav-quick{grid-area:nav;width:100%;margin-left:0;gap:1px;padding:3px}
+  .nav-quick .nav-link{flex:1 1 auto;min-width:0;min-height:42px;
+    padding:8px 6px;font-size:.8125rem;font-weight:600;letter-spacing:-.01em}
   .section--home{padding:32px 0}
   .home-program{gap:14px;padding:10px 12px 10px 10px}
   .home-program__media{width:88px;height:88px}
@@ -1046,8 +1059,6 @@ section.display-page{min-height:100svh}
   .loan-inner{padding:22px 20px}
   .announcement-strip{padding:32px 0 18px}
   .announcement-slide{padding:20px}
-  .top-bar__inner{justify-content:center;text-align:center}
-  .top-bar__contact{display:none}
   .display-grid{grid-template-columns:minmax(0,1fr)}
   .display-grid>*:first-child{grid-column:auto}
   /* Sticky Prayer · Donate · Directions bar */
@@ -1072,6 +1083,15 @@ section.display-page{min-height:100svh}
   html{scroll-padding-bottom:84px}
   section,article,aside{scroll-margin-bottom:84px}
 }
+@media (min-width:480px) and (max-width:767px){
+  .nav-quick .nav-link{font-size:.875rem}
+}
+@media (max-width:419px){
+  /* 360px: Qur'an, not Free Qur'an (aria-label keeps the full name), so
+     all five buttons keep breathing room instead of squeezing. */
+  .nav-label--full{display:none}
+  .nav-label--short{display:inline}
+}
 @media (max-width:479px){
   :root{--gutter:16px}
   .checkbox-grid,.footer__grid{grid-template-columns:minmax(0,1fr)}
@@ -1085,7 +1105,6 @@ section.display-page{min-height:100svh}
   .bulletin-form .field,.search-form .field,
   .bulletin-form>input,.search-form>input{flex:none;width:100%}
   .bulletin-form .button,.search-form .button{width:100%}
-  /* 360-479px: 48px stacked logo (max 180px) + 44px toggle fit the 16px gutters */
   .fact-list>div,.fact-list li{grid-template-columns:minmax(0,1fr);gap:2px}
   .prayer-table{min-width:276px}
   .prayer-table th,.prayer-table td{padding:11px 10px}
@@ -1099,7 +1118,7 @@ section.display-page{min-height:100svh}
 
 /* ---------- Glass fallbacks: opaque, same contrast ---------- */
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
-  .navbar.is-scrolled,.nav-panel,.nav-mobile,[data-nav-mobile],.filter-bar,
+  .navbar,.nav-quick,.nav-more__button,.nav-panel,.nav-mobile,[data-nav-mobile],.filter-bar,
   .date-chip,.sticky-bar{background-color:rgba(251,248,241,.94);background-image:none}
   .hero-prayer,.prayer-card,.announcement-slide,.loan-inner,.breadcrumbs,
   .photo-caption,.play-chip,.carousel-btn,.button--glass,.social-chip,
@@ -1107,7 +1126,7 @@ section.display-page{min-height:100svh}
   .display-controls .icon-button{background-color:rgba(15,42,25,.92);background-image:none}
 }
 @media (prefers-reduced-transparency:reduce){
-  .navbar.is-scrolled,.nav-panel,.nav-mobile,[data-nav-mobile],.filter-bar,
+  .navbar,.nav-quick,.nav-more__button,.nav-panel,.nav-mobile,[data-nav-mobile],.filter-bar,
   .date-chip,.sticky-bar{background-color:rgba(251,248,241,.94);background-image:none;
     -webkit-backdrop-filter:none;backdrop-filter:none}
   .hero-prayer,.prayer-card,.announcement-slide,.loan-inner,.breadcrumbs,
@@ -1337,14 +1356,17 @@ html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .top-bar{
 html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .top-bar__contact{
   color:var(--cream-muted)}
 html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .navbar{
-  background-color:var(--t-chrome);border-bottom-color:var(--t-line);
-  background-image:var(--stars-faint);background-size:var(--stars-faint-size);
-  background-position:var(--stars-faint-pos)}
+  background-color:var(--t-chrome);
+  background-color:color-mix(in srgb,var(--t-chrome) 76%,transparent);
+  border-bottom-color:rgba(247,243,234,.16);
+  background-image:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.02) 58%,rgba(92,171,59,.07)),
+  var(--stars-faint);
+  background-size:auto,var(--stars-faint-size);
+  background-position:0 0,var(--stars-faint-pos);
+  box-shadow:0 1px 0 rgba(0,0,0,.30),inset 0 1px 0 rgba(255,255,255,.16)}
 html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .navbar.is-scrolled{
-  background-color:var(--t-glass-chrome);background-image:var(--glass-sheen-dark);
-  background-size:auto;background-position:0 0;
-  border-bottom-color:var(--glass-border-d);
-  box-shadow:0 10px 32px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.14)}
+  box-shadow:0 16px 40px rgba(0,0,0,.50),0 2px 12px rgba(0,0,0,.30),
+  inset 0 1px 0 rgba(255,255,255,.20)}
 html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .brand,
 html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .brand:hover{color:var(--t-text)}
 html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-link,
@@ -1382,8 +1404,7 @@ html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-more__butto
 html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-more__button:hover,
 html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-more__button.is-current{color:var(--green-300)}
 html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-more__button.is-current{
-  box-shadow:0 6px 22px rgba(0,0,0,.34),inset 0 0 0 2px rgba(92,171,59,.45),
-  inset 0 1px 0 rgba(255,255,255,.16)}
+  color:var(--cream-100)}
 html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-more__rest{border-top-color:var(--t-line)}
 html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-more__panel .nav-more__link:hover,
 html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-more__panel .nav-more__link.is-current{
@@ -1392,21 +1413,32 @@ html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-more__panel
 
 html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-quick,
 html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-more__button{
-  background-color:rgba(247,243,234,.07);background-image:var(--glass-sheen-dark);
-  border-color:rgba(247,243,234,.16);
-  box-shadow:0 6px 22px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.16),
-  inset 0 -1px 0 rgba(0,0,0,.22)}
-html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-liquid{
-  background-color:rgba(92,171,59,.30);
-  background-image:linear-gradient(135deg,rgba(255,255,255,.28),rgba(255,255,255,0) 48%);
-  border-color:rgba(247,243,234,.24);
-  box-shadow:0 4px 16px rgba(0,0,0,.36),inset 0 1px 0 rgba(255,255,255,.30)}
-html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .navbar:not(.has-liquid) .nav-link:hover,
+  background-color:rgba(247,243,234,.08);
+  background-image:linear-gradient(135deg,rgba(255,255,255,.20),rgba(255,255,255,.05) 44%,rgba(92,171,59,.10) 100%);
+  border-color:rgba(247,243,234,.28);
+  box-shadow:0 10px 28px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.30),
+  inset 0 -1px 0 rgba(0,0,0,.30),inset 1px 0 0 rgba(255,255,255,.12)}
+/* Filled green indicator, brighter than day so it glows on dark glass;
+   cream label on top. Donate stays a lime dot and ring. */
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-liquid,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-more__button.is-current{
+  background-color:#245233;
+  background-image:linear-gradient(140deg,rgba(255,255,255,.26),rgba(255,255,255,.05) 46%,rgba(0,0,0,.12)),
+  linear-gradient(180deg,#38754a,#245233);
+  border-color:rgba(156,201,138,.58);
+  box-shadow:0 6px 20px rgba(0,0,0,.46),inset 0 1px 0 rgba(255,255,255,.45),
+  inset 0 -1px 0 rgba(0,0,0,.28)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .navbar:not(.has-liquid) .nav-link:hover{
+  background:rgba(247,243,234,.10)}
 html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .navbar:not(.has-liquid) .nav-link.is-current{
-  background:rgba(92,171,59,.30)}
-html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-link.is-current{color:var(--t-text)}
-html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-quick .button.is-current{
-  box-shadow:0 0 0 2px var(--t-chrome),0 0 0 4px var(--green-300)}
+  color:var(--cream-100);
+  background-image:linear-gradient(140deg,rgba(255,255,255,.32),rgba(255,255,255,.05) 46%),
+  linear-gradient(180deg,#38754a,#245233);
+  box-shadow:0 6px 20px rgba(0,0,0,.44),inset 0 1px 0 rgba(255,255,255,.42)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-donate{
+  color:var(--green-300);box-shadow:inset 0 0 0 1.5px rgba(92,171,59,.80)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-link.is-liquid-target{
+  color:var(--cream-100)}
 html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .home-program,
 html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .explore-tile{
   background:var(--t-surface);color:var(--t-text);border-color:var(--t-line);
@@ -1746,12 +1778,11 @@ html[data-theme=day] .section--cream{
   background-image:radial-gradient(ellipse 75% 90% at 88% -10%,rgba(247,220,143,.38),transparent 62%)}
 html[data-theme=day] .prayer-overlap{
   background:linear-gradient(180deg,#e2eff0 0,#f3efdc 46%,var(--t-warm) 100%)}
-html[data-theme=day] .navbar{background:#fdf8ec}
-html[data-theme=day] .navbar.is-scrolled,
+html[data-theme=day] .navbar{background-color:rgba(253,248,236,.80)}
 html[data-theme=day] .nav-panel,html[data-theme=day] .nav-mobile,
 html[data-theme=day] [data-nav-mobile],html[data-theme=day] .filter-bar,
 html[data-theme=day] .sticky-bar{
-  background-color:rgba(253,248,236,.76)}
+  background-color:rgba(253,248,236,.82)}
 html[data-theme=day] .card,html[data-theme=day] .program-card,
 html[data-theme=day] .event-card,html[data-theme=day] .announcement-card,
 html[data-theme=day] .video-card,html[data-theme=day] .intent-tile,
@@ -1828,7 +1859,7 @@ html[data-theme=day] .breadcrumbs [aria-current="page"]{color:var(--ink)}
 html[data-theme=day] .hero-sky{background:#a9d6e8;color:var(--ink)}
 html[data-theme=day] .hero-sky__gradient--a{
   background:linear-gradient(180deg,#a9d6e8 0%,#d3ecf2 52%,#f8ecd0 100%)}
-html[data-theme=day] .hero-sky__lattice{filter:brightness(0);opacity:.035}
+html[data-theme=day] .hero-sky__lattice{filter:brightness(0);opacity:.075}
 html[data-theme=day] .hero-sky__stars{opacity:0}
 html[data-theme=day] .hero-sky__sun{
   box-shadow:0 0 22px 7px rgba(247,220,143,.62),0 0 70px 24px rgba(247,220,143,.30)}
@@ -1871,7 +1902,9 @@ html[data-theme=day] .hero-sky .button--ghost:hover{
 
 /* Glass fallbacks per theme: opaque, same contrast, no blur */
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
-  html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .navbar.is-scrolled,
+  html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .navbar,
+  html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-quick,
+  html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-more__button,
   html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-panel,
   html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-mobile,
   html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) [data-nav-mobile],
@@ -1895,14 +1928,17 @@ html[data-theme=day] .hero-sky .button--ghost:hover{
     background-color:var(--t-glass-solid);background-image:none}
   html[data-theme=day] .hero-prayer,html[data-theme=day] .prayer-card,
   html[data-theme=day] .hero-sky .button--glass,
-  html[data-theme=day] .navbar.is-scrolled,html[data-theme=day] .nav-panel,
+  html[data-theme=day] .navbar,html[data-theme=day] .nav-quick,
+  html[data-theme=day] .nav-more__button,html[data-theme=day] .nav-panel,
   html[data-theme=day] .nav-mobile,html[data-theme=day] [data-nav-mobile],
   html[data-theme=day] .filter-bar,html[data-theme=day] .sticky-bar,
   html[data-theme=day] .breadcrumbs{
     background-color:rgba(253,250,242,.96);background-image:none}
 }
 @media (prefers-reduced-transparency:reduce){
-  html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .navbar.is-scrolled,
+  html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .navbar,
+  html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-quick,
+  html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-more__button,
   html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-panel,
   html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-mobile,
   html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) [data-nav-mobile],
@@ -1927,7 +1963,8 @@ html[data-theme=day] .hero-sky .button--ghost:hover{
     -webkit-backdrop-filter:none;backdrop-filter:none}
   html[data-theme=day] .hero-prayer,html[data-theme=day] .prayer-card,
   html[data-theme=day] .hero-sky .button--glass,
-  html[data-theme=day] .navbar.is-scrolled,html[data-theme=day] .nav-panel,
+  html[data-theme=day] .navbar,html[data-theme=day] .nav-quick,
+  html[data-theme=day] .nav-more__button,html[data-theme=day] .nav-panel,
   html[data-theme=day] .nav-mobile,html[data-theme=day] [data-nav-mobile],
   html[data-theme=day] .filter-bar,html[data-theme=day] .sticky-bar,
   html[data-theme=day] .breadcrumbs{
