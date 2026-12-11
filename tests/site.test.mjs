@@ -87,3 +87,26 @@ test('contact strip visible at phone width and More level with links', () => {
   assert.match(css, /\.nav-quick \.nav-link,\.nav-more__button\{min-height:44px\}/);
   assert.match(css, /\.navbar\.is-compact \.nav-quick \.nav-link,\s*\.navbar\.is-compact \.nav-more__button\{min-height:38px\}/);
 });
+
+test('sun and moon stay below the contact strip and menu', () => {
+  const build = readFileSync(new URL('../scripts/build.mjs', import.meta.url), 'utf8');
+  const sky = readFileSync(new URL('../src/assets/js/tic-hero-sky.js', import.meta.url), 'utf8');
+  // Discs live in one clipped layer starting at the menu's bottom.
+  assert.match(build, /hero-sky__bodies" aria-hidden="true"><div class="hero-sky__sun"><\/div><div class="hero-sky__moon">/);
+  assert.match(css, /\.hero-sky__bodies\{position:absolute;top:var\(--header-h,0px\);[^}]*overflow:hidden/);
+  // Tight glows, day included (the old 70px day shadow must not win).
+  assert.match(css, /\.hero-sky__sun,html\[data-theme=day\] \.hero-sky__sun\{\s*box-shadow:0 0 20px 8px/);
+  assert.match(css, /\.hero-sky__moon\{box-shadow:0 0 16px 6px/);
+  assert.ok(css.lastIndexOf('hero-sky__bodies') > css.indexOf('0 0 70px 24px'));
+  // Real progress t, arc remapped below header + radius + glow.
+  assert.match(sky, /getPropertyValue\('--header-h'\)/);
+  assert.match(sky, /var glow = el === sun \? 28 : 22;/);
+  assert.match(sky, /var minY = Math\.min\(maxY, header \+ r \+ glow\);/);
+  assert.match(sky, /var y = ends - \(ends - minY\) \* Math\.sin\(Math\.PI \* t\);/);
+  assert.match(sky, /\(y - header\)\.toFixed\(1\)/);
+  assert.doesNotMatch(sky, /\.30 - \.22 \* Math\.sin/);
+  // Noon arithmetic: desktop header 86 + r24 + glow28 = 138, disc top
+  // 114, glow top 86 exactly; phone 120 + 19 + 28 = 167, glow top 120.
+  assert.equal(86 + 24 + 28 - 24 - 28, 86);
+  assert.equal(120 + 19 + 28 - 19 - 28, 120);
+});

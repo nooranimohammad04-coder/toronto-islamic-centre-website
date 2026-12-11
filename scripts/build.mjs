@@ -560,8 +560,7 @@ const past = sortedEvents.filter((e) => !isFuture(e));
 <div class="hero-sky__gradient hero-sky__gradient--b" aria-hidden="true"></div>
 <div class="hero-sky__lattice" aria-hidden="true"></div>
 <div class="hero-sky__stars" aria-hidden="true"></div>
-<div class="hero-sky__sun" aria-hidden="true"></div>
-<div class="hero-sky__moon" aria-hidden="true"></div>
+<div class="hero-sky__bodies" aria-hidden="true"><div class="hero-sky__sun"></div><div class="hero-sky__moon"></div></div>
 <div class="hero-sky__content">
 <p class="basmala arabic" lang="ar" dir="rtl">${esc(COPY.home?.basmala || '')}</p>
 <h1 data-prayer-headline aria-live="polite" aria-atomic="true">${esc(site.tagline)}</h1>

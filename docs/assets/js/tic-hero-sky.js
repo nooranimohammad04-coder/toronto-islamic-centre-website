@@ -5,8 +5,8 @@
  * <section class="hero-sky" data-phase="night" data-sky="dark">
  *  <div class="hero-sky__gradient hero-sky__gradient--a"></div>
  *  <div class="hero-sky__gradient hero-sky__gradient--b"></div>
- *  <div class="hero-sky__stars"></div><div class="hero-sky__sun"></div>
- *  <div class="hero-sky__moon"></div>
+ *  <div class="hero-sky__stars"></div>
+ *  <div class="hero-sky__bodies">sun + moon, clipped below the menu</div>
  *  <div class="hero-sky__content">Basmala, H1, prayer strip, CTAs</div>
  * </section>
  *
@@ -110,11 +110,22 @@
     var r = (el.offsetWidth || 48) / 2;
     var pad = r + 14;              // disc edge stays 14px inside the hero
     var clear = r + 10;            // disc edge stays 10px off any text line
+    /* The contact strip ends where the hero begins and the floating menu
+       overlaps the hero by --header-h, so that is the header's bottom.
+       The whole arc lives below it, disc AND glow (glow allowances match
+       the box-shadows in site.css; the .hero-sky__bodies layer also clips
+       at that line, so no faint shadow tail can stain the glass menu).
+       t is untouched: still the real sunrise-to-Maghrib progress, just
+       mapped into the sky that is actually free. */
+    var header = parseFloat(getComputedStyle(document.documentElement)
+      .getPropertyValue('--header-h')) || 0;
+    var glow = el === sun ? 28 : 22;
     var minX = pad, maxX = Math.max(pad, w - pad);
-    var minY = pad, maxY = Math.max(pad, h - pad);
+    var maxY = Math.max(pad, h - pad);
+    var minY = Math.min(maxY, header + r + glow);
     var x = minX + (maxX - minX) * t;
-    var y = h * (.30 - .22 * Math.sin(Math.PI * t)); // 30% ends, 8% top
-    y = Math.max(minY, Math.min(maxY, y));
+    var ends = Math.min(maxY, Math.max(h * .30, minY + 36));
+    var y = ends - (ends - minY) * Math.sin(Math.PI * t);
     var hr = hero.getBoundingClientRect(), rects = [];
     ['.basmala', 'h1', '.lead'].forEach(function (sel) {
       var n = hero.querySelector(sel);
@@ -165,7 +176,9 @@
     }
     el.style.transition = still.matches || instant || !el._placed ? 'none'
       : 'transform 2000ms' + E + ',opacity 200ms' + E;
-    el.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) +
+    /* Discs sit in the clipped bodies layer, whose top is the header's
+       bottom, so hero coordinates shift up by that much. */
+    el.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + (y - header).toFixed(1) +
       'px,0) translate(-50%,-50%)';
     el.style.opacity = 1; el._placed = true;
   }
