@@ -33,12 +33,50 @@ test('missing Maghrib renders a dash, not a failure or a guess', () => {
   assert.equal(T.validate({ ...good, maghrib: null }), null);
   assert.equal(T.fmt(null), '—');
 });
-test('iqamah unpublished or stale = adhan-only', () => {
+const iqamah = { fajr: at(6, 30), dhuhr: at(12, 30), asr: at(14, 45),
+  maghrib: at(16, 50), isha: at(18, 30) };
+test('iqamah unpublished, partial, all-null or stale = adhan-only', () => {
   assert.equal(T.classify({ adhanToday: good, iqamahToday: null }), 'adhan-only');
-  assert.equal(T.classify({ adhanToday: good, iqamahToday: { fajr: at(6, 30) },
+  assert.equal(T.classify({ adhanToday: good, iqamahToday: iqamah,
     approvedAt: '2026-09-01', nowMs: Date.parse('2026-12-10') }), 'adhan-only');
-  assert.equal(T.classify({ adhanToday: good, iqamahToday: { fajr: at(6, 30) },
+  assert.equal(T.classify({ adhanToday: good, iqamahToday: iqamah,
     approvedAt: '2026-12-01', nowMs: Date.parse('2026-12-10') }), 'ok');
+  // All five finite or it is not published: one null, one absent, all null.
+  for (const partial of [{ ...iqamah, isha: null }, { fajr: at(6, 30) },
+      { fajr: null, dhuhr: null, asr: null, maghrib: null, isha: null }, {}]) {
+    assert.equal(T.classify({ adhanToday: good, iqamahToday: partial,
+      approvedAt: '2026-12-01', nowMs: Date.parse('2026-12-10') }), 'adhan-only');
+  }
+});
+test('only a complete valid month counts (cache + PDF label)', () => {
+  const month = {};
+  for (let d = 1; d <= 31; d++) {
+    const k = '2026-12-' + String(d).padStart(2, '0'), z = (h, m) => T.zonedEpoch(k, h, m);
+    month[k] = { fajr: z(6, 7), sunrise: z(7, 45), dhuhr: z(12, 15),
+      asr: z(14, 30), maghrib: z(16, 44), isha: z(18, 7) };
+  }
+  assert.equal(T.completeAdhanMonth(month, '2026-12'), true);
+  const missingDay = { ...month }; delete missingDay['2026-12-31'];
+  assert.equal(T.completeAdhanMonth(missingDay, '2026-12'), false);
+  assert.equal(T.completeAdhanMonth(
+    { ...month, [day]: { ...good, maghrib: null } }, '2026-12'), false);
+  assert.equal(T.completeAdhanMonth(
+    { ...month, [day]: { ...good, isha: at(16, 0) } }, '2026-12'), false); // invalid
+  // February is 28 days in 2027, not 31.
+  assert.equal(T.completeMonth({}, '2027-02', ['fajr']), false);
+});
+test('partial iqamah month: PDF falls back to adhan, never labelled iqamah', () => {
+  const choice = T.monthlyChoice({ status: 'ok', today: day,
+    adhan: { [day]: good }, iqamah: { [day]: iqamah } });
+  assert.equal(choice.iqamah, false); assert.equal(choice.partial, true);
+  assert.match(choice.rows[0].cells[1], /6:07/); // adhan Fajr, not 6:30 iqamah
+  assert.equal(T.monthlyChoice({ status: 'unavailable', today: day,
+    adhan: {}, iqamah: {} }).rows.length, 0);
+});
+test('failure retry backoff: 2 min up to a 5 min cap', () => {
+  assert.equal(T.nextRetryMs(120000), 180000);
+  assert.equal(T.nextRetryMs(270000), 300000);
+  assert.equal(T.nextRetryMs(300000), 300000);
 });
 test('both sources down = unavailable, never stale times', () => {
   assert.equal(T.classify({ adhanToday: null, iqamahToday: null }), 'unavailable');

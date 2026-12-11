@@ -90,6 +90,16 @@
     apply(false);
   }
 
+  /* Index URLs are site-root relative ("about/", and "./" for Home);
+     data-search-base ("../" from /search/) prefixes them. "./" must
+     not survive as-is or Home links back to the search page itself.
+     Absolute, scheme, fragment and parent-relative URLs pass through. */
+  function searchHref(base, href) {
+    href = String(href == null ? '' : href);
+    if (!base || /^(?:[a-z][a-z0-9+.-]*:|\/|#|\.\.\/)/i.test(href)) return href || '#';
+    var root = String(base).replace(/\/?$/, '/');
+    return root + href.replace(/^(?:\.\/)+/, '');
+  }
   function search() {
     var form = document.querySelector('form[data-search-form]');
     var box = document.querySelector('[data-search-results]');
@@ -97,18 +107,25 @@
     var input = form.querySelector('input[name=q]');
     var url = form.getAttribute('data-search-index') || box.getAttribute('data-search-index');
     if (!input || !url) return;
-    var index = null, failed = false;
+    var index = null, failed = false, loading = null;
     function load() {
-      if (index || failed) return Promise.resolve();
-      return fetch(url, { credentials: 'same-origin' }).then(function (r) {
+      if (index) return Promise.resolve();
+      if (loading) return loading;
+      /* A failed fetch is not latched: the next keystroke or submit
+         tries again, so one network blip cannot kill search. */
+      loading = fetch(url, { credentials: 'same-origin' }).then(function (r) {
         if (!r.ok) throw new Error(r.status); return r.json();
       }).then(function (j) {
         index = Array.isArray(j) ? j : (j.pages || j.items || j.entries || []);
-      }).catch(function () { failed = true; });
+        failed = false;
+      }).catch(function () { failed = true; })
+        .then(function () { loading = null; });
+      return loading;
     }
     function render(q) {
       box.textContent = '';
       var note = document.createElement('p');
+      note.className = 'search-results__note';
       if (failed) { note.textContent = 'Search could not be loaded — please use the menu instead.'; box.appendChild(note); return; }
       if (!q) { note.textContent = 'Type a word to search the site.'; box.appendChild(note); return; }
       var terms = norm(q).split(/\s+/).filter(Boolean);
@@ -123,11 +140,13 @@
         : 'Nothing matched “' + q + '”. Try a shorter word.';
       box.appendChild(note);
       var base = form.getAttribute('data-search-base') || '';
+      if (!hits.length) return;
       var list = document.createElement('ul');
+      list.className = 'search-results__list';
       hits.forEach(function (h) {
         var li = document.createElement('li'), a = document.createElement('a');
         var href = String(h.e.url || h.e.href || h.e.path || '#');
-        a.href = base && !/^(https?:|\/|\.|\#)/i.test(href) ? base + href : href;
+        a.href = searchHref(base, href);
         a.textContent = h.title || href; li.appendChild(a);
         if (h.desc) { var p = document.createElement('p'); p.textContent = h.desc; li.appendChild(p); }
         list.appendChild(li);
@@ -275,6 +294,7 @@
       try { fn(); } catch (e) { console.warn('[TIC site]', e); } // one failure, not six
     });
   }
+  window.TICSite = { _test: { searchHref: searchHref } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run);
   else run();
 })();

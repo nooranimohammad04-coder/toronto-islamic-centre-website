@@ -29,6 +29,10 @@ const config = readJSON('src/config/site.config.json', {
 });
 const LAUNCH = config.launch?.enabled === true;
 const SITE_URL = String(config.launch?.siteUrl || 'https://torontoislamiccentre.com').replace(/\/+$/, '');
+/* Blank endpoint = no backend. The build must say so above every form
+   and disable submission, not leave it to a post-submit JS message. */
+const FORMS_CONNECTED = !!String(config.forms?.endpoint || '').trim();
+const DIRECTIONS_URL = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(site.address.full);
 
 /* ---------------- helpers ---------------- */
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -49,8 +53,23 @@ const fmtDate = (v) => { const d = isoDay(v); if (!/^\d{4}-\d{2}-\d{2}$/.test(d)
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'UTC', weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }).format(new Date(Date.UTC(y, m - 1, day))); };
 const moneyLong = (v) => v >= 1e6 ? '$' + String(Math.round(v / 1e5) / 10).replace(/\.0$/, '') + ' million'
   : '$' + Number(v).toLocaleString('en-CA');
-const stripTags = (h) => h.replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<[^>]+>/g, ' ')
+/* Search text: the page's full visible wording, never truncated.
+   Scripts, styles, noscript fallbacks, skeletons/loading lines, the
+   honeypot and anything rendered hidden are dropped first, so search
+   cannot match words a visitor never sees. The hidden-element pass is
+   deliberately shallow (p/div/span, no nesting) — that is all the
+   generator emits hidden; anything nested would need a real parser. */
+const stripTags = (h) => h
+  .replace(/<!--[\s\S]*?-->/g, ' ')
+  .replace(/<(script|style|noscript)\b[\s\S]*?<\/\1>/gi, ' ')
+  .replace(/<div class="honeypot"[\s\S]*?<\/div>/g, ' ')
+  .replace(/<div class="skeleton"[^>]*>[\s\S]*?<\/div><\/div>/g, ' ')
+  .replace(/<(p|div|span)\b[^>]*\shidden(?:\s[^>]*)?>[\s\S]*?<\/\1>/g, ' ')
+  .replace(/<[^>]*(?:data-prayer-loading|data-monthly-download-status|class="loading-text")[^>]*>[\s\S]*?<\/[^>]+>/g, ' ')
+  .replace(/<[^>]+>/g, ' ')
+  .replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
   .replace(/&amp;/g, '&').replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/\s+/g, ' ').trim();
+const humanLabel = (v) => { const t = String(v ?? '').trim(); return t ? t[0].toUpperCase() + t.slice(1) : ''; };
 const safeJSON = (o) => JSON.stringify(o).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026');
 
 // Order matters: tic-theme (adhan refinement + minute re-check) registers
@@ -151,7 +170,7 @@ function header(route) {
   const moreCurrent = MORE_ROUTES.some((t) => r === t || r.startsWith(t + '/'));
   return `<header class="site-header">
 <div class="top-bar"><div class="top-bar__inner container">
-<a class="top-bar__prayer" href="${url(route, 'prayer')}"><span class="top-bar__dot" aria-hidden="true"></span><span data-prayer-loading>Loading prayer times…</span><span data-hero-next-name></span> <span data-hero-next-time></span> <span data-hero-countdown></span></a>
+<a class="top-bar__prayer" href="${url(route, 'prayer')}"><span class="top-bar__dot" aria-hidden="true"></span><span data-prayer-loading>Loading prayer times…</span><noscript>Prayer times</noscript><span data-hero-next-name></span> <span data-hero-next-time></span> <span data-hero-countdown></span></a>
 <p class="top-bar__contact">${esc(site.address.street)}, ${esc(site.address.city)} · <a href="${esc(site.phoneHref)}">${esc(site.phoneDisplay)}</a> · <a href="mailto:${esc(site.email)}">${esc(site.email)}</a> · <a href="${url(route, 'search')}">Search</a></p>
 </div></div>
 <nav class="navbar" aria-label="Primary"><div class="navbar-content container">
@@ -178,13 +197,29 @@ ${moreLink(route, 'search', 'Search')}
 
 const honeypot = () => `<div class="honeypot" aria-hidden="true"><label>Website <input type="text" name="website" autocomplete="off" tabindex="-1"></label></div>`;
 const formStatus = () => `<div class="form-status" data-form-status role="status" aria-live="polite" hidden></div>`;
+/* Above EVERY tic form. Disconnected: fields stay visible (the preview
+   should look finished and show what the centre asks for) but the
+   notice comes first, personal details are warned off, and the submit
+   button is disabled with this notice as its description. forms.js
+   keeps its own honest unconfigured path for implicit submission.
+   Contact details are plain text here on purpose: footer/green-section
+   link colours would be near-invisible on the cream notice.
+   No-JS gets its own line either way — the forms submit through JS, and
+   method="post" keeps a no-JS attempt out of the URL. */
+const formNotice = (id, { compact = false } = {}) => `${FORMS_CONNECTED ? '' : compact
+  ? `<p class="notice" id="${id}"><strong>Online signup is not connected yet</strong> — nothing entered here is sent or saved. Call ${esc(site.phoneDisplay)} or email ${esc(site.email)} instead.</p>`
+  : `<div class="notice" id="${id}"><p><strong>Online submission is not connected yet.</strong> The form is shown so you can see what the centre asks for, but nothing entered here is sent or saved and the submit button is disabled — please do not enter personal details here yet. Call ${esc(site.phoneDisplay)} or email ${esc(site.email)} instead.</p></div>`}
+<noscript><p class="notice">This form also needs JavaScript, which is off in your browser. Call ${esc(site.phoneDisplay)} or email ${esc(site.email)} instead.</p></noscript>`;
+const submitButton = (label, noticeId, cls = 'button button--primary') =>
+  `<button class="${cls}" type="submit"${FORMS_CONNECTED ? '' : ` disabled aria-describedby="${noticeId}"`}>${esc(label)}</button>`;
 
 function bulletinForm(id, placeholder) {
-  return `<form class="form bulletin-form" data-tic-form="bulletin" data-contact-email="${esc(site.email)}" data-contact-phone="${esc(site.phoneDisplay)}" novalidate>
+  return `${formNotice(id + '-notice', { compact: true })}
+<form class="form bulletin-form" method="post" data-tic-form="bulletin" data-contact-email="${esc(site.email)}" data-contact-phone="${esc(site.phoneDisplay)}" novalidate>
 <div class="field"><label class="field__label" for="${id}">Email address <span class="required-mark" aria-hidden="true">*</span></label>
 <input id="${id}" name="Email" type="email" required autocomplete="email" placeholder="${esc(placeholder)}">
 <p class="field__error" data-field-error hidden></p></div>
-${honeypot()}<button class="button button--primary" type="submit">Subscribe</button>${formStatus()}</form>`;
+${honeypot()}${submitButton('Subscribe', id + '-notice')}${formStatus()}</form>`;
 }
 
 function footer(route, { bulletin = true } = {}) {
@@ -201,8 +236,8 @@ function footer(route, { bulletin = true } = {}) {
 <li><a href="${url(route, 'about')}">About the centre</a></li><li><a href="${url(route, 'announcements')}">Announcements</a></li>
 <li><a href="${url(route, 'community-loan')}">The community loan</a></li><li><a href="${url(route, 'order-free-quran')}">Order a free Qur'an</a></li>
 <li><a href="${url(route, 'contact')}">Contact</a></li><li><a href="${url(route, 'search')}">Search</a></li></ul></nav>
-${bulletin ? `<div><p class="footer__heading">The weekly bulletin</p><p>Prayer changes, programs and announcements. One email, Thursday evening.</p>
-${bulletinForm('footer-bulletin-email', 'Email address')}</div>` : `<div><p class="footer__heading">Visit</p><p>${esc(site.address.full)}<br>Office: ${esc(site.officeHours)}</p><p><a class="text-link" href="https://www.google.com/maps/search/?api=1&query=817+Yonge+St+Toronto+ON+M4W+2G9" rel="noopener">Directions</a></p></div>`}
+${bulletin ? `<div><p class="footer__heading">The weekly bulletin</p><p>Prayer changes, programs and announcements.</p>
+${bulletinForm('footer-bulletin-email', 'Email address')}</div>` : `<div><p class="footer__heading">Visit</p><p>${esc(site.address.full)}<br>Office: ${esc(site.officeHours)}</p><p><a class="text-link" href="${esc(DIRECTIONS_URL)}" rel="noopener">Directions</a></p></div>`}
 </div>
 <div class="container footer__bottom">
 <p>Registered charity ${esc(site.charityNumber)}. Tax receipts issued for every donation.</p>
@@ -214,8 +249,31 @@ ${bulletinForm('footer-bulletin-email', 'Email address')}</div>` : `<div><p clas
 
 /* No bottom sticky bar any more: the sticky top capsule is always
    there, so a second bar was clutter. */
-function layout(route, { title, description, body, bare = false, notFound = false, bodyClass = '', bulletin = true, sticky = false }) {
-  const canonical = LAUNCH ? SITE_URL + '/' + (cleanRoute(route) ? cleanRoute(route) + '/' : '') : '';
+/* No-JS fallback, in the build because it is markup state, not design:
+   live prayer loading lines and the empty table go away (each table's
+   noscript notice stays), dead filter/download controls go away, and
+   the More panel becomes a plain wrapped row of links under a static
+   (not sticky) navbar instead of a hidden dropdown nobody can open. */
+const NOSCRIPT_STYLE = `<noscript><style>
+[data-prayer-loading],[data-prayer-skeleton],[data-hero-skeleton],[data-prayer-table],
+[data-monthly-download],[data-monthly-download-status],.filter-bar,.nav-more__button{display:none!important}
+.navbar{position:static}
+.navbar-content{display:flex;flex-wrap:wrap}
+.nav-more{position:static;flex:1 1 100%}
+.navbar .nav-more .nav-more__panel{display:flex!important;position:static;width:auto;
+opacity:1;visibility:visible;pointer-events:auto;transform:none;flex-wrap:wrap;
+align-items:center;gap:2px 10px;box-shadow:none}
+.nav-more__main,.nav-more__rest{flex-direction:row;flex-wrap:wrap}
+.nav-more__rest{margin:0;padding:0;border:0}
+.nav-more__phone{margin:0}
+</style></noscript>`;
+
+function layout(route, { title, description, body, bare = false, notFound = false, bodyClass = '', bulletin = true, sticky = false, canonicalRoute }) {
+  /* Canonical only in a launch build: the preview is noindex, and a
+     canonical to the production domain would fight that. canonicalRoute
+     lets the duplicate /events/ feed point at /programs/ at launch. */
+  const canon = cleanRoute(canonicalRoute ?? route);
+  const canonical = LAUNCH ? SITE_URL + '/' + (canon ? canon + '/' : '') : '';
   const org = { '@context': 'https://schema.org', '@type': 'Organization', name: site.name, description: site.description,
     email: site.email, telephone: site.phoneDisplay,
     address: { '@type': 'PostalAddress', streetAddress: site.address.street, addressLocality: site.address.city, addressRegion: site.address.province, postalCode: site.address.postalCode, addressCountry: 'CA' },
@@ -239,12 +297,20 @@ ${LAUNCH && !notFound ? `<link rel="canonical" href="${esc(canonical)}">` : '<me
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:site_name" content="${esc(site.name)}">
+<meta property="og:image" content="${esc(ASSETS.masjid)}">
+<meta property="og:image:alt" content="The Toronto Islamic Centre at ${esc(site.address.street)}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${esc(title)}">
+<meta name="twitter:description" content="${esc(description)}">
+<meta name="twitter:image" content="${esc(ASSETS.masjid)}">
+<meta name="theme-color" content="#1f4429">
 ${canonical && !notFound ? `<meta property="og:url" content="${esc(canonical)}">` : ''}
 <link rel="icon" href="${ASSETS.mark}" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri+Quran&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&amp;family=Noto+Naskh+Arabic:wght@400;500;600&amp;display=swap">
 <link rel="stylesheet" href="${assetUrl(route, 'assets/css/site.css')}">
+${NOSCRIPT_STYLE}
 <script>window.TIC_CONFIG = ${safeJSON(config)};</script>
 <script type="application/ld+json">${safeJSON(org)}</script>
 </head>
@@ -256,7 +322,7 @@ ${bare ? '' : header(route)}
 ${body}
 </main>
 ${bare ? '' : footer(route, { bulletin })}
-${!bare && sticky ? `<nav class="sticky-bar is-hidden" aria-label="Quick actions"><a href="${url(route,'prayer')}">${ICONS.prayer}<span>Prayer</span></a><a class="sticky-bar__donate" href="${url(route,'donations')}">${ICONS.give}<span>Donate</span></a><a href="https://www.google.com/maps/search/?api=1&query=817+Yonge+St+Toronto+ON+M4W+2G9" rel="noopener">${ICONS.visit}<span>Directions</span></a></nav>` : ''}
+${!bare && sticky ? `<nav class="sticky-bar is-hidden" aria-label="Quick actions"><a href="${url(route,'prayer')}">${ICONS.prayer}<span>Prayer</span></a><a class="sticky-bar__donate" href="${url(route,'donations')}">${ICONS.give}<span>Donate</span></a><a href="${esc(DIRECTIONS_URL)}" rel="noopener">${ICONS.visit}<span>Directions</span></a></nav>` : ''}
 ${JS_FILES.map((f) => `<script src="${assetUrl(route, 'assets/js/' + f)}" defer></script>`).join('\n')}
 </body>
 </html>
@@ -268,7 +334,8 @@ function addPage(route, title, description, body, opts = {}) {
   const file = opts.file || join(OUT, cleanRoute(route), 'index.html');
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, html);
-  if (!opts.exclude) pages.push({ route: cleanRoute(route), title, description, type: opts.type || 'Page', text: stripTags(body).slice(0, 1200) });
+  if (!opts.exclude) pages.push({ route: cleanRoute(route), title, description, type: opts.type || 'Page',
+    text: stripTags(body), inSearch: opts.search !== false, inSitemap: opts.sitemap !== false });
   return html;
 }
 
@@ -312,6 +379,8 @@ ${has(p.description) ? `<p class="card__body">${esc(pub(p.description))}</p>` : 
 <p class="card__cta"><a class="button button--card" href="${url(route, 'programs/' + p.slug)}">Program details</a></p></div></article>`;
 
 const isFuture = (e) => isoDay(e.date) >= todayTO;
+const eventKind = (e) => humanLabel(e.kind);
+const videoType = (v) => ({ khutbah: 'Khutbah', video: 'Video', recitation: 'Recitation' })[String(v.type || '').toLowerCase()] || humanLabel(v.type);
 const eventCard = (route, e) => { const d = isoDay(e.date); const [y,m,day] = d.split('-').map(Number);
   const mon = new Intl.DateTimeFormat('en-CA',{timeZone:'UTC',month:'short'}).format(new Date(Date.UTC(y,m-1,day)));
   const chip = `<p class="date-chip" aria-hidden="true"><strong>${day}</strong><span>${esc(mon)} ${y}</span></p>`;
@@ -323,7 +392,7 @@ ${chip}</div>`;
   return `<article class="card event-card" data-filter-item="${esc(slugify(e.kind))}" data-filter-category="${esc(slugify(e.kind))}" data-date="${esc(d)}">
 ${media}
 <div class="card__body-wrap">
-<p><span class="card__pill">Event${e.kind ? ' · ' + esc(e.kind) : ''}${isFuture(e) ? '' : ' · Past'}</span></p>
+<p><span class="card__pill">Event${e.kind ? ' · ' + esc(eventKind(e)) : ''}${isFuture(e) ? '' : ' · Past'}</span></p>
 <h3 class="card__title"><a href="${url(route, 'events/' + e.slug)}">${esc(e.name)}</a></h3>
 <p class="card__meta"><time datetime="${esc(d)}">${esc(fmtDate(e.date))}</time>${has(e.time) ? ' · ' + esc(pub(e.time)) : ''}${has(e.location) ? '<br>' + esc(pub(e.location)) : ''}</p>
 ${has(e.summary) ? `<p class="card__body">${esc(pub(e.summary))}</p>` : ''}
@@ -345,7 +414,7 @@ ${isShort(v) ? `<img class="card-media__blur" src="${thumb(v)}" alt="" aria-hidd
 const videoCard = (route, v) => `<article class="card video-card" data-filter-item="${esc(slugify(v.type))}" data-filter-category="${esc(slugify(v.type))}">
 ${videoMedia(v)}
 <div class="card__body-wrap">
-<p><span class="card__pill">${esc([v.type, v.badge].filter(Boolean).join(' · ') || 'Video')}</span></p>
+<p><span class="card__pill">${esc([videoType(v), v.badge].filter(Boolean).join(' · ') || 'Video')}</span></p>
 <h3 class="card__title"><a href="${url(route, 'khutbahs/' + v.slug)}">${esc(v.title)}</a></h3>
 ${has(v.speaker) ? `<p class="card__meta">${esc(pub(v.speaker))}</p>` : ''}
 ${has(v.description) ? `<p class="card__body">${esc(pub(v.description))}</p>` : ''}
@@ -374,8 +443,8 @@ function loanStrip(route) {
   const pct = lent ? (repaid / lent * 100).toFixed(1) : '0.0';
   return `<div class="loan-strip"><div data-loan-src="1" data-lent="${lent}" data-repaid="${repaid}" data-due="${due}" data-due-label="${esc(L.dueLabel || '')}" data-due-month="${esc(L.dueMonth || '')}" data-asof="${esc(L.asOf || '')}" hidden></div>
 <div class="loan-strip__text"><p class="eyebrow">The community loan</p>
-<h2>400 families. No bank, no interest.</h2>
-<p><span data-loan="repaid-long">${moneyLong(repaid)}</span> of <span data-loan="lent-long">${moneyLong(lent)}</span> repaid · <span data-loan="due">${moneyLong(due)}</span> due <span data-loan="due-month">${esc(L.dueMonth || '')}</span></p></div>
+<h2>More than 400 families. No bank loan, no interest.</h2>
+<p><span data-loan="repaid-long">${moneyLong(repaid)}</span> of <span data-loan="lent-long">${moneyLong(lent)}</span> repaid · <span data-loan="due">${moneyLong(due)}</span> due <span data-loan="due-month">${esc(L.dueMonth || '')}</span> · figures as of <span data-loan="asof">${esc(L.asOf || '')}</span></p></div>
 <p class="loan-strip__pct"><span data-loan="percent">${pct}%</span><span>repaid</span></p>
 <div class="progress"><div class="progress__bar" id="repaid-progress" data-loan-bar style="width:${pct}%"></div></div>
 <p class="cluster loan-strip__actions"><a class="button button--donate" href="${url(route, 'donations')}">Donate</a> <a class="button button--glass" href="${url(route, 'community-loan')}">How the loan works</a></p></div>`;
@@ -474,35 +543,50 @@ ${exploreTile(r, 'about', 'About', 'The centre and its story')}
    real ones exist), then every program, past events last, each card
    labelled Program or Event. One filter row over the whole feed.
    /programs/ and /events/ ship this same page; details unchanged. */
-function combinedPage(r) {
+function combinedPage(r, opts = {}) {
   const cats = [...new Set([...programs.map((p) => p.group),
-    ...events.map((e) => e.kind && e.kind[0].toUpperCase() + e.kind.slice(1))].filter(Boolean))];
+    ...events.map((e) => eventKind(e))].filter(Boolean))];
   const feed = [...upcoming.map((e) => eventCard(r, e)),
     ...programs.map((p) => programCard(r, p)),
     ...past.map((e) => eventCard(r, e))];
   addPage(r, 'Programs & Events | Toronto Islamic Centre',
     'Weekly circles, Qur\'an classes for every age, open houses and community events at the Toronto Islamic Centre.',
-    pageHero(r, 'Programs & Events', 'What is on at the centre', 'Weekly circles and classes for every age, plus open houses, halaqas and planning nights — all in one place.', [{ label: 'Programs & Events' }])
-    + section(`<div data-filter-group="category">${filterBar(cats, 'category')}
+    pageHero(r, 'Programs & Events', 'What is on at the centre', 'Classes, circles and services for every age, plus open houses and community events — all in one place.', [{ label: 'Programs & Events' }])
+    + section(`<h2 class="visually-hidden">All programs and events</h2>
+${upcoming.length ? '' : '<p class="muted">No upcoming events are listed right now. Recent events are at the end of this list, marked Past.</p>'}
+<div data-filter-group="category">${filterBar(cats, 'category')}
 <div class="card-grid card-grid--3">${feed.join('\n')}</div>
 <p class="empty-state" data-filter-empty hidden>Nothing in this group yet.</p></div>
 <hr class="divider"><p><span data-prayer-loading>Loading prayer times…</span> <span data-hero-next-name></span> <span data-hero-next-time></span> · <a class="text-link" href="${url(r, 'prayer')}">Prayer times</a></p>`),
-    { type: 'Programs & Events' });
+    { type: 'Programs & Events', ...opts });
 }
 {
   combinedPage('programs');
   for (const p of programs) {
     const d = 'programs/' + p.slug;
-    const facts = [['Teacher', has(p.teacher)], ['Days', has(p.days)], ['Times', has(p.times)], ['Who it is for', has(p.label) && pub(p.label) !== pub(p.days) ? has(p.label) : '']].filter(([, v]) => v);
+    /* label is a card pill, not always an audience ("Weekday mornings",
+       "Same-day", "Ramadan"): only a real audience is shown as one. */
+    const audience = /^(ages|sisters|brothers)\b/i.test(pub(p.label)) ? pub(p.label).replace(/\s*·\s*Free$/i, '') : '';
+    const facts = [['Teacher', has(p.teacher)], ['Days', has(p.days)], ['Times', has(p.times)], ['Who it is for', audience]].filter(([, v]) => v);
+    const phoneLink = `<a href="${esc(site.phoneHref)}">${esc(site.phoneDisplay)}</a>`;
+    const emailLink = `<a href="mailto:${esc(site.email)}">${esc(site.email)}</a>`;
+    /* Services are not classes: no generic Registration heading, and a
+       janazah never gets told to call during office hours. */
+    const service = {
+      'nikah-and-marriage': ['Booking a nikah', `Call the office on ${phoneLink} or email ${emailLink} to arrange a meeting with the imam. Office hours are ${esc(site.officeHours)}.`],
+      'janazah': ['Arranging a janazah', `Call ${phoneLink} immediately — do not wait for office hours, and do not use an online form.`],
+      'zakat-clinic': ['Using the Zakat clinic', `The clinic runs on Ramadan weekends. Call the office on ${phoneLink} during office hours, ${esc(site.officeHours)}, for the current clinic times.`],
+      'family-counselling': ['Making an appointment', `Call the office on ${phoneLink} or email ${emailLink} to arrange a session. Enquiries are confidential.`],
+    }[p.slug];
     addPage(d, `${p.name} | Toronto Islamic Centre`, pub(p.description) || `${p.name} at the Toronto Islamic Centre.`,
       pageHero(d, p.group || 'Program', p.name, has(p.details) ? pub(p.details) : '', [{ label: 'Programs', route: 'programs' }, { label: p.name }])
       + section(`<div class="detail-layout"><div class="prose stack">${programMedia(p, 'card-media--detail', { eager: true })}
 ${has(p.description) ? `<p class="lead">${esc(pub(p.description))}</p>` : ''}
-<h2>Registration</h2>
-<p>Ask at the desk after any prayer, or call the office on <a href="${esc(site.phoneHref)}">${esc(site.phoneDisplay)}</a> during office hours, ${esc(site.officeHours)}.${p.slug === 'weekend-school' ? ' Weekend School registration is also taken at the weekend school office.' : ''}${p.slug === 'janazah' ? ' For a janazah, call immediately — do not wait for office hours.' : ''}</p>
+${service ? `<h2>${esc(service[0])}</h2><p>${service[1]}</p>` : `<h2>Registration</h2>
+<p>Ask at the desk after any prayer, or call the office on ${phoneLink} during office hours, ${esc(site.officeHours)}.${p.slug === 'weekend-school' ? ' Weekend School registration is also taken at the weekend school office.' : ''}</p>
 <h2>Getting in touch</h2>
-<p>Call the office on <a href="${esc(site.phoneHref)}">${esc(site.phoneDisplay)}</a>, email <a href="mailto:${esc(site.email)}">${esc(site.email)}</a>, or ask at the desk after any prayer.</p>
-<p class="cluster"><a class="button button--primary" href="${url(d, 'contact')}">Contact the office</a> <a class="button button--ghost" href="${url(d, 'programs')}">All programs</a></p>
+<p>Call the office on ${phoneLink}, email ${emailLink}, or ask at the desk after any prayer.</p>`}
+<p class="cluster">${p.slug === 'janazah' ? `<a class="button button--primary" href="${esc(site.phoneHref)}">Call ${esc(site.phoneDisplay)}</a>` : `<a class="button button--primary" href="${url(d, 'contact')}">Contact the office</a>`} <a class="button button--ghost" href="${url(d, 'programs')}">All programs</a></p>
 </div><aside class="detail-aside"><h2>At a glance</h2>
 <dl class="fact-list">${facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}
 <div><dt>Where</dt><dd>${esc(site.address.full)}</dd></div></dl></aside></div>`),
@@ -513,16 +597,19 @@ ${has(p.description) ? `<p class="lead">${esc(pub(p.description))}</p>` : ''}
 /* ---- Events ---- */
 function eventForm(e) {
   const full = (e.capacity && e.registered >= e.capacity) || /full/i.test(e.status || '');
-  if (!isFuture(e)) return `<div class="notice"><h2>Registration closed</h2><p>This event has already taken place.</p></div>`;
-  if (full) return `<h2>Join the waitlist</h2><p>This event is full. Leave your email and we will tell you if a place opens up.</p>
-<form class="form" data-tic-form="event-waitlist" data-contact-email="${esc(site.email)}" data-contact-phone="${esc(site.phoneDisplay)}" novalidate>
+  /* Past is past — never "registration closed" for a no-booking event. */
+  if (!isFuture(e)) return `<div class="notice"><h2>This event has taken place</h2>${has(e.registrationNote) ? `<p>${esc(pub(e.registrationNote))}</p>` : ''}</div>`;
+  if (full) return `<h2>Join the waitlist</h2><p>This event is full.${FORMS_CONNECTED ? ' Leave your email and we will tell you if a place opens up.' : ''}</p>
+${formNotice('event-waitlist-notice')}
+<form class="form" method="post" data-tic-form="event-waitlist" data-contact-email="${esc(site.email)}" data-contact-phone="${esc(site.phoneDisplay)}" novalidate>
 <input type="hidden" name="Event" value="${esc(e.name)}"><input type="hidden" name="Next-Event" value="">
 <div class="form-grid">${field('waitlist-email', 'Email', input('waitlist-email', 'Email', 'email', 'required autocomplete="email"'))}</div>
 ${check('Register-Early', 'Let me know about the next one too')}
-${honeypot()}<button class="button button--primary" type="submit">Join the waitlist</button>${formStatus()}</form>`;
+${honeypot()}${submitButton('Join the waitlist', 'event-waitlist-notice')}${formStatus()}</form>`;
   if (!e.formEnabled) return `<div class="notice"><h2>Registration</h2><p>${has(e.registrationNote) ? esc(pub(e.registrationNote)) : 'No registration form is open for this event. Call the office on ' + esc(site.phoneDisplay) + ' with any questions.'}</p></div>`;
   return `<h2>Register</h2>${has(e.registrationNote) ? `<p>${esc(pub(e.registrationNote))}</p>` : ''}
-<form class="form" data-tic-form="event-registration" data-contact-email="${esc(site.email)}" data-contact-phone="${esc(site.phoneDisplay)}" novalidate>
+${formNotice('event-registration-notice')}
+<form class="form" method="post" data-tic-form="event-registration" data-contact-email="${esc(site.email)}" data-contact-phone="${esc(site.phoneDisplay)}" novalidate>
 <input type="hidden" name="Event" value="${esc(e.name)}">
 <div class="form-grid">
 ${field('reg-first', 'First name', input('reg-first', 'First-Name', 'text', 'required autocomplete="given-name"'))}
@@ -532,16 +619,18 @@ ${field('reg-phone', 'Phone', input('reg-phone', 'Phone', 'tel', 'required autoc
 ${field('reg-guests', 'Guests', input('reg-guests', 'Guests', 'number', 'required min="1" step="1" value="1"'), { hint: 'Number of people coming, including you.' })}
 </div>
 ${check('Newsletter', 'Send me the weekly bulletin')}
-${honeypot()}<button class="button button--primary" type="submit">Register</button>${formStatus()}</form>`;
+${honeypot()}${submitButton('Register', 'event-registration-notice')}${formStatus()}</form>`;
 }
 {
-  combinedPage('events');
+  /* Same feed, second route (the user's one item): kept for old links,
+     but out of search and the sitemap, canonical to /programs/ at launch. */
+  combinedPage('events', { canonicalRoute: 'programs', search: false, sitemap: false });
   for (const e of events) {
     const d = 'events/' + e.slug;
-    const facts = [['Date', fmtDate(e.date)], ['Time', has(e.time)], ['Location', has(e.location)], ['Kind', has(e.kind)],
+    const facts = [['Date', fmtDate(e.date)], ['Time', has(e.time)], ['Location', has(e.location)], ['Type', e.kind ? eventKind(e) + ' event' : ''],
       ['Status', isFuture(e) ? has(e.status) : 'Past event'], ['Arrival', has(e.arrivalNote)]].filter(([, v]) => v);
     addPage(d, `${e.name} | Toronto Islamic Centre`, pub(e.summary) || `${e.name} at the Toronto Islamic Centre.`,
-      pageHero(d, e.kind || 'Event', e.name, has(e.summary) ? pub(e.summary) : '', [{ label: 'Events', route: 'events' }, { label: e.name }])
+      pageHero(d, eventKind(e) || 'Event', e.name, has(e.summary) ? pub(e.summary) : '', [{ label: 'Events', route: 'events' }, { label: e.name }])
       + section(`<div class="detail-layout"><div class="prose stack">
 ${e.poster ? posterMedia(e, 'card-media--detail', { eager: true }) : ''}
 ${has(e.details) ? `<p>${esc(pub(e.details))}</p>` : ''}
@@ -559,9 +648,10 @@ ${facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join(
   const areas = [['Weekend-school', 'Weekend school'], ['Library', 'Library'], ['Kitchen-iftar', 'Kitchen & iftar'], ['Youth-programs', 'Youth programs'], ['Parking-safety', 'Parking & safety'], ['Maintenance', 'Maintenance']];
   const when = [['Weekday-mornings', 'Weekday mornings'], ['Weekday-evenings', 'Weekday evenings'], ['Friday', 'Friday'], ['Saturday', 'Saturday'], ['Sunday', 'Sunday'], ['Ramadan-only', 'Ramadan only']];
   addPage(r, 'Volunteer | Toronto Islamic Centre', 'Volunteer at the Toronto Islamic Centre — kitchen, library, parking, youth programs and more.',
-    pageHero(r, 'Volunteer sign up', 'The masjid runs on people who show up', 'Around ninety volunteers keep the musallah, the kitchen, the library and the washroom working. Tell us what you can do and how often, and the coordinator for that area will be in touch.', [{ label: 'Volunteer' }])
+    pageHero(r, 'Volunteer sign up', 'The masjid runs on people who show up', 'Around ninety volunteers keep the musallah, the kitchen, the library and the washroom working. The areas that need people, and the times, are below.', [{ label: 'Volunteer' }])
     + section(`${photoFrame(ASSETS.volunteers, 'Volunteers at work at the Toronto Islamic Centre', 'Around ninety volunteers keep the masjid running', 'photo-frame--wide')}<div class="detail-layout"><div>
-<form class="form" data-tic-form="volunteer" data-contact-email="${esc(site.email)}" data-contact-phone="${esc(site.phoneDisplay)}" novalidate>
+${formNotice('volunteer-form-notice')}
+<form class="form" method="post" data-tic-form="volunteer" data-contact-email="${esc(site.email)}" data-contact-phone="${esc(site.phoneDisplay)}" novalidate>
 <fieldset class="form-section"><legend>Where you would like to help</legend>
 <div class="checkbox-grid">${areas.map(([n, l]) => check(n, l)).join('')}</div></fieldset>
 <fieldset class="form-section"><legend>When you can help</legend>
@@ -591,17 +681,16 @@ ${field('vol-skills', 'Skills and experience (optional)', '<textarea id="vol-ski
 ${field('vol-notes', 'Anything we should know (optional)', '<textarea id="vol-notes" name="Notes" rows="4" maxlength="5000" placeholder="Anything else that would help us place you."></textarea>', { full: true })}
 </div>
 <p><label class="choice"><input type="checkbox" name="Police-check" value="Acknowledged" required> <span>I understand that roles working with children or youth require a current police vulnerable sector check, arranged by the centre at no cost.</span></label></p>
-<p><label class="choice"><input type="checkbox" name="Privacy-consent" value="Yes" required> <span>I understand the Toronto Islamic Centre will store the details on this form to arrange my volunteering and will not share them outside the centre.</span></label></p>
+<p><label class="choice"><input type="checkbox" name="Privacy-consent" value="Yes" required> <span>I consent to the Toronto Islamic Centre storing the details I submit to arrange my volunteering, and understand they will not be shared outside the centre.</span></label></p>
 </fieldset>
 ${honeypot()}
-<button class="button button--primary" type="submit">Submit registration</button>
+${submitButton('Submit registration', 'volunteer-form-notice')}
 ${formStatus()}
 <p><a class="text-link" href="${url(r, 'contact')}">Ask a question first</a></p>
 </form></div>
-<aside class="detail-aside"><h2>What happens next</h2><ol class="steps">
-<li class="step">The coordinator for each area you picked receives your form the same day.</li>
-<li class="step">You will hear from at least one of them within a week.</li>
-<li class="step">Your first shift is a shadow shift. Nobody is left on their own.</li></ol></aside>
+<aside class="detail-aside"><h2>Before your first shift</h2>
+<p>Your first shift is a shadow shift. Nobody is left on their own.</p>
+<p>Questions first? Call the office on <a href="${esc(site.phoneHref)}">${esc(site.phoneDisplay)}</a> or email <a href="mailto:${esc(site.email)}">${esc(site.email)}</a>.</p></aside>
 </div>`), { type: 'Page' });
 }
 
@@ -618,28 +707,30 @@ ${photoFrame(ASSETS.masjid, '817 Yonge Street, bought outright in 2019', '817 Yo
 <h2>Other ways to give</h2>
 <div class="card-grid card-grid--3">
 <article class="card"><h3 class="card__title">In person</h3><p class="card__body">Cash, cheque or card at the front desk, ${esc(site.officeHours)}. A receipt is issued on the spot.</p></article>
-<article class="card"><h3 class="card__title">By cheque</h3><p class="card__body">Payable to Toronto Islamic Centre, ${esc(site.address.full)}. Write the campaign on the memo line.</p></article>
+<article class="card"><h3 class="card__title">By cheque</h3><p class="card__body">Payable to Toronto Islamic Centre, ${esc(site.address.full)}. If the gift is for a particular purpose, note it on the memo line.</p></article>
 <article class="card"><h3 class="card__title">Community loan</h3><p class="card__body">Repay a Qard Hasan — families who lent to the building fund can be repaid or convert their loan to a donation.</p><p><a class="card__link" href="${url(r, 'community-loan')}">About the loan</a></p></article>
 </div>
 <p>Questions about a receipt? Call or email the office: <a href="${esc(site.phoneHref)}">${esc(site.phoneDisplay)}</a>, <a href="mailto:${esc(site.email)}">${esc(site.email)}</a>.</p>
-<p><a class="text-link" href="${url(r, 'about')}">Where every dollar goes</a></p>
+<p><a class="text-link" href="${url(r, 'about')}">About the centre and its audited statements</a></p>
 </div>`));
 }
 
 /* ---- Prayer ---- */
 {
   const r = 'prayer';
-  addPage(r, 'Prayer times | Toronto Islamic Centre', 'Adhan and iqamah times at 817 Yonge Street, Toronto, updated daily.',
-    pageHero(r, 'Prayer', 'Prayer times today', 'Adhan and iqamah at 817 Yonge Street, updated daily.', [{ label: 'Prayer times' }])
+  addPage(r, 'Prayer times | Toronto Islamic Centre', 'Adhan times at 817 Yonge Street, Toronto, with iqamah when the centre has published it.',
+    pageHero(r, 'Prayer', 'Prayer times today', 'Adhan at 817 Yonge Street, with iqamah when the centre has published it.', [{ label: 'Prayer times' }])
     + section(prayerTable())
     + section(`${heading('Jumu\'ah', "Jumu'ah, every Friday")}${jumuahBlock()}`, 'section--cream')
     + section(`<div class="monthly-download"><div><p class="eyebrow">This month</p><h2>The whole month, one page</h2>
 <p class="muted" data-monthly-download-status role="status" aria-live="polite">Loading this month's prayer times…</p></div>
-<button class="button button--primary monthly-download__button" type="button" data-monthly-download disabled><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 21h16"/></svg>Download monthly timetable</button></div>`)
-    + section(`<div class="container--narrow"><h2>Email me when prayer times change</h2>
-<form class="form" data-tic-form="prayer-notification" data-contact-email="${esc(site.email)}" data-contact-phone="${esc(site.phoneDisplay)}" novalidate>
+<button class="button button--primary monthly-download__button" type="button" data-monthly-download disabled><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 21h16"/></svg>Download monthly timetable</button></div>
+<noscript><p class="notice">The monthly timetable download needs JavaScript. Call the office on ${esc(site.phoneDisplay)} for this month's times.</p></noscript>`)
+    + section(`<div class="container--narrow"><h2>Prayer-time change emails</h2>
+${formNotice('prayer-notification-notice')}
+<form class="form" method="post" data-tic-form="prayer-notification" data-contact-email="${esc(site.email)}" data-contact-phone="${esc(site.phoneDisplay)}" novalidate>
 ${field('prayer-notify-email', 'Email address', input('prayer-notify-email', 'Email', 'email', 'required autocomplete="email"'))}
-${honeypot()}<button class="button button--primary" type="submit">Notify me</button>${formStatus()}</form></div>`, 'section--green'));
+${honeypot()}${submitButton('Notify me', 'prayer-notification-notice')}${formStatus()}</form></div>`, 'section--green'));
 }
 
 /* ---- Display (musallah TV) ---- */
@@ -647,28 +738,29 @@ ${honeypot()}<button class="button button--primary" type="submit">Notify me</but
   const r = 'display';
   const pinned = sortedAnn[0];
   addPage(r, 'Masjid Display | Toronto Islamic Centre', 'Live prayer display for the musallah.',
-`<section class="display-page"><div class="display-shell"><img class="display-logo" src="${ASSETS.logoWhite}" alt="${esc(site.name)}" width="260" height="56">
+`<section class="display-page"><div class="display-shell"><h1 class="visually-hidden">Masjid display</h1><img class="display-logo" src="${ASSETS.logoWhite}" alt="${esc(site.name)}" width="260" height="56">
 <p class="display-clock" data-display-clock></p>
 <p data-display-date></p>
 <p class="display-next" data-prayer-countdown></p>
 <div class="display-grid"><div>${prayerTable({ compact: true })}</div>
 <aside><h2>Jumu'ah</h2>${(site.jumuah || []).map((j) => `<p>${esc(j.name)}<br>Khutbah ${esc(j.khutbah)} · Iqamah ${esc(j.iqamah)}</p>`).join('')}</aside>
-<aside><h1 class="visually-hidden">Masjid display</h1>
-<h2>Coming up</h2>
+<aside><h2>Coming up</h2>
 ${pinned ? `<p class="lead">${esc(pinned.name)}</p><p>${esc(pub(pinned.excerpt))}</p>` : '<p>Alhamdulillah after thanking Allah and with your beautiful efforts, we can say TIC is a permanent masjid for everyone.</p>'}
 <p><img class="display-qr" src="${ASSETS.qr}" alt="QR code for torontoislamiccentre.com" width="160" height="160"></p><p>Prayer times, events and donations. Scan to visit.<br><strong>torontoislamiccentre.com</strong></p>
 </aside></div>
 <div class="display-controls"><button class="icon-button" type="button" data-fullscreen aria-label="Full screen"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 7V2h5M13 2h5v5M18 13v5h-5M7 18H2v-5"/></svg></button></div>
-</div></section>`, { bare: true, bodyClass: 'display-page', type: 'Display' });
+</div></section>`, { bare: true, bodyClass: 'display-page', type: 'Display', search: false, sitemap: false });
 }
 
 /* ---- Announcements ---- */
 {
   const r = 'announcements';
-  const cats = ['Facility', 'Prayer', 'Programs', 'Urgent'];
-  addPage(r, 'Announcements | Toronto Islamic Centre', 'Prayer changes, facility notices and program news from the Toronto Islamic Centre.',
-    pageHero(r, 'Announcements', 'Everything the masjid has told the community', 'Prayer changes, facility notices and program news, newest first. Nothing is removed once posted.', [{ label: 'Announcements' }])
-    + section(`<div data-filter-group="category">${filterBar(cats, 'category')}
+  /* Only categories that actually have announcements get a filter. */
+  const cats = ['Prayer', 'Programs', 'Facility', 'Urgent'].filter((c) => announcements.some((a) => a.category === c))
+    .concat([...new Set(announcements.map((a) => a.category).filter(Boolean))].filter((c) => !['Prayer', 'Programs', 'Facility', 'Urgent'].includes(c)));
+  addPage(r, 'Announcements | Toronto Islamic Centre', 'The latest announcements from the Toronto Islamic Centre — prayer changes and program news.',
+    pageHero(r, 'Announcements', 'Latest announcements', 'Prayer changes and program news from the centre, newest first.', [{ label: 'Announcements' }])
+    + section(`<h2 class="visually-hidden">Announcements</h2><div data-filter-group="category">${filterBar(cats, 'category')}
 <div class="card-grid card-grid--3">${sortedAnn.map((a) => announcementCard(r, a)).join('')}</div>
 <p class="empty-state" data-filter-empty hidden>No announcements in this category.</p></div>`));
   for (const a of announcements) {
@@ -697,8 +789,8 @@ ${loanBlock(r, true)}
 <h2>How a riba-free purchase actually worked</h2>
 <ol class="steps">
 <li class="step"><strong>Families pledged, not donated.</strong> Each lender signed a promissory note for a fixed amount, repayable on a published schedule. Nobody gave up ownership of their money.</li>
-<li class="step"><strong>The masjid bought outright.</strong> With the full amount in hand there was no mortgage, no lender and no interest — the condition the community set from the beginning.</li>
-<li class="step"><strong>Repayment comes from giving.</strong> Every donation to this campaign goes to repaying lenders. When a note comes due, the money must be there.</li>
+<li class="step"><strong>The masjid bought outright.</strong> With the full amount in hand there was no mortgage, no bank loan and no interest — the lenders were the families themselves, which was the condition the community set from the beginning.</li>
+<li class="step"><strong>Repayment comes from giving.</strong> The online giving page is the centre's general one, not a loan-only campaign — if you want a gift directed to loan repayment, contact the office so it is recorded that way. When a note comes due, the money must be there.</li>
 </ol>
 <h2>Questions lenders ask</h2>
 <h3>Can I be repaid early?</h3><p>Yes. Contact the finance committee and the request goes to the next board meeting.</p>
@@ -713,7 +805,7 @@ ${loanBlock(r, true)}
 /* ---- Free Qur'an ---- */
 {
   const r = 'order-free-quran';
-  addPage(r, 'Order Free Quran | Toronto Islamic Centre', "Request a free English translation of the Qur'an through the Toronto Islamic Centre's order page.",
+  addPage(r, "Order a free Qur'an | Toronto Islamic Centre", "Request a free English translation of the Qur'an through the Toronto Islamic Centre's order page.",
     pageHero(r, 'Free Qur\'an', 'Order a Free Qur\'an', "Request a free English translation through the centre's order page.", [{ label: 'Order a free Qur\'an' }])
     + section(`<div class="welcome-grid">${photoFrame(ASSETS.quran, "A free Qur'an translation at the Toronto Islamic Centre", 'Free English translation')}
 <div class="prose stack"><h2>A gift, with no strings</h2>
@@ -732,7 +824,7 @@ ${photoFrame(ASSETS.masjid, '817 Yonge Street, bought outright in 2019', '817 Yo
 <h2>Who we are</h2>
 <p>The Toronto Islamic Centre is a masjid at Yonge &amp; Bloor, in the heart of downtown Toronto — a masjid built by the community, owned by the community. Five daily prayers, Qur'an classes, youth programs, and open doors.</p>
 <h2>How we got here</h2>
-<p>In 2019 more than four hundred families lent the centre ${moneyLong(Number(site.loan?.lent) || 0)} as qard hasan — a loan with no interest and no return — so the masjid could buy its building at 817 Yonge Street outright, with no mortgage and no bank. The masjid is repaying that loan year by year, and today the building belongs to the community. <a href="${url(r, 'community-loan')}">How the loan works</a>.</p>
+<p>In 2019 more than four hundred families lent the centre ${moneyLong(Number(site.loan?.lent) || 0)} as qard hasan — a loan with no interest and no return — so the masjid could buy its building at 817 Yonge Street outright, with no mortgage and no bank loan. The masjid is repaying that loan year by year, and today the building belongs to the community. <a href="${url(r, 'community-loan')}">How the loan works</a>.</p>
 <h2>What we do</h2>
 <ul><li>Daily prayers and Jumu'ah — two jama'ahs every Friday</li><li>Qur'an classes for every age</li><li>Weekend school for children</li><li>Youth programs</li><li>New Muslim support</li><li>Nikah, janazah, and family services</li><li>A library, a kitchen, and a hall open to the neighbourhood</li></ul>
 <h2>Audited statements</h2>
@@ -747,21 +839,23 @@ ${photoFrame(ASSETS.masjid, '817 Yonge Street, bought outright in 2019', '817 Yo
 {
   const r = 'contact';
   addPage(r, 'Contact | Toronto Islamic Centre', 'Contact the Toronto Islamic Centre, 817 Yonge St, Toronto.',
-    pageHero(r, 'Contact', 'Contact us', 'Questions about a programme, a booking, a donation receipt, or anything else — send a message and the office will reply. For urgent matters, call the office.', [{ label: 'Contact' }])
+    pageHero(r, 'Contact', 'Contact us', 'Questions about a programme, a booking, a donation receipt, or anything else — call or email the office. For urgent matters, call.', [{ label: 'Contact' }])
     + section(`<div class="detail-layout"><div>
-<form class="form" data-tic-form="contact" data-contact-email="${esc(site.email)}" data-contact-phone="${esc(site.phoneDisplay)}" novalidate><div class="form-grid">
+${formNotice('contact-form-notice')}
+<form class="form" method="post" data-tic-form="contact" data-contact-email="${esc(site.email)}" data-contact-phone="${esc(site.phoneDisplay)}" novalidate><div class="form-grid">
 ${field('contact-name', 'Name', input('contact-name', 'Name', 'text', 'required autocomplete="name"'))}
 ${field('contact-email', 'Email', input('contact-email', 'Email', 'email', 'required autocomplete="email"'))}
 ${field('contact-phone', 'Phone (optional)', input('contact-phone', 'Phone', 'tel', 'autocomplete="tel"'))}
 ${field('contact-subject', 'Subject (optional)', select('contact-subject', 'Subject', ['General question', 'Programme question', 'Donation or receipt', 'Hall booking', 'Something else']))}
 ${field('contact-message', 'Message', '<textarea id="contact-message" name="Message" rows="6" maxlength="5000" required></textarea>', { full: true })}
 </div>${honeypot()}
-<button class="button button--primary" type="submit">Send message</button>${formStatus()}</form>
+${submitButton('Send message', 'contact-form-notice')}${formStatus()}</form>
 </div><aside class="detail-aside"><h2>The centre</h2><dl class="fact-list">
 <div><dt>Visit</dt><dd>${esc(site.address.full)}</dd></div>
 <div><dt>Office hours</dt><dd>${esc(site.officeHours)}</dd></div>
 <div><dt>Phone</dt><dd><a href="${esc(site.phoneHref)}">${esc(site.phoneDisplay)}</a></dd></div>
 <div><dt>Email</dt><dd><a href="mailto:${esc(site.email)}">${esc(site.email)}</a></dd></div></dl>
+<p><a class="button button--secondary" href="${esc(DIRECTIONS_URL)}" rel="noopener">Directions to ${esc(site.address.street)}</a></p>
 <div class="notice"><p><strong>For a janazah:</strong> call <a href="${esc(site.phoneHref)}">${esc(site.phoneDisplay)}</a> immediately — do not wait for office hours or use the form.</p></div>
 </aside></div>`), { sticky: false });
 }
@@ -775,18 +869,18 @@ ${field('contact-message', 'Message', '<textarea id="contact-message" name="Mess
     + section(`<div class="prose stack">
 ${ls.isLive && ls.embedUrl
       ? `<p><span class="tag">Live now</span></p><p><a class="button button--primary" href="${esc(ls.embedUrl)}" rel="noopener">Watch the live stream</a></p>`
-      : `<div class="notice"><p><strong>Nothing is streaming right now.</strong> When Jumu'ah or a programme is streamed, it is on the centre's YouTube channel.</p></div>`}
+      : `<div class="notice"><p>Streams appear on the centre's YouTube channel when they are running — this page does not check whether one is live, so check the channel at Jumu'ah time.</p></div>`}
 <p><a class="button button--primary" href="${esc(ls.channelUrl || site.social?.youtube || '')}" rel="noopener">Toronto Islamic Centre on YouTube</a></p>
-<h2>Recent videos</h2>
+<h2>Videos from the centre</h2>
 <div class="card-grid card-grid--3">${videos.slice(0, 3).map((v) => videoCard(r, v)).join('')}</div>
 <p><a class="text-link" href="${url(r, 'khutbahs')}">All khutbahs and videos</a></p>
 </div>`));
 
   const k = 'khutbahs';
-  const types = [...new Set(videos.map((v) => v.type).filter(Boolean))];
+  const types = [...new Set(videos.map((v) => videoType(v)).filter(Boolean))];
   addPage(k, 'Khutbahs and videos | Toronto Islamic Centre', 'Talks and recitations recorded at the Toronto Islamic Centre.',
     pageHero(k, 'Watch', 'Khutbahs and videos', 'Talks and recitations recorded at the centre.', [{ label: 'Khutbahs and videos' }])
-    + section(`<div data-filter-group="type">${types.length > 1 ? filterBar(types, 'type') : ''}
+    + section(`<h2 class="visually-hidden">All khutbahs and videos</h2><div data-filter-group="type">${types.length > 1 ? filterBar(types, 'type') : ''}
 <div class="card-grid card-grid--3">${videos.map((v) => videoCard(k, v)).join('')}</div>
 <p class="empty-state" data-filter-empty hidden>Nothing in this group.</p></div>
 <p><a class="text-link" href="${esc(site.social?.youtube || '')}" rel="noopener">More on YouTube</a></p>`));
@@ -794,7 +888,7 @@ ${ls.isLive && ls.embedUrl
   for (const v of videos) {
     const d = 'khutbahs/' + v.slug;
     addPage(d, `${v.title} | Toronto Islamic Centre`, pub(v.description) || v.title,
-      pageHero(d, v.type || 'Video', v.title, has(v.speaker) ? pub(v.speaker) : '', [{ label: 'Khutbahs and videos', route: 'khutbahs' }, { label: v.title }])
+      pageHero(d, videoType(v) || 'Video', v.title, has(v.speaker) ? pub(v.speaker) : '', [{ label: 'Khutbahs and videos', route: 'khutbahs' }, { label: v.title }])
       + section(`<div class="container--narrow prose stack">${videoMedia(v, 'card-media--detail')}
 ${has(v.description) ? `<p class="lead">${esc(pub(v.description))}</p>` : ''}
 <p><a class="button button--primary" href="${esc(v.url)}" rel="noopener">Watch on YouTube</a></p>
@@ -812,7 +906,8 @@ ${has(v.description) ? `<p class="lead">${esc(pub(v.description))}</p>` : ''}
 ${field('search-query', 'Search', input('search-query', 'q', 'search', 'autocomplete="off" placeholder="e.g. weekend school"'))}
 <button class="button button--primary" type="submit">Search</button></form>
 <div class="search-results" data-search-results aria-live="polite"></div>
-<noscript><p class="notice">Search needs JavaScript. Browse <a href="${url(r, 'programs')}">programs</a>, <a href="${url(r, 'events')}">events</a> or <a href="${url(r, 'announcements')}">announcements</a> instead.</p></noscript>`));
+<noscript><p class="notice">Search needs JavaScript. Browse <a href="${url(r, 'programs')}">programs &amp; events</a> or <a href="${url(r, 'announcements')}">announcements</a> instead.</p></noscript>`),
+    { search: false, sitemap: false });
 }
 
 /* ---- 404 ---- */
@@ -859,14 +954,14 @@ writeFileSync(join(OUT, 'robots.txt'), LAUNCH
   ? `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}/sitemap.xml\n`
   : `# Preview build — not the live site. Set launch.enabled=true in\n# src/config/site.config.json and rebuild to allow indexing.\nUser-agent: *\nDisallow: /\n`);
 
-const sitemapPages = [...pages].sort((a, b) => a.route.localeCompare(b.route));
+const sitemapPages = pages.filter((p) => p.inSitemap).sort((a, b) => a.route.localeCompare(b.route));
 writeFileSync(join(OUT, 'sitemap.xml'),
 `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n`
 + sitemapPages.map((p) => `  <url><loc>${esc(SITE_URL + '/' + (p.route ? p.route + '/' : ''))}</loc></url>`).join('\n')
 + `\n</urlset>\n`);
 
 // url/path are relative to the site root; the search form carries data-search-base.
-const searchIndex = JSON.stringify(sitemapPages.map((p) => ({
+const searchIndex = JSON.stringify(pages.filter((p) => p.inSearch).sort((a, b) => a.route.localeCompare(b.route)).map((p) => ({
   title: p.title.replace(/ \| Toronto Islamic Centre$/, ''),
   url: p.route ? p.route + '/' : './', path: p.route ? p.route + '/' : './',
   type: p.type, description: p.description, excerpt: p.description, text: p.text,

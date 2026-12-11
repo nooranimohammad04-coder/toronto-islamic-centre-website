@@ -36,6 +36,14 @@ test('partial or out-of-order adhan never drives the headline', () => {
   assert.equal(T.boundaries({ '2026-12-10': { fajr: 1 } }, '2026-12-10'), null);
   const bad = structuredClone(adhan); bad['2026-12-10'].asr = bad['2026-12-10'].dhuhr;
   assert.equal(T.boundaries(bad, '2026-12-10'), null);
+  // All five TODAY: a missing/null Isha is not padded out by tomorrow's
+  // Fajr (that was five entries), and isFinite(null) must not pass.
+  const noIsha = structuredClone(adhan); delete noIsha['2026-12-10'].isha;
+  assert.equal(T.boundaries(noIsha, '2026-12-10'), null);
+  const nullIsha = structuredClone(adhan); nullIsha['2026-12-10'].isha = null;
+  assert.equal(T.boundaries(nullIsha, '2026-12-10'), null);
+  // Tomorrow's Fajr alone is optional.
+  assert.equal(T.boundaries({ '2026-12-10': adhan['2026-12-10'] }, '2026-12-10').length, 5);
 });
 test('five verified reminders, each with a source', () => {
   assert.deepEqual(Object.keys(T.reminders), ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha']);

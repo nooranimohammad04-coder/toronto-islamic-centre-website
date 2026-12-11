@@ -38,18 +38,20 @@
     var d = new Date(Date.UTC(a[0], a[1] - 1, a[2] + n));
     return d.getUTCFullYear() + '-' + pad(d.getUTCMonth() + 1) + '-' + pad(d.getUTCDate());
   }
-  /* Complete, ordered adhan boundaries for today + tomorrow, else null.
+  /* Complete, ordered adhan boundaries, else null. TODAY must carry
+     all five, explicitly: a missing Isha padded out by tomorrow's Fajr
+     is five entries but not a day, and isFinite(null) is true, so null
+     is excluded by name. Tomorrow's Fajr is the only optional entry.
      A partial day never drives a religious headline by guesswork. */
   function boundaries(adhan, today) {
-    var out = [];
-    [today, addDays(today, 1)].forEach(function (day, di) {
-      var t = (adhan || {})[day] || {};
-      KEYS.forEach(function (k) {
-        if (di && k !== 'fajr') return; // tomorrow only supplies next Fajr
-        if (isFinite(t[k])) out.push({ key: k, at: Number(t[k]) * 1000, day: day });
-      });
+    var t = (adhan || {})[today] || {};
+    var has = function (o, k) { return !!o && o[k] != null && o[k] !== '' && isFinite(o[k]); };
+    if (!KEYS.every(function (k) { return has(t, k); })) return null;
+    var out = KEYS.map(function (k) {
+      return { key: k, at: Number(t[k]) * 1000, day: today };
     });
-    if (out.length < 5) return null;
+    var tomorrow = addDays(today, 1), n = (adhan || {})[tomorrow];
+    if (has(n, 'fajr')) out.push({ key: 'fajr', at: Number(n.fajr) * 1000, day: tomorrow });
     for (var i = 1; i < out.length; i++) if (out[i].at <= out[i - 1].at) return null;
     return out;
   }
@@ -88,10 +90,18 @@
     if (source) source.textContent = r.source;
     shown = key;
   }
+  /* The hero sky measures the headline's lines to keep the sun/moon
+     clear of them, so it must re-measure once new text has settled. */
+  function announce() {
+    var e;
+    try { e = new CustomEvent('tic:headline-changed'); }
+    catch (err) { e = document.createEvent('Event'); e.initEvent('tic:headline-changed', false, false); }
+    window.dispatchEvent(e);
+  }
   function transition(key) {
     if (key === shown) return;
     if (animating) { pending = key; return; }
-    if (reduced && reduced.matches) { paint(key); return; }
+    if (reduced && reduced.matches) { paint(key); announce(); return; }
     animating = true;
     h1.classList.remove('is-entering'); h1.classList.add('is-leaving');
     if (source) source.classList.add('is-leaving');
@@ -107,6 +117,7 @@
           h1.classList.remove('is-entering');
           if (source) source.classList.remove('is-entering');
           animating = false;
+          announce(); // final lines are on screen: sky re-measures now
           if (pending && pending !== shown) { var p = pending; pending = null; transition(p); }
           else pending = null;
         }, 1050);
@@ -116,7 +127,12 @@
   function evaluate() {
     clearTimeout(timer);
     var s = window.TICPrayer.state || {};
-    if (s.status !== 'ok' && s.status !== 'adhan-only') return; // fallback stands
+    if (s.status !== 'ok' && s.status !== 'adhan-only') {
+      /* Fallback stands, but not forever: tic-prayer.js retries a failed
+         load with backoff, and this re-checks each minute so the
+         headline picks the data up when it lands. */
+      timer = setTimeout(evaluate, 60000); return;
+    }
     var now = Date.now();
     var list = boundaries(s.adhan, dayKey(now));
     var p = periodAt(list, now);
@@ -126,7 +142,9 @@
        tomorrow's Fajr is missing, re-check in a minute for refreshed data. */
     timer = setTimeout(evaluate, p.delay == null ? 60000 : p.delay + 20);
   }
-  window.TICPrayer.ready.then(evaluate).catch(function () {});
+  window.TICPrayer.ready.then(evaluate).catch(function () {
+    clearTimeout(timer); timer = setTimeout(evaluate, 60000);
+  });
   document.addEventListener('visibilitychange', function () {
     if (!document.hidden) evaluate(); // throttled hidden timers catch up
   });

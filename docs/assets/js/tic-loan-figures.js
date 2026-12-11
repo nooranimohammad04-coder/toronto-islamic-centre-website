@@ -59,12 +59,18 @@
        value instantly. */
     var bars = Array.prototype.slice.call(document.querySelectorAll('#repaid-progress,[data-loan-bar]'));
     var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    function fill(bar) {
-      bar.style.transition = still ? 'none' : 'width 600ms cubic-bezier(0.3,0,0.8,0.15)';
-      bar.style.width = percent.toFixed(1) + '%';
+    /* ARIA immediately, not when the bar scrolls into view: a screen
+       reader can reach it long before IntersectionObserver fires. */
+    bars.forEach(function (bar) {
       bar.setAttribute('role', 'progressbar');
       bar.setAttribute('aria-valuemin', '0'); bar.setAttribute('aria-valuemax', '100');
       bar.setAttribute('aria-valuenow', percent.toFixed(1));
+      if (!bar.getAttribute('aria-label') && !bar.getAttribute('aria-labelledby'))
+        bar.setAttribute('aria-label', 'Community loan repaid');
+    });
+    function fill(bar) {
+      bar.style.transition = still ? 'none' : 'width 600ms cubic-bezier(0.3,0,0.8,0.15)';
+      bar.style.width = percent.toFixed(1) + '%';
     }
     if (still || !('IntersectionObserver' in window)) { bars.forEach(fill); return; }
     var io = new IntersectionObserver(function (hits) {

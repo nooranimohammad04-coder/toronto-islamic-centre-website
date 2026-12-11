@@ -111,12 +111,15 @@
   function fetchJSON(url) {
     var ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
     var timer = ctl && setTimeout(function () { ctl.abort(); }, 8000);
+    function done() { if (timer) clearTimeout(timer); }
+    /* The timeout stays armed until the BODY is parsed, not just until
+       the headers land: a stalled r.json() must abort too. */
     return fetch(url, { credentials: 'omit', cache: 'no-store',
       signal: ctl ? ctl.signal : undefined }).then(function (r) {
-        if (timer) clearTimeout(timer);
         if (!r.ok) throw new Error(url + ' -> HTTP ' + r.status);
         return r.json();
-      }, function (e) { if (timer) clearTimeout(timer); throw e; });
+      }).then(function (j) { done(); return j; },
+              function (e) { done(); throw e; });
   }
   function cache(k, v) {
     try {
@@ -124,12 +127,34 @@
       localStorage.setItem(k, JSON.stringify(v));
     } catch (e) { return null; }
   }
+  function dropCache(k) { try { localStorage.removeItem(k); } catch (e) {} }
+  /* isFinite(null) is true, so null/undefined are excluded explicitly. */
+  function hasTime(t, k) { return !!t && t[k] != null && t[k] !== '' && isFinite(t[k]); }
+  function completePrayers(t) {
+    return PRAYERS.every(function (k) { return hasTime(t, k); });
+  }
+  /* Every calendar day of the month, every key present (and, for adhan,
+     in order): anything less is a partial month, never cached and
+     never labelled complete. */
+  function completeMonth(days, ym, keys, check) {
+    var a = String(ym).split('-').map(Number);
+    if (!a[0] || !a[1]) return false;
+    var last = new Date(Date.UTC(a[0], a[1], 0)).getUTCDate();
+    for (var d = 1; d <= last; d++) {
+      var t = (days || {})[ym + '-' + pad(d)];
+      if (!t || !keys.every(function (k) { return hasTime(t, k); })) return false;
+      if (check && validate(t)) return false;
+    }
+    return true;
+  }
+  function completeAdhanMonth(days, ym) { return completeMonth(days, ym, KEYS, true); }
 
   /* ---- Adhan. Verified shape: data.days[].times.<prayer>.timestamp.
      Maghrib is a real field in this response (and is sunset). ---- */
   function adhanMonth(ym) {
     var key = AZAN_SIG + '|' + ym, hit = cache(key);
-    if (hit && hit.days) return Promise.resolve(hit.days);
+    if (hit && hit.days && completeAdhanMonth(hit.days, ym)) return Promise.resolve(hit.days);
+    if (hit) dropCache(key); // partial/invalid month cached by an older build
     var a = ym.split('-');
     return fetchJSON(AZAN + (AZAN.indexOf('?') < 0 ? '?' : '&') + 'year=' + a[0] + '&month=' + Number(a[1])).then(function (j) {
       var days = {};
@@ -142,7 +167,9 @@
           if (days[d.date][k] == null) console.warn('[TIC prayer] missing adhan field:', d.date, k);
         });
       });
-      if (Object.keys(days).length) cache(key, { days: days });
+      /* Only a complete, valid month is cached. A partial response is
+         used for this load and refetched next time, never frozen in. */
+      if (completeAdhanMonth(days, ym)) cache(key, { days: days });
       return days;
     });
   }
@@ -269,16 +296,20 @@
 
   /* Pure state classification (unit-tested). Both sources down or no
      adhan for today -> 'unavailable'; invalid adhan -> 'error'; adhan
-     fine but iqamah missing for today or approved over 31 days ago ->
-     'adhan-only' (unpublished); otherwise 'ok'. */
+     fine but today's iqamah missing, partial (any of the five null or
+     absent), or approved over 31 days ago -> 'adhan-only'
+     (unpublished, with its notice); only all five finite iqamah times
+     for today are 'ok'. An all-null row is not a published schedule. */
   function classify(o) {
     o = o || {};
     if (!o.adhanToday) return 'unavailable';
     if (validate(o.adhanToday)) return 'error';
     var stamp = o.approvedAt && Date.parse(o.approvedAt);
     var stale = stamp && (o.nowMs == null ? Date.now() : o.nowMs) - stamp > 31 * 864e5;
-    return o.iqamahToday && !stale ? 'ok' : 'adhan-only';
+    return completePrayers(o.iqamahToday) && !stale ? 'ok' : 'adhan-only';
   }
+  /* Failure backoff (unit-tested): 2 min, 3, 4.5, then every 5 min. */
+  function nextRetryMs(ms) { return Math.min(300000, Math.round(ms * 1.5)); }
   function monthlyData(days, today) {
     var ym = String(today || '').slice(0, 7);
     return Object.keys(days || {}).filter(function (k) { return k.slice(0, 7) === ym; })
@@ -344,17 +375,27 @@
       'trailer\n<< /Size ' + (objs.length + 1) + ' /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF\n';
     return out;
   }
-  var monthly = null; // {rows, iqamah} once data resolves; button stays off without it
+  var monthly = null; // {rows, iqamah, partial} once data resolves; button stays off without it
+  /* The PDF is labelled iqamah only for a COMPLETE iqamah month (every
+     day, all five). Today published but the month partial falls back
+     to the month's adhan, labelled adhan, with the gap stated. */
+  function monthlyChoice(s) {
+    if (s.status !== 'ok' && s.status !== 'adhan-only')
+      return { rows: [], iqamah: false, partial: false };
+    var iqamah = s.status === 'ok' &&
+      completeMonth(s.iqamah, String(s.today).slice(0, 7), PRAYERS);
+    return { rows: monthlyData(iqamah ? s.iqamah : s.adhan, s.today),
+      iqamah: iqamah, partial: s.status === 'ok' && !iqamah };
+  }
   function renderMonthly() {
     if (state.status === 'loading') return; // static loading markup stands
-    var iqamah = state.status === 'ok';
-    var rows = iqamah ? monthlyData(state.iqamah, state.today)
-      : state.status === 'adhan-only' ? monthlyData(state.adhan, state.today) : [];
-    monthly = rows.length ? { rows: rows, iqamah: iqamah } : null;
+    var choice = monthlyChoice(state), rows = choice.rows, iqamah = choice.iqamah;
+    monthly = rows.length ? choice : null;
     var msg = !rows.length ? 'Monthly prayer times could not be loaded — please check back.'
       : iqamah ? 'Iqamah times for ' + monthName(state.today) + ', Toronto. One clean PDF page.'
-      : 'Adhan times for ' + monthName(state.today) +
-        ', Toronto — this month’s iqamah times have not been published yet.';
+      : 'Adhan times for ' + monthName(state.today) + ', Toronto — ' +
+        (choice.partial ? 'a complete iqamah schedule for this month has not been published yet.'
+                        : 'this month’s iqamah times have not been published yet.');
     $$('[data-monthly-download-status]').forEach(function (e) { e.textContent = msg; });
     $$('[data-monthly-download]').forEach(function (b) {
       b.disabled = !monthly;
@@ -369,7 +410,9 @@
             source: monthly.iqamah
               ? "Source: the centre's approved iqamah schedule" +
                 (state.approvedAt ? ', approved ' + String(state.approvedAt).slice(0, 10) : '') + '.'
-              : 'Source: calculated adhan (azan.quran.et, NorthAmerica, Toronto). Iqamah not published yet.',
+              : 'Source: calculated adhan (azan.quran.et, NorthAmerica, Toronto). ' +
+                (monthly.partial ? 'A complete iqamah month is not published yet.'
+                                 : 'Iqamah not published yet.'),
             footer: 'Toronto Islamic Centre - 817 Yonge St, Toronto - times can change; check the masjid display.' });
           var a = document.createElement('a');
           a.href = URL.createObjectURL(new Blob([pdf], { type: 'application/pdf' }));
@@ -403,6 +446,7 @@
         '[data-hero-countdown],[data-hero-adhan],[data-hero-now],[data-hero-asof],' +
         '[data-prayer-asof],[data-prayer-countdown]', '');
       setText('[data-prayer-state],[data-hero-state]', msg);
+      $$('[data-prayer-state]').forEach(function (e) { e.classList.remove('is-adhan-only'); });
       show('[data-prayer-state],[data-hero-state]', true);
       if (!topbar('Prayer times unavailable')) // legacy shared spans in the bar
         $$('.top-bar [data-hero-next-name]').forEach(function (e) { e.textContent = 'Prayer times unavailable'; });
@@ -427,6 +471,9 @@
     var unpublished = state.status === 'adhan-only';
     setText('[data-prayer-state]', unpublished
       ? 'This month’s iqamah times have not been published yet — please check back.' : '');
+    $$('[data-prayer-state]').forEach(function (e) {
+      e.classList.toggle('is-adhan-only', unpublished); // display page hides only this notice
+    });
     show('[data-prayer-state]', unpublished);
     setText('[data-hero-state]', ''); show('[data-hero-state]', false);
     var asof = !unpublished && state.approvedAt
@@ -476,26 +523,37 @@
     topbar('Next: ' + name + ', ' + label.toLowerCase() + ' ' + fmt(when) + ' · ' + cd);
   }
 
-  function start() {
+  function load() {
     state.today = dayKey(); state.tomorrow = addDays(state.today, 1);
     if (state.status === 'loading') render(); // date in, static loading markup untouched
     var months = [state.today.slice(0, 7)];
     if (state.tomorrow.slice(0, 7) !== months[0]) months.push(state.tomorrow.slice(0, 7));
     var adhan = Promise.all(months.map(function (m) {
-      return adhanMonth(m).catch(function (e) { console.warn('[TIC prayer]', e); return {}; });
-    })).then(function (all) { all.forEach(function (d) { Object.assign(state.adhan, d); }); });
+      return adhanMonth(m).then(function (d) { return { ym: m, days: d }; },
+        function (e) { console.warn('[TIC prayer]', e); return null; });
+    })).then(function (all) {
+      all.forEach(function (r) {
+        if (!r) return; // fetch failed: keep what we had, the retry tries again
+        /* A successful refetch replaces its month outright, so a day the
+           source has since corrected or dropped cannot linger. */
+        Object.keys(state.adhan).forEach(function (k) {
+          if (k.slice(0, 7) === r.ym) delete state.adhan[k];
+        });
+        Object.assign(state.adhan, r.days);
+      });
+    });
     var iqamah = Promise.all(months.map(function (m) { return iqamahRange(m); }))
       .then(function (all) {
         all.forEach(function (r) {
           Object.assign(state.iqamah, r.days);
           state.approvedAt = state.approvedAt || r.approvedAt;
         });
-        if (state.iqamah[state.today]) cache('tic-iqamah-v1',
+        if (completePrayers(state.iqamah[state.today])) cache('tic-iqamah-v1',
           { days: state.iqamah, approvedAt: state.approvedAt });
       }).catch(function (e) {
         console.warn('[TIC prayer] iqamah unavailable:', e);
         var hit = cache('tic-iqamah-v1');           // outage fallback only
-        if (hit && hit.days && hit.days[state.today]) {   // must cover today
+        if (hit && hit.days && completePrayers(hit.days[state.today])) { // all five, today
           state.iqamah = hit.days; state.approvedAt = hit.approvedAt;
         }
       });
@@ -512,9 +570,36 @@
       return state;
     });
   }
+  /* A failed load is never permanent (a masjid display can sit on one
+     page for days): while unavailable/error, refetch with backoff —
+     2 min, 3, 4.5, then every 5 — until data lands. One load in flight
+     at a time, so a retry, midnight and the first load cannot overlap. */
+  var starting = null, retryTimer = null, retryMs = 120000;
+  function start() {
+    if (starting) return starting;
+    clearTimeout(retryTimer); retryTimer = null;
+    starting = load().then(function (s) {
+      starting = null;
+      if (s.status === 'unavailable' || s.status === 'error') {
+        retryTimer = setTimeout(start, retryMs);
+        retryMs = nextRetryMs(retryMs);
+      } else retryMs = 120000;
+      return s;
+    }, function (e) { // load() catches its sources; this is the unexpected
+      starting = null;
+      console.warn('[TIC prayer]', e);
+      retryTimer = setTimeout(start, retryMs);
+      retryMs = nextRetryMs(retryMs);
+      return state;
+    });
+    return starting;
+  }
   window.TICPrayer._test = { validate: validate, classify: classify, fmt: fmt,
     parseTime: parseTime, zonedEpoch: zonedEpoch, dayKey: dayKey,
-    addDays: addDays, monthlyRows: monthlyRows, monthlyPdf: monthlyPdf, longDate: longDate };
+    addDays: addDays, monthlyRows: monthlyRows, monthlyPdf: monthlyPdf, longDate: longDate,
+    completePrayers: completePrayers, completeMonth: completeMonth,
+    completeAdhanMonth: completeAdhanMonth, monthlyChoice: monthlyChoice,
+    nextRetryMs: nextRetryMs };
   window.TICPrayer.ready = document.readyState === 'loading'
     ? new Promise(function (res) { document.addEventListener('DOMContentLoaded', function () { res(start()); }); })
     : start();

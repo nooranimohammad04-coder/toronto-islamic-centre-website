@@ -253,4 +253,8 @@
   /* Webfonts can rewrap the headline after first paint: re-measure the
      clear zone once they land, so the disc is clear of the final lines. */
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { tick(true); });
+  /* A prayer-time headline swap rewraps the hero text: re-measure the
+     clear zone when tic-headline.js says the transition has settled,
+     instantly so the disc never glides across the new lines. */
+  addEventListener('tic:headline-changed', function () { tick(true); });
 })();

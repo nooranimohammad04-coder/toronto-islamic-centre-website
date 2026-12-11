@@ -326,7 +326,9 @@ ul.fact-list{list-style:none;padding:0}
   background-color:var(--glass-light);background-image:var(--glass-sheen);
   -webkit-backdrop-filter:var(--glass-blur-chrome);backdrop-filter:var(--glass-blur-chrome);
   border:1px solid var(--glass-border-l);border-radius:var(--radius-glass);
-  box-shadow:var(--glass-shadow);padding:28px 0 20px;color:var(--ink)}
+  box-shadow:var(--glass-shadow);padding:28px 0 20px;color:var(--ink);
+  max-height:calc(100svh - var(--header-h) - 48px);overflow-y:auto;
+  overscroll-behavior:contain}
 .nav-panel::before{content:"";position:absolute;left:0;right:0;top:-8px;height:8px}
 .nav-panel-grid{width:min(1136px,100% - 64px);margin-inline:auto;
   display:flex;flex-wrap:wrap;gap:20px 40px}
@@ -379,6 +381,8 @@ ul.fact-list{list-style:none;padding:0}
   inset 0 0 0 1px rgba(255,255,255,.14);
   left:auto;right:0;top:calc(100% + 10px);
   width:min(232px,calc(100vw - 16px));padding:7px;border-radius:var(--radius-glass);
+  max-height:calc(100svh - var(--header-h) - 48px);overflow-y:auto;
+  overscroll-behavior:contain;
   transform-origin:top right;opacity:0;visibility:hidden;pointer-events:none;
   transform:translateY(-6px) scale(.97);
   transition:opacity 180ms var(--ease-out),
@@ -597,6 +601,9 @@ ul.fact-list{list-style:none;padding:0}
 .photo-frame{position:relative;overflow:hidden;border-radius:var(--radius-media);
   border:1px solid var(--ink-10);box-shadow:var(--shadow-card);background:var(--cream-200)}
 .photo-frame img{width:100%;height:100%;aspect-ratio:4/3;object-fit:cover}
+/* Full-width banner frame: 16/9, but never a 640px slab on desktop */
+.photo-frame--wide{max-height:480px}
+.photo-frame--wide img{aspect-ratio:16/9;max-height:480px}
 .photo-caption{position:absolute;left:14px;bottom:14px;max-width:calc(100% - 28px);
   padding:8px 16px;border-radius:var(--radius-control);color:var(--cream-100);
   font-size:.875rem;font-weight:500;
@@ -755,6 +762,9 @@ a.card-media--video{display:block;text-decoration:none;
   border-radius:inherit;background:var(--brand)}
 .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;
   margin:0;padding:0;list-style:none;counter-reset:step}
+/* In the 330px aside the steps stack; two/three columns crushed them.
+   Two classes, so the responsive .steps rules cannot re-column it. */
+.detail-aside .steps{grid-template-columns:minmax(0,1fr);gap:14px}
 .step{counter-increment:step;padding:20px;border:1px solid var(--ink-10);
   border-radius:var(--radius-media);background:var(--cream-50);color:var(--ink);
   box-shadow:var(--shadow-card)}
@@ -965,6 +975,19 @@ fieldset.field>legend+*{clear:both}
 .search-result h2,.search-result h3,.search-results h2,.search-results h3{margin-bottom:6px}
 .search-result a{text-decoration:none}
 .search-result p{color:var(--muted)}
+/* What site.js actually renders: a count note, then one list card */
+.search-results__note{padding:14px 18px;font-size:.9375rem;font-weight:500}
+.search-results__list{margin:0;padding:6px 22px;list-style:none}
+.search-results__list li{padding:16px 0}
+.search-results__list li+li{border-top:1px solid var(--ink-10)}
+.search-results__list a{font-family:var(--serif);font-size:1.25rem;
+  font-weight:600;line-height:1.25;text-decoration:none}
+.search-results__list a:hover{text-decoration:underline}
+.search-results__list p{margin-top:4px;color:var(--muted);font-size:.9375rem}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .search-results__list li+li{
+  border-top-color:var(--t-line)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .search-results__list p{
+  color:var(--t-muted)}
 
 /* ---------- Footer: green-900, TIC mark watermark, white logo ---------- */
 .footer{position:relative;isolation:isolate;overflow:hidden;
@@ -1012,40 +1035,43 @@ body.display-page,.display-page{background-color:var(--green-900);
   color:var(--cream-100)}
 body.display-page{overflow-x:hidden}
 section.display-page{min-height:100svh}
-.display-shell{min-height:100svh;display:flex;flex-direction:column;gap:2.5vmin;
-  padding:4vmin 4vmin 96px;color:var(--cream-100)}
+/* Sized to FIT a 1080p and a 720p screen whole, no scroll: clock,
+   date, next prayer and the full table, with the fixed controls
+   floating over the small bottom margin. */
+.display-shell{min-height:100svh;display:flex;flex-direction:column;gap:1.8vmin;
+  padding:3vmin 3.5vmin 28px;color:var(--cream-100)}
 .display-shell p{margin-top:0}
-.display-logo{height:clamp(40px,6vmin,64px);width:auto;max-width:300px;object-fit:contain}
-.display-qr{width:clamp(120px,18vmin,180px);height:auto;padding:10px;
+.display-logo{height:clamp(32px,4.5vmin,52px);width:auto;max-width:300px;object-fit:contain}
+.display-qr{width:clamp(100px,15vmin,160px);height:auto;padding:10px;
   background:#fff;border-radius:var(--radius-button)}
-.display-clock{font-family:var(--serif);font-size:clamp(3.5rem,10vmin,8rem);
+.display-clock{font-family:var(--serif);font-size:clamp(3rem,8vmin,6.5rem);
   font-weight:600;line-height:1;letter-spacing:-.02em;color:var(--cream-100);
   font-variant-numeric:tabular-nums}
-.display-shell [data-display-date]{font-size:clamp(1.125rem,2.6vmin,1.75rem);
+.display-shell [data-display-date]{font-size:clamp(1rem,2.2vmin,1.5rem);
   color:var(--cream-muted)}
-.display-next{font-family:var(--serif);font-size:clamp(1.625rem,4.4vmin,3.25rem);
+.display-next{font-family:var(--serif);font-size:clamp(1.375rem,3.8vmin,2.75rem);
   font-weight:600;line-height:1.15;color:var(--green-300);
   font-variant-numeric:tabular-nums}
-.display-grid{flex:1;display:grid;align-items:start;gap:2vmin;
+.display-grid{flex:1;display:grid;align-items:start;gap:1.8vmin;
   grid-template-columns:minmax(0,1.55fr) minmax(0,.72fr) minmax(0,.85fr)}
-.display-grid>*{padding:3vmin;color:var(--cream-100);min-width:0;
+.display-grid>*{padding:2.4vmin;color:var(--cream-100);min-width:0;
   background-color:var(--glass-dark);background-image:var(--glass-sheen-dark);
   -webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
   border:1px solid var(--glass-border-d);border-radius:var(--radius-glass);
   box-shadow:var(--glass-shadow);
-  font-size:clamp(1.125rem,2.7vmin,2rem);font-variant-numeric:tabular-nums}
+  font-size:clamp(1.0625rem,2.4vmin,1.75rem);font-variant-numeric:tabular-nums}
 .display-grid h1,.display-grid h2,.display-grid h3{color:var(--cream-100);
-  font-size:clamp(1.5rem,3.4vmin,2.5rem);margin-bottom:1.5vmin}
+  font-size:clamp(1.375rem,3vmin,2.25rem);margin-bottom:1.2vmin}
 .display-grid p{color:var(--cream-100)}
 .display-grid p+p{margin-top:1.5vmin}
 .display-page .muted,.display-page .lead{color:var(--cream-muted)}
 .display-page .table-wrap{background:transparent;border:0;border-radius:0;
   color:var(--cream-100);overflow-x:visible}
 .display-page .prayer-table{min-width:0;color:var(--cream-100);
-  font-size:clamp(1.125rem,2.9vmin,2.375rem)}
+  font-size:clamp(1.125rem,2.7vmin,2.125rem);line-height:1.25}
 .display-page .prayer-table caption{color:var(--cream-100)}
 .display-page .prayer-table th,.display-page .prayer-table td{
-  border-color:var(--white-20);padding:1.4vmin 1.6vmin;color:var(--cream-100);
+  border-color:var(--white-20);padding:.9vmin 1.4vmin;color:var(--cream-100);
   white-space:normal}
 .display-page .prayer-table thead th{color:var(--green-300)}
 .display-page .prayer-table tbody th{font-size:1em}
@@ -1057,6 +1083,10 @@ section.display-page{min-height:100svh}
   color:var(--green-900)}
 .display-page .jumuah-band{background:var(--deep)}
 .display-page .notice{background:var(--cream-100);color:var(--ink)}
+/* On the wall the adhan-only sentence only eats a row: the countdown
+   already says Adhan and the iqamah column is dashes. A real failure
+   notice (no .is-adhan-only) still shows. */
+.display-page [data-prayer-state].is-adhan-only{display:none}
 .display-page a:not(.button){color:var(--green-300)}
 .display-controls{position:fixed;right:20px;bottom:20px;z-index:20;
   display:flex;gap:8px;opacity:.45;transition:opacity 200ms var(--ease-out)}
@@ -1191,7 +1221,7 @@ section.display-page{min-height:100svh}
 }
 @media (max-width:479px){
   :root{--gutter:16px}
-  .checkbox-grid,.footer__grid{grid-template-columns:minmax(0,1fr)}
+  .checkbox-grid,.footer__grid,.explore-tiles{grid-template-columns:minmax(0,1fr)}
   .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 16px}
   .hero-actions .button{flex:1 1 100%}
   /* Home hero keeps its two quiet CTAs side by side, not stacked slabs */
@@ -1210,7 +1240,18 @@ section.display-page{min-height:100svh}
   .form-section{padding:18px 16px}
   .intent-tile{min-height:80px;padding:14px}
   .footer{padding-top:44px}
-  .display-shell{padding:24px 16px 96px}
+  .display-shell{padding:24px 16px 72px}
+}
+/* 360-419px prayer table, AFTER the 479px block so it actually wins:
+   Prayer/Adhan/Iqamah whole inside the panel, no sideways scroll. */
+@media (max-width:419px){
+  .prayer-table{min-width:0}
+  .prayer-table caption{padding:14px 12px 4px;font-size:1.125rem}
+  .prayer-table th,.prayer-table td{padding:10px 7px}
+  .prayer-table thead th{font-size:.6875rem;letter-spacing:.08em}
+  .prayer-table tbody th{font-size:1rem}
+  .prayer-table tbody td{font-size:.9375rem}
+  .prayer-table tr.is-next>*:first-child::before{width:7px;height:7px;margin-right:6px}
 }
 
 /* ---------- Glass fallbacks: opaque, same contrast ---------- */
@@ -2188,4 +2229,6 @@ html[data-theme=day] .hero-sky .button--ghost:hover{
   .card,.program-card,.event-card,.announcement-card,.video-card,
   .table-wrap,.step{break-inside:avoid;box-shadow:none}
   a{color:#000;text-decoration:underline}
+  /* Below-the-fold reveal state must never print as blank pages */
+  .will-reveal{opacity:1!important;transform:none!important}
 }
