@@ -392,6 +392,18 @@ content:
       label: Source
       type: string
       required: true
+  - name: jumuah
+    label: Jumu'ah (Fridays, Dhuhr adhan until Asr)
+    type: object
+    fields:
+    - name: text
+      label: Text (keep short)
+      type: text
+      required: true
+    - name: source
+      label: Source
+      type: string
+      required: true
   - name: asr
     label: Asr
     type: object

@@ -12,24 +12,27 @@
    Dec 10, 2026 against Sunnah.com / Quran.com: Fajr Sahih Muslim 725a;
    Dhuhr excerpt Sahih al-Bukhari 615; Asr Sahih al-Bukhari 574;
    Maghrib Qur'an 2:152 (Sahih International); Isha excerpt
-   Sahih Muslim 656a. */
+   Sahih Muslim 656a. Fridays, Jumu'ah (Sahih Muslim 854b excerpt,
+   verified on Sunnah.com Dec 11, 2026) replaces Dhuhr from Dhuhr adhan
+   until Asr. */
 (function () {
   'use strict';
   var TZ = 'America/Toronto';
   var KEYS = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
-  /* All five, each a non-empty text (180 chars max, the validator's hero
+  var HEADLINES = ['fajr', 'dhuhr', 'jumuah', 'asr', 'maghrib', 'isha'];
+  /* All six (five prayers + Friday Jumu'ah), each a non-empty text (180 chars max, the validator's hero
      limit) and source, or null. All-or-nothing: a partial set would swap
      the headline at some adhans and strand it at others. Rebuilt in
      prayer order, trimmed, extra keys dropped. */
   function validHeadlines(h) {
     if (!h || typeof h !== 'object') return null;
     var out = {};
-    for (var i = 0; i < KEYS.length; i++) {
-      var r = h[KEYS[i]];
+    for (var i = 0; i < HEADLINES.length; i++) {
+      var r = h[HEADLINES[i]];
       if (!r || typeof r.text !== 'string' || typeof r.source !== 'string') return null;
       var text = r.text.trim(), source = r.source.trim();
       if (!text || text.length > 180 || !source) return null;
-      out[KEYS[i]] = { text: text, source: source };
+      out[HEADLINES[i]] = { text: text, source: source };
     }
     return out;
   }
@@ -48,6 +51,10 @@
     var d = new Date(Date.UTC(a[0], a[1] - 1, a[2] + n));
     return d.getUTCFullYear() + '-' + pad(d.getUTCMonth() + 1) + '-' + pad(d.getUTCDate());
   }
+  function isFriday(key) { // Toronto calendar date, weekday is timezone-free
+    var a = key.split('-').map(Number);
+    return new Date(Date.UTC(a[0], a[1] - 1, a[2])).getUTCDay() === 5;
+  }
   /* Complete, ordered adhan boundaries, else null. TODAY must carry
      all five, explicitly: a missing Isha padded out by tomorrow's Fajr
      is five entries but not a day, and isFinite(null) is true, so null
@@ -58,7 +65,8 @@
     var has = function (o, k) { return !!o && o[k] != null && o[k] !== '' && isFinite(o[k]); };
     if (!KEYS.every(function (k) { return has(t, k); })) return null;
     var out = KEYS.map(function (k) {
-      return { key: k, at: Number(t[k]) * 1000, day: today };
+      return { key: k === 'dhuhr' && isFriday(today) ? 'jumuah' : k,
+        at: Number(t[k]) * 1000, day: today };
     });
     var tomorrow = addDays(today, 1), n = (adhan || {})[tomorrow];
     if (has(n, 'fajr')) out.push({ key: 'fajr', at: Number(n.fajr) * 1000, day: tomorrow });
@@ -77,7 +85,7 @@
       delay: next ? Math.max(0, next.at - nowMs) : null };
   }
   window.TICHeadline = { _test: { reminders: REMINDERS, validHeadlines: validHeadlines,
-    boundaries: boundaries, periodAt: periodAt, dayKey: dayKey, addDays: addDays } };
+    boundaries: boundaries, periodAt: periodAt, dayKey: dayKey, addDays: addDays, isFriday: isFriday } };
 
   var h1 = document.querySelector('[data-prayer-headline]');
   var source = document.querySelector('[data-prayer-headline-source]');

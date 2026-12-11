@@ -107,7 +107,7 @@ periods.forEach((p, i) => {
 
 const h = load('src/data/headlines.json', null);
 if (h !== null && !isObj(h)) err('headlines.json must be an object');
-if (isObj(h)) KEYS.forEach((k) => {
+if (isObj(h)) [...KEYS, 'jumuah'].forEach((k) => {
   if (!nonEmpty(h[k]?.text) || !nonEmpty(h[k]?.source)) err(`headlines.json: ${k} needs text and source`);
   else if (h[k].text.length > 180) err(`headlines.json: ${k} is too long for the hero (${h[k].text.length} chars, max 180)`);
 });

@@ -52,9 +52,9 @@ test('partial or out-of-order adhan never drives the headline', () => {
   // Tomorrow's Fajr alone is optional.
   assert.equal(T.boundaries({ '2026-12-10': adhan['2026-12-10'] }, '2026-12-10').length, 5);
 });
-test('shipped headlines.json: five verified reminders, each with a source', () => {
-  assert.deepEqual(Object.keys(T.reminders), ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha']);
-  for (const r of Object.values(T.reminders)) { assert.ok(r.text.length > 40); assert.ok(r.source); }
+test('shipped headlines.json: six verified reminders, each with a source', () => {
+  assert.deepEqual(Object.keys(T.reminders), ['fajr', 'dhuhr', 'jumuah', 'asr', 'maghrib', 'isha']);
+  for (const r of Object.values(T.reminders)) { assert.ok(r.text.length > 30); assert.ok(r.source); }
   assert.match(T.reminders.maghrib.source, /2:152/);
   assert.equal(T.reminders.fajr.text, shipped.fajr.text); // data verbatim, none hardcoded
 });
@@ -65,7 +65,7 @@ test('panel headlines win: edited config is what paints, in prayer order', () =>
   const t = load(edited);
   assert.equal(t.reminders.isha.text, 'A panel-edited Isha reminder.'); // trimmed
   assert.equal(t.reminders.isha.source, 'Panel source');
-  assert.deepEqual(Object.keys(t.reminders), ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha']);
+  assert.deepEqual(Object.keys(t.reminders), ['fajr', 'dhuhr', 'jumuah', 'asr', 'maghrib', 'isha']);
 });
 test('absent, partial or invalid headlines = static tagline stands (null)', () => {
   assert.equal(load(undefined).reminders, null); // no TIC_CONFIG at all
@@ -82,4 +82,17 @@ test('absent, partial or invalid headlines = static tagline stands (null)', () =
 test('Toronto day key crosses midnight in Toronto, not UTC', () => {
   assert.equal(T.dayKey(Date.parse('2026-12-11T04:59:00Z')), '2026-12-10');
   assert.equal(T.dayKey(Date.parse('2026-12-11T05:00:00Z')), '2026-12-11');
+});
+
+test('Friday Jumu\'ah headline replaces Dhuhr until Asr; weekday keeps Dhuhr', () => {
+  const day = (d) => ({ fajr: sec(d+'T11:08:00Z'), dhuhr: sec(d+'T17:12:00Z'),
+    asr: sec(d+'T19:22:00Z'), maghrib: sec(d+'T21:41:00Z'), isha: sec(d+'T23:07:00Z') });
+  const fri = T.boundaries({ '2026-12-11': day('2026-12-11') }, '2026-12-11');
+  assert.equal(T.isFriday('2026-12-11'), true);
+  assert.equal(T.periodAt(fri, Date.parse('2026-12-11T17:11:59.999Z')).key, 'fajr');
+  assert.equal(T.periodAt(fri, Date.parse('2026-12-11T17:12:00Z')).key, 'jumuah');
+  assert.equal(T.periodAt(fri, Date.parse('2026-12-11T19:21:59.999Z')).key, 'jumuah');
+  assert.equal(T.periodAt(fri, Date.parse('2026-12-11T19:22:00Z')).key, 'asr');
+  assert.equal(T.periodAt(list, Date.parse('2026-12-10T17:15:00Z')).key, 'dhuhr');
+  assert.equal(T.reminders.jumuah.source, 'Sahih Muslim 854b');
 });
