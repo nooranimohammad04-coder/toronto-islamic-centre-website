@@ -224,26 +224,30 @@ ul.fact-list{list-style:none;padding:0}
   gap:4px 18px;color:var(--cream-muted);text-align:right}
 .top-bar a{color:var(--cream-100);text-decoration:none}
 .top-bar a:hover{color:var(--green-300);text-decoration:underline}
-/* Glass chrome throughout, not only on scroll, and it is SKY glass,
-   never milky white (user, Dec 10: the pale capsule "doesn't match the
-   theme, little too white and not really stary"). This base/day paint
-   is the hero sky itself — blue at the top, sunlight from the upper
-   right, warm cream at the horizon; night/dawn/dusk remap it below to
-   deep green-navy with real stars. Translucent enough that the hero
-   and posters visibly blur under it, opaque enough that the real logo
-   and labels always read. Scrolling only deepens the shadow. */
-.navbar{position:sticky;top:0;z-index:100;
-  background-color:rgba(211,236,242,.84);
-  background-image:radial-gradient(ellipse 46% 150% at 88% -55%,rgba(247,220,143,.62),transparent 62%),
-  linear-gradient(180deg,rgba(169,214,232,.62),rgba(211,236,242,.34) 54%,rgba(248,236,208,.58));
-  -webkit-backdrop-filter:var(--glass-blur-chrome);backdrop-filter:var(--glass-blur-chrome);
-  border-bottom:1px solid rgba(47,107,63,.18);
-  box-shadow:0 1px 0 rgba(31,68,41,.06),inset 0 1px 0 rgba(255,252,238,.52);
+/* WATER, NOT PLASTIC (user, Dec 10 late: "make light as weight not
+   too like weight empty the inside of water"). The centre of every
+   piece of nav glass is almost empty; only the rim, the top
+   highlight and a faint bottom refraction say "glass". The blur
+   lives on .navbar::before, NEVER on .navbar itself: a backdrop
+   filter on the bar makes it a backdrop root, so the capsule and
+   dropdown inside could never sample (or blur) the page behind
+   them — that is also why the old dropdown ghosted unblurred.
+   Day alphas: header 14% at rest, 50% scrolled; capsule centre 7%. */
+.navbar{position:sticky;top:0;z-index:100;background:transparent;
+  border-bottom:1px solid rgba(31,68,41,.08);
   transition:box-shadow 200ms var(--ease-out)}
-.navbar.is-scrolled{
-  box-shadow:0 14px 38px rgba(15,42,25,.18),0 2px 10px rgba(15,42,25,.08),
-  inset 0 1px 0 rgba(255,252,238,.58)}
-.navbar-content{width:min(1200px,100% - (var(--gutter) * 2));margin-inline:auto;
+.navbar::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+  background-color:rgba(253,250,240,.14);
+  background-image:radial-gradient(ellipse 46% 150% at 88% -55%,rgba(247,220,143,.14),transparent 62%);
+  -webkit-backdrop-filter:blur(4px) saturate(150%);backdrop-filter:blur(4px) saturate(150%);
+  transition:background-color 220ms var(--ease-out)}
+/* Scrolled over posters/text: just enough tint + blur to read
+   (50% cream over the darkest green still leaves ink about 6:1),
+   colours behind it still clearly show. */
+.navbar.is-scrolled{box-shadow:0 8px 24px rgba(15,42,25,.10)}
+.navbar.is-scrolled::before{background-color:rgba(253,250,240,.50);
+  -webkit-backdrop-filter:blur(14px) saturate(170%);backdrop-filter:blur(14px) saturate(170%)}
+.navbar-content{position:relative;z-index:1;width:min(1200px,100% - (var(--gutter) * 2));margin-inline:auto;
   min-height:var(--header-h);display:flex;align-items:center;gap:14px}
 .brand{display:inline-flex;align-items:center;gap:12px;min-height:44px;min-width:0;
   color:var(--ink);text-decoration:none;flex:none}
@@ -259,29 +263,35 @@ ul.fact-list{list-style:none;padding:0}
    liquid-glass capsule, plus More, the one dropdown. Same row as the
    logo wherever that honestly fits; on phones the capsule takes its
    own full-width row. It never scrolls sideways and never truncates.
-   The filled deep-green indicator means current/hovered and nothing
-   else: Donate is one small lime dot, never a solid fill. */
+   The translucent green-water indicator means current/hovered and
+   nothing else: Donate is one small lime dot, never a solid fill. */
 .nav-quick,.nav-more__button{
-  background-color:rgba(226,242,243,.56);
-  background-image:radial-gradient(ellipse 52% 170% at 92% -60%,rgba(247,220,143,.55),transparent 64%),
-  linear-gradient(180deg,rgba(169,214,232,.50),rgba(211,236,242,.22) 52%,rgba(248,236,208,.50));
-  -webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);
-  border:1px solid rgba(47,107,63,.24);
-  box-shadow:0 12px 30px rgba(15,42,25,.18),0 3px 8px rgba(15,42,25,.09),
-  inset 0 1px 0 rgba(255,252,238,.58),inset 0 -1px 0 rgba(31,68,41,.14),
-  inset 1px 0 0 rgba(255,252,238,.28),inset -1px 0 0 rgba(31,68,41,.05)}
+  /* Empty centre (7%), light only at the edges: a bright top lip,
+     clear middle, faint blue-green refraction along the bottom. */
+  background-color:rgba(255,255,255,.07);
+  background-image:linear-gradient(180deg,rgba(255,255,255,.20),rgba(255,255,255,0) 20%,
+  rgba(255,255,255,0) 80%,rgba(169,214,232,.12));
+  -webkit-backdrop-filter:blur(9px) saturate(190%) brightness(1.04);
+  backdrop-filter:blur(9px) saturate(190%) brightness(1.04);
+  border:1px solid rgba(31,68,41,.17);
+  box-shadow:0 4px 14px rgba(15,42,25,.09),0 1px 3px rgba(15,42,25,.05),
+  inset 0 1px 0 rgba(255,255,255,.75),inset 0 -1px 0 rgba(255,255,255,.38),
+  inset 1px 0 0 rgba(255,255,255,.32),inset -1px 0 0 rgba(255,255,255,.18),
+  inset 0 0 0 1px rgba(255,255,255,.14)}
 .nav-quick{position:relative;display:flex;align-items:center;gap:1px;margin-left:auto;
   min-width:0;padding:3px;border-radius:var(--radius-nav)}
 .nav-quick>*{flex:none}
 .nav-quick :focus-visible{outline-offset:-2px}
 .nav-liquid{position:absolute;left:0;top:0;z-index:1;width:0;height:44px;
   border-radius:var(--radius-nav-inner);pointer-events:none;opacity:0;
-  background-color:var(--deep);
-  background-image:linear-gradient(140deg,rgba(205,232,200,.18),transparent 46%,rgba(0,0,0,.10)),
-  linear-gradient(180deg,#2c623c,#1f4429);
-  border:1px solid rgba(31,68,41,.55);
-  box-shadow:0 6px 18px rgba(15,42,25,.30),inset 0 1px 0 rgba(205,232,200,.38),
-  inset 0 -1px 0 rgba(0,0,0,.22);
+  /* Green water, not a block: 24% tint, clear enough to see through,
+     defined by its rim. Label on top stays ink. */
+  background-color:rgba(92,171,59,.24);
+  background-image:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,0) 30%,
+  rgba(255,255,255,0) 76%,rgba(47,107,63,.14));
+  border:1px solid rgba(47,107,63,.42);
+  box-shadow:0 2px 8px rgba(15,42,25,.10),inset 0 1px 0 rgba(255,255,255,.70),
+  inset 0 -1px 0 rgba(255,255,255,.30),inset 0 0 0 1px rgba(255,255,255,.14);
   transition:transform 380ms cubic-bezier(.22,1.18,.36,1),
   width 380ms cubic-bezier(.22,1.18,.36,1),opacity 180ms var(--ease-out)}
 .nav-liquid.is-on{opacity:1}
@@ -291,23 +301,24 @@ ul.fact-list{list-style:none;padding:0}
   text-decoration:none;white-space:nowrap;border-radius:var(--radius-nav-inner);
   transition:color 220ms var(--ease-out),transform 180ms var(--ease-out)}
 .nav-link:hover{color:var(--deep)}
-.navbar:not(.has-liquid) .nav-link:hover{background:rgba(228,240,220,.85)}
+.navbar:not(.has-liquid) .nav-link:hover{background:rgba(92,171,59,.12)}
 .nav-link:active{transform:scale(.96);transition-duration:75ms;
   transition-timing-function:var(--ease-press)}
 .nav-link.is-current{font-weight:600}
-/* Cream only on the pill the deep-green indicator is actually under
-   (tic-nav.js marks it); the no-JS fallback paints the same fill. */
-.nav-link.is-liquid-target{color:var(--cream-100)}
-.navbar:not(.has-liquid) .nav-link.is-current{color:var(--cream-100);
-  background-image:linear-gradient(140deg,rgba(205,232,200,.18),transparent 46%),
-  linear-gradient(180deg,#2c623c,#1f4429);
-  box-shadow:0 6px 18px rgba(15,42,25,.28),inset 0 1px 0 rgba(205,232,200,.38)}
-/* Donate: one small lime dot only — no ring, no halo. The filled
-   deep-green indicator is by far the strongest thing in the capsule. */
-.nav-donate{gap:5px;font-weight:600;color:var(--deep)}
+/* Ink on the green water (tic-nav.js marks the pill the indicator
+   is under); the no-JS fallback paints the same translucent tint. */
+.nav-link.is-liquid-target{color:var(--ink);font-weight:600}
+.navbar:not(.has-liquid) .nav-link.is-current{color:var(--ink);
+  background-color:rgba(92,171,59,.24);
+  background-image:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,0) 30%,
+  rgba(255,255,255,0) 76%,rgba(47,107,63,.14));
+  box-shadow:inset 0 0 0 1px rgba(47,107,63,.42),inset 0 1px 0 rgba(255,255,255,.70)}
+/* Donate: one small lime dot only — no ring, no halo. Ink, so it
+   still reads when the clear capsule passes over a dark poster. */
+.nav-donate{gap:5px;font-weight:600;color:var(--ink)}
 .nav-donate::before{content:"";width:6px;height:6px;flex:none;border-radius:50%;
   background:var(--brand)}
-.nav-donate.is-liquid-target{color:var(--cream-100)}
+.nav-donate.is-liquid-target{color:var(--ink)}
 .nav-group{position:static}
 /* Mega menu: light glass panel under the header. Layout only —
    tic-nav.js injects open/close states and timing. */
@@ -341,28 +352,31 @@ ul.fact-list{list-style:none;padding:0}
 .nav-more__button:hover{color:var(--deep)}
 .nav-more__button:active{transform:scale(.96);transition-duration:75ms;
   transition-timing-function:var(--ease-press)}
-.nav-more__button.is-current{color:var(--cream-100);border-color:rgba(31,68,41,.55);
-  background-color:var(--deep);
-  background-image:linear-gradient(140deg,rgba(205,232,200,.18),transparent 46%,rgba(0,0,0,.10)),
-  linear-gradient(180deg,#2c623c,#1f4429);
-  box-shadow:0 6px 18px rgba(15,42,25,.30),inset 0 1px 0 rgba(205,232,200,.38)}
+.nav-more__button.is-current{color:var(--ink);border-color:rgba(47,107,63,.42);
+  background-color:rgba(92,171,59,.24);
+  background-image:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,0) 30%,
+  rgba(255,255,255,0) 76%,rgba(47,107,63,.14));
+  box-shadow:0 2px 8px rgba(15,42,25,.10),inset 0 1px 0 rgba(255,255,255,.70),
+  inset 0 -1px 0 rgba(255,255,255,.30)}
 .nav-more__chevron{width:8px;height:8px;flex:none;margin-top:-3px;
   border-right:2px solid currentColor;border-bottom:2px solid currentColor;
   transform:rotate(45deg);transition:transform 260ms cubic-bezier(.22,1.18,.36,1)}
 .nav-more__button[aria-expanded="true"] .nav-more__chevron{
   transform:rotate(225deg) translate(-2px,-2px)}
-/* A menu you read, not a window: 100% opaque solid, glass sheen over
-   it. 95% failed in real QA: the navbar's own backdrop-filter makes
-   it a backdrop root, so this panel's blur can never sample the hero
-   behind it and the last 5% ghosted the headline through unblurred.
-   Extra specificity so .nav-panel glass fallbacks cannot re-alpha it. */
-.navbar .nav-more .nav-more__panel{background-color:#fdf9ef;
-  background-image:radial-gradient(ellipse 80% 46% at 92% -12%,rgba(247,220,143,.52),transparent 64%),
-  linear-gradient(180deg,rgba(169,214,232,.46),rgba(211,236,242,.14) 34%,rgba(248,236,208,.40));
-  -webkit-backdrop-filter:blur(30px) saturate(170%);backdrop-filter:blur(30px) saturate(170%);
-  border-color:rgba(47,107,63,.24);
-  box-shadow:0 22px 54px rgba(15,42,25,.30),
-  inset 0 1px 0 rgba(255,252,238,.60),inset 0 -1px 0 rgba(31,68,41,.08);
+/* Frosted water, the one heavier piece: a menu you read. 64% tint
+   plus a real 28px blur — possible now that the bar itself carries
+   no backdrop filter, so this panel actually samples the page and
+   the headline behind it dissolves instead of ghosting through
+   unblurred (the old 95% failure). Extra specificity so .nav-panel
+   glass fallbacks cannot re-tint it. */
+.navbar .nav-more .nav-more__panel{background-color:rgba(253,250,240,.64);
+  background-image:linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,0) 22%,
+  rgba(255,255,255,0) 84%,rgba(169,214,232,.10));
+  -webkit-backdrop-filter:blur(28px) saturate(180%);backdrop-filter:blur(28px) saturate(180%);
+  border:1px solid rgba(31,68,41,.14);
+  box-shadow:0 14px 36px rgba(15,42,25,.16),0 2px 8px rgba(15,42,25,.07),
+  inset 0 1px 0 rgba(255,255,255,.75),inset 0 -1px 0 rgba(255,255,255,.32),
+  inset 0 0 0 1px rgba(255,255,255,.14);
   left:auto;right:0;top:calc(100% + 10px);
   width:min(232px,calc(100vw - 16px));padding:7px;border-radius:var(--radius-glass);
   transform-origin:top right;opacity:0;visibility:hidden;pointer-events:none;
@@ -380,9 +394,9 @@ ul.fact-list{list-style:none;padding:0}
   transition:background-color 150ms var(--ease-out),color 150ms var(--ease-out)}
 .nav-more__main .nav-more__link{min-height:44px;font-size:1rem;font-weight:600;
   letter-spacing:-.01em}
-.nav-more__panel .nav-more__link:hover{background:var(--green-50);
+.nav-more__panel .nav-more__link:hover{background:rgba(92,171,59,.14);
   color:var(--deep);text-decoration:none}
-.nav-more__panel .nav-more__link.is-current{background:var(--green-50);color:var(--deep)}
+.nav-more__panel .nav-more__link.is-current{background:rgba(92,171,59,.20);color:var(--ink)}
 .nav-more__rest{margin-top:6px;padding-top:6px;border-top:1px solid var(--ink-10)}
 .nav-more__rest .nav-more__link{min-height:40px;font-size:.90625rem;font-weight:500}
 .nav-more__phone{margin:4px 0 1px;text-align:center}
@@ -1298,13 +1312,16 @@ html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]){
      starfield above — placed, not tiled, along the top and bottom edges
      of the capsule so no star speckles a label. Dawn/dusk only remap
      these (and --star-* fades their stars for free). */
-  --t-nav-chrome:rgba(6,18,18,.84);
-  --t-nav-sky:linear-gradient(180deg,rgba(4,11,24,.58),rgba(6,20,19,.34) 54%,rgba(9,32,21,.42));
-  --t-nav-horizon:radial-gradient(ellipse 66% 130% at 86% 125%,rgba(92,171,59,.12),transparent 62%);
-  --t-nav-glass:rgba(10,31,28,.58);
-  --t-nav-tint:linear-gradient(180deg,rgba(16,36,44,.46),rgba(11,34,29,.26) 52%,rgba(13,42,28,.40));
-  --t-nav-border:rgba(139,189,165,.27); --t-nav-edge:rgba(183,222,202,.14);
-  --t-nav-panel:#081714;
+  /* Clear dark water: header 20% at rest / 66% scrolled (cream
+     still about 5.5:1 over a white poster), capsule centre 5%,
+     dropdown 68% frost. Stars are dots in the glass, not fill. */
+  --t-nav-chrome:rgba(6,18,18,.20); --t-nav-chrome-scrolled:rgba(6,18,18,.66);
+  --t-nav-sky:linear-gradient(180deg,rgba(4,11,24,.16),rgba(6,20,19,.05) 54%,rgba(9,32,21,.10));
+  --t-nav-horizon:radial-gradient(ellipse 66% 130% at 86% 125%,rgba(92,171,59,.10),transparent 62%);
+  --t-nav-glass:rgba(183,222,202,.05);
+  --t-nav-tint:linear-gradient(180deg,rgba(183,222,202,.13),rgba(183,222,202,0) 22%,rgba(183,222,202,0) 80%,rgba(92,171,59,.09));
+  --t-nav-border:rgba(183,222,202,.30); --t-nav-edge:rgba(214,240,226,.55);
+  --t-nav-panel:rgba(8,23,20,.68);
   --stars-header:
     radial-gradient(circle at 4% 22%,var(--star-a) 0 1.1px,transparent 1.9px),
     radial-gradient(circle at 11% 78%,var(--star-b) 0 1px,transparent 1.7px),
@@ -1344,13 +1361,13 @@ html[data-theme=dawn]{
   --t-glow:rgba(238,168,84,.20); --t-horizon:rgba(238,168,84,.15);
   --star-a:rgba(247,243,234,.40); --star-b:rgba(247,243,234,.24);
   --star-c:rgba(247,243,234,.14); --star-warm:rgba(247,220,143,.30);
-  --t-nav-chrome:rgba(10,18,18,.86);
-  --t-nav-sky:linear-gradient(180deg,rgba(10,16,28,.56),rgba(20,26,22,.34) 54%,rgba(38,34,20,.42));
-  --t-nav-horizon:radial-gradient(ellipse 70% 140% at 84% 128%,rgba(238,168,84,.26),transparent 64%);
-  --t-nav-glass:rgba(16,30,24,.60);
-  --t-nav-tint:linear-gradient(180deg,rgba(18,32,38,.44),rgba(20,34,24,.26) 52%,rgba(52,42,22,.38));
-  --t-nav-border:rgba(190,198,160,.26); --t-nav-edge:rgba(232,214,178,.15);
-  --t-nav-panel:#0d1a15;
+  --t-nav-chrome:rgba(10,18,18,.22); --t-nav-chrome-scrolled:rgba(10,18,18,.68);
+  --t-nav-sky:linear-gradient(180deg,rgba(10,16,28,.15),rgba(20,26,22,.05) 54%,rgba(38,34,20,.10));
+  --t-nav-horizon:radial-gradient(ellipse 70% 140% at 84% 128%,rgba(238,168,84,.16),transparent 64%);
+  --t-nav-glass:rgba(232,214,178,.05);
+  --t-nav-tint:linear-gradient(180deg,rgba(232,214,178,.13),rgba(232,214,178,0) 22%,rgba(232,214,178,0) 80%,rgba(238,168,84,.10));
+  --t-nav-border:rgba(232,214,178,.30); --t-nav-edge:rgba(246,232,200,.52);
+  --t-nav-panel:rgba(13,26,21,.70);
 }
 /* Dusk: dark blue-green evening, ember horizon, stars returning */
 html[data-theme=dusk]{
@@ -1363,13 +1380,13 @@ html[data-theme=dusk]{
   --t-glow:rgba(232,130,80,.17); --t-horizon:rgba(232,130,80,.14);
   --star-a:rgba(247,243,234,.52); --star-b:rgba(247,243,234,.30);
   --star-c:rgba(247,243,234,.17); --star-warm:rgba(247,220,143,.38);
-  --t-nav-chrome:rgba(8,13,22,.87);
-  --t-nav-sky:linear-gradient(180deg,rgba(6,10,24,.60),rgba(13,18,28,.36) 54%,rgba(34,26,22,.42));
-  --t-nav-horizon:radial-gradient(ellipse 70% 140% at 84% 128%,rgba(232,130,80,.24),transparent 64%);
-  --t-nav-glass:rgba(13,24,30,.62);
-  --t-nav-tint:linear-gradient(180deg,rgba(15,28,44,.46),rgba(14,28,30,.28) 52%,rgba(48,34,24,.38));
-  --t-nav-border:rgba(150,180,190,.26); --t-nav-edge:rgba(196,214,222,.14);
-  --t-nav-panel:#0c141b;
+  --t-nav-chrome:rgba(8,13,22,.22); --t-nav-chrome-scrolled:rgba(8,13,22,.68);
+  --t-nav-sky:linear-gradient(180deg,rgba(6,10,24,.16),rgba(13,18,28,.05) 54%,rgba(34,26,22,.10));
+  --t-nav-horizon:radial-gradient(ellipse 70% 140% at 84% 128%,rgba(232,130,80,.15),transparent 64%);
+  --t-nav-glass:rgba(196,214,222,.05);
+  --t-nav-tint:linear-gradient(180deg,rgba(196,214,222,.13),rgba(196,214,222,0) 22%,rgba(196,214,222,0) 80%,rgba(232,130,80,.09));
+  --t-nav-border:rgba(196,214,222,.30); --t-nav-edge:rgba(222,236,242,.52);
+  --t-nav-panel:rgba(12,20,27,.70);
 }
 
 html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) body{
@@ -1494,14 +1511,15 @@ html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .top-bar{
 html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .top-bar__contact{
   color:var(--cream-muted)}
 html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .navbar{
+  border-bottom-color:rgba(183,222,202,.12)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .navbar::before{
   background-color:var(--t-nav-chrome);
-  border-bottom-color:var(--t-nav-border);
   background-image:var(--stars-header),var(--t-nav-horizon),var(--t-nav-sky);
-  background-repeat:no-repeat;
-  box-shadow:0 1px 0 rgba(0,0,0,.34),inset 0 1px 0 var(--t-nav-edge)}
+  background-repeat:no-repeat}
 html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .navbar.is-scrolled{
-  box-shadow:0 16px 40px rgba(0,0,0,.54),0 2px 12px rgba(0,0,0,.32),
-  inset 0 1px 0 var(--t-nav-edge)}
+  box-shadow:0 10px 28px rgba(0,0,0,.36)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .navbar.is-scrolled::before{
+  background-color:var(--t-nav-chrome-scrolled)}
 html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .brand,
 html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .brand:hover{color:var(--t-text)}
 html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-link,
@@ -1535,18 +1553,18 @@ html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-panel-foote
   border-top-color:var(--t-line)}
 html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-panel-footer a{
   color:var(--green-300)}
-/* Same sky, still a menu you read: solid deep base, faint stars and
-   horizon painted over it, never alpha (see the base rule). */
+/* Same water, frosted harder: 68-70% dark tint, real 28px blur of
+   the page behind it, faint stars in the glass. */
 html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .navbar .nav-more .nav-more__panel{
-  background-color:var(--t-nav-panel); /* solid token, no alpha */
+  background-color:var(--t-nav-panel);
   background-image:var(--stars-faint),var(--t-nav-horizon),var(--t-nav-sky);
   background-size:var(--stars-faint-size),100% 100%,100% 100%;
   background-position:var(--stars-faint-pos),0 0,0 0;
   background-repeat:repeat,repeat,repeat,repeat,no-repeat,no-repeat;
-  -webkit-backdrop-filter:blur(30px) saturate(160%);backdrop-filter:blur(30px) saturate(160%);
+  -webkit-backdrop-filter:blur(28px) saturate(160%);backdrop-filter:blur(28px) saturate(160%);
   border-color:var(--t-nav-border);
-  box-shadow:0 24px 58px rgba(0,0,0,.62),inset 0 1px 0 var(--t-nav-edge),
-  inset 0 -1px 0 rgba(0,0,0,.36)}
+  box-shadow:0 14px 36px rgba(0,0,0,.40),inset 0 1px 0 var(--t-nav-edge),
+  inset 0 -1px 0 rgba(183,222,202,.16),inset 0 0 0 1px rgba(183,222,202,.08)}
 html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-more__button{color:var(--t-text)}
 html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-more__button:hover,
 html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-more__button.is-current{color:var(--green-300)}
@@ -1558,42 +1576,41 @@ html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-more__panel
   background:rgba(92,171,59,.24);color:var(--t-text)}
 html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-more__panel .nav-more__phone a{color:var(--green-300)}
 
-/* The capsule the user rejected was cream at 9% under white at 26%
-   with a white rim: pale grey-green, no sky in it. Now it is deep
-   green-navy glass a step lighter than the header, cool hairline,
-   dark shadow, and stars inside it along its edges. */
+/* Clear dark water: 5% centre, so the starry header and whatever
+   scrolls behind it show through; rim and lip do the work, stars
+   sit crisp along its edges. */
 html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-quick,
 html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-more__button{
   background-color:var(--t-nav-glass);
   background-repeat:no-repeat;
-  -webkit-backdrop-filter:blur(24px) saturate(150%);backdrop-filter:blur(24px) saturate(150%);
+  -webkit-backdrop-filter:blur(9px) saturate(170%);backdrop-filter:blur(9px) saturate(170%);
   border-color:var(--t-nav-border);
-  box-shadow:0 12px 32px rgba(0,0,0,.52),0 3px 9px rgba(0,0,0,.32),
-  inset 0 1px 0 var(--t-nav-edge),inset 0 -1px 0 rgba(0,0,0,.42),
-  inset 1px 0 0 rgba(183,222,202,.06)}
+  box-shadow:0 4px 14px rgba(0,0,0,.26),0 1px 3px rgba(0,0,0,.18),
+  inset 0 1px 0 var(--t-nav-edge),inset 0 -1px 0 rgba(183,222,202,.20),
+  inset 1px 0 0 rgba(183,222,202,.16),inset -1px 0 0 rgba(183,222,202,.08),
+  inset 0 0 0 1px rgba(183,222,202,.07)}
 html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-quick{
   background-image:var(--stars-capsule),var(--t-nav-horizon),var(--t-nav-tint)}
 html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-more__button{
   background-image:var(--stars-more),var(--t-nav-horizon),var(--t-nav-tint)}
-/* Active: deep green with a soft green glow, never pale, no white
-   sheen; cream label on top. Donate stays one small lime dot. */
+/* Active: translucent green water (28%) with a brighter rim, not
+   a solid block; cream label. Donate stays one small lime dot. */
 html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-liquid,
 html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-more__button.is-current{
-  background-color:#17452a;
-  background-image:radial-gradient(ellipse 90% 130% at 50% -30%,rgba(92,171,59,.34),transparent 66%),
-  linear-gradient(180deg,#205735,#143d25);
-  border-color:rgba(130,190,125,.44);
-  box-shadow:0 0 16px rgba(92,171,59,.24),0 6px 20px rgba(0,0,0,.50),
-  inset 0 1px 0 rgba(183,222,202,.24),inset 0 -1px 0 rgba(0,0,0,.34)}
+  background-color:rgba(92,171,59,.28);
+  background-image:linear-gradient(180deg,rgba(214,240,226,.20),rgba(214,240,226,0) 32%,
+  rgba(214,240,226,0) 76%,rgba(92,171,59,.14));
+  border-color:rgba(156,201,138,.58);
+  box-shadow:0 0 12px rgba(92,171,59,.18),0 2px 8px rgba(0,0,0,.24),
+  inset 0 1px 0 rgba(214,240,226,.55),inset 0 -1px 0 rgba(183,222,202,.20)}
 html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .navbar:not(.has-liquid) .nav-link:hover{
-  background:rgba(92,171,59,.16)}
+  background:rgba(92,171,59,.14)}
 html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .navbar:not(.has-liquid) .nav-link.is-current{
   color:var(--cream-100);
-  background-color:#17452a;
-  background-image:radial-gradient(ellipse 90% 130% at 50% -30%,rgba(92,171,59,.34),transparent 66%),
-  linear-gradient(180deg,#205735,#143d25);
-  box-shadow:0 0 16px rgba(92,171,59,.24),0 6px 20px rgba(0,0,0,.50),
-  inset 0 1px 0 rgba(183,222,202,.24)}
+  background-color:rgba(92,171,59,.28);
+  background-image:linear-gradient(180deg,rgba(214,240,226,.20),rgba(214,240,226,0) 32%,
+  rgba(214,240,226,0) 76%,rgba(92,171,59,.14));
+  box-shadow:inset 0 0 0 1px rgba(156,201,138,.58),inset 0 1px 0 rgba(214,240,226,.55)}
 html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-donate{
   color:var(--green-300)}
 html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-link.is-liquid-target{
@@ -1940,13 +1957,11 @@ html[data-theme=day] .section--cream{
   background-image:radial-gradient(ellipse 75% 90% at 88% -10%,rgba(247,220,143,.38),transparent 62%)}
 html[data-theme=day] .prayer-overlap{
   background:linear-gradient(180deg,#e2eff0 0,#f3efdc 46%,var(--t-warm) 100%)}
-/* Day header/capsule/More keep the base sky glass: blue, sunlight,
-   warm horizon. No flat cream override. */
+/* Day header/capsule/More keep the base clear water glass. */
 html[data-theme=day] .nav-panel,html[data-theme=day] .nav-mobile,
 html[data-theme=day] [data-nav-mobile],html[data-theme=day] .filter-bar,
 html[data-theme=day] .sticky-bar{
   background-color:rgba(253,248,236,.82)}
-html[data-theme=day] .navbar .nav-more .nav-more__panel{background-color:#fdf9ef}
 html[data-theme=day] .card,html[data-theme=day] .program-card,
 html[data-theme=day] .event-card,html[data-theme=day] .announcement-card,
 html[data-theme=day] .video-card,html[data-theme=day] .intent-tile,
@@ -2136,6 +2151,23 @@ html[data-theme=day] .hero-sky .button--ghost:hover{
     background-color:rgba(253,250,242,.96);background-image:none;
     -webkit-backdrop-filter:none;backdrop-filter:none}
 }
+}
+
+
+/* No blur / reduced transparency: the water goes opaque, dropdown
+   included (its three-class base outranks the generic fallbacks). */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .navbar::before{display:none}
+  .navbar .nav-more .nav-more__panel{background-color:#fdf9ef;background-image:none}
+  html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .navbar .nav-more .nav-more__panel{
+    background-color:var(--t-glass-solid);background-image:none}
+}
+@media (prefers-reduced-transparency:reduce){
+  .navbar::before{display:none}
+  .navbar .nav-more .nav-more__panel{background-color:#fdf9ef;background-image:none;
+    -webkit-backdrop-filter:none;backdrop-filter:none}
+  html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .navbar .nav-more .nav-more__panel{
+    background-color:var(--t-glass-solid);background-image:none}
 }
 
 @media print{

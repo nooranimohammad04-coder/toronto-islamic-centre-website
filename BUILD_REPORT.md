@@ -697,3 +697,31 @@ adhan headline still use real time. RESTORE NORMAL: change that one
 line to var FORCE_THEME = null; then rebuild — real-time and preview
 logic is unchanged and still tested (tests load the same code with
 the flag null, plus a verbatim shipped-flag test).
+
+## Water nav glass — Dec 10, 2026 (after bba1c83)
+
+User on the day capsule: "make light as weight not too like weight
+empty the inside of water" — lightweight, hollow inside, like water.
+The sky-filled capsule and solid dark-green More read as heavy plastic.
+
+- Architecture fix first: the blur moved off .navbar onto
+  .navbar::before. A backdrop filter on the bar made it a backdrop
+  root, so capsule and dropdown could never sample/blur the page
+  behind them (also the old dropdown ghosting). Now they really can.
+- Empty centres, glass only at the edges (thin rim, bright top lip,
+  faint bottom refraction, tiny soft shadow): day header 14% tint
+  at rest / 50% scrolled (14px blur), capsule+More 7% centre, 9px
+  blur; night header 20% / 66%, capsule 5% with crisp stars in the
+  glass; dawn/dusk 22% / 68%, 5%, warm horizons kept.
+- Active indicator and More-current: translucent green water, 24%
+  day (ink label) / 28% dark (cream), brighter rim — no solid block
+  anywhere. Donate dot unchanged.
+- Dropdown is the one frosted piece: 64% day / 68-70% dark with a
+  real 28px blur of the page, so the headline dissolves instead of
+  competing; cascade test still proves open wins. No-blur/reduced-
+  transparency fallbacks go opaque, dropdown included.
+- Untouched: S25 radii, layout, compaction, FORCE_THEME day.
+
+Real-browser QA must confirm: capsule reads empty/water at rest and
+over posters, logo/labels readable scrolled over dark sections,
+active tint obvious enough, dropdown frost readable, night stars.

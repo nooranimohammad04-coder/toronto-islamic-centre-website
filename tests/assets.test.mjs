@@ -67,18 +67,33 @@ test('More dropdown open state outranks its opaque base in generated CSS', () =>
   assert.equal(value(winner('pointer-events', true), 'pointer-events'), 'auto');
 });
 
-test('header glass matches the sky: starry dark, sunny day, no milky capsule', () => {
+test('nav is water, not plastic: empty centre, rim only, no solid active', () => {
   const css = readFileSync(join(DOCS, 'assets/css/site.css'), 'utf8');
-  // The rejected night capsule: cream base under a strong white sheen.
-  assert.ok(!css.includes('rgba(247,243,234,.09)'), 'pale night capsule base is back');
-  assert.ok(!css.includes('rgba(255,255,255,.26),rgba(255,255,255,.08)'), 'milky white nav sheen is back');
-  for (const token of ['--stars-header:', '--stars-capsule:', '--stars-more:',
-    '--t-nav-panel:#081714', 'background-image:var(--stars-capsule)',
-    'background-image:var(--stars-more)', 'background-color:var(--t-nav-panel)',
-    'rgba(169,214,232', 'rgba(247,220,143']) {
-    assert.ok(css.includes(token), 'missing sky-glass token ' + token);
+  // Rejected fills: milky night sheen, pale day capsule/header, solid
+  // deep-green active blocks, solid dropdown.
+  for (const dead of ['rgba(247,243,234,.09)', 'rgba(255,255,255,.26),rgba(255,255,255,.08)',
+    'rgba(226,242,243,.56)', 'rgba(211,236,242,.84)', '#2c623c', '#17452a',
+    '--t-nav-panel:#081714', '--t-nav-glass:rgba(10,31,28,.58)']) {
+    assert.ok(!css.includes(dead), 'heavy nav fill is back: ' + dead);
   }
+  for (const token of ['--stars-header:', '--stars-capsule:', '--stars-more:',
+    'background-image:var(--stars-capsule)', 'background-image:var(--stars-more)',
+    // Day: header 14% / 50% scrolled, capsule centre 7%, active 24%,
+    // dropdown 64% frost. Night: 20% / 66%, centre 5%, active 28%, 68%.
+    'rgba(253,250,240,.14)', 'rgba(253,250,240,.50)', 'rgba(255,255,255,.07)',
+    'rgba(92,171,59,.24)', 'rgba(253,250,240,.64)',
+    '--t-nav-chrome:rgba(6,18,18,.20)', '--t-nav-chrome-scrolled:rgba(6,18,18,.66)',
+    '--t-nav-glass:rgba(183,222,202,.05)', 'rgba(92,171,59,.28)',
+    '--t-nav-panel:rgba(8,23,20,.68)', 'background-color:var(--t-nav-panel)',
+    'blur(9px)', 'blur(28px)']) {
+    assert.ok(css.includes(token), 'missing water-glass token ' + token);
+  }
+  // The bar itself must carry no backdrop filter, or it becomes a
+  // backdrop root and capsule/dropdown cannot blur the page.
+  const bar = css.match(/(?:^|\n)\.navbar\{([^}]*)\}/)[1];
+  assert.ok(!bar.includes('backdrop-filter'), 'backdrop filter back on .navbar');
+  assert.ok(css.includes('.navbar::before{'), 'header blur layer missing');
   // Dawn and dusk keep their own warm horizon, not the night one.
-  assert.ok(css.includes('rgba(238,168,84,.26)'));
-  assert.ok(css.includes('rgba(232,130,80,.24)'));
+  assert.ok(css.includes('rgba(238,168,84,.16)'));
+  assert.ok(css.includes('rgba(232,130,80,.15)'));
 });
