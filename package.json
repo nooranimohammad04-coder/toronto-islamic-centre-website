@@ -1,0 +1,14 @@
+{
+  "name": "toronto-islamic-centre-website",
+  "version": "1.0.0",
+  "description": "Toronto Islamic Centre static website — dependency-free Node generator, output in docs/ for GitHub Pages.",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "serve": "node scripts/serve.mjs",
+    "preview": "node scripts/build.mjs && node scripts/serve.mjs",
+    "check": "node scripts/check.mjs",
+    "test": "node --test tests/*.test.mjs && node scripts/check.mjs"
+  },
+  "engines": { "node": ">=18" }
+}

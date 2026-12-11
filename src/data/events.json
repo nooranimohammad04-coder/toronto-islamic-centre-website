@@ -1,0 +1,34 @@
+[
+  {
+    "name": "How did the Qur'an reach us?",
+    "slug": "how-did-the-quran-reach-us",
+    "date": "2026-10-31",
+    "time": "2:00–3:00 pm",
+    "location": "817 Yonge St, Toronto Islamic Centre",
+    "kind": "community",
+    "summary": "A talk on the preservation and transmission of the Qur'an.",
+    "details": "",
+    "status": "Past",
+    "formEnabled": false,
+    "capacity": null,
+    "registered": null,
+    "registrationNote": "Fully booked at the time.",
+    "arrivalNote": ""
+  },
+  {
+    "name": "Open House and Masjid Tour",
+    "slug": "open-house-masjid-tour",
+    "date": "2026-10-03",
+    "time": "1:00 pm",
+    "location": "817 Yonge St, Toronto Islamic Centre",
+    "kind": "community",
+    "summary": "Doors open to the whole neighbourhood, no booking needed.",
+    "details": "",
+    "status": "Past",
+    "formEnabled": false,
+    "capacity": null,
+    "registered": null,
+    "registrationNote": "No booking needed.",
+    "arrivalNote": ""
+  }
+]

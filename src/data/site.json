@@ -1,0 +1,65 @@
+{
+  "name": "Toronto Islamic Centre",
+  "shortName": "TIC",
+  "tagline": "A masjid built by the community, owned by the community",
+  "description": "Five daily prayers, Qur'an classes, youth programs and community events at 817 Yonge St. A masjid built by the community, owned by the community.",
+  "address": {
+    "street": "817 Yonge St",
+    "city": "Toronto",
+    "province": "ON",
+    "postalCode": "M4W 2G9",
+    "full": "817 Yonge St, Toronto, ON M4W 2G9"
+  },
+  "phoneDisplay": "(647) 350-4262",
+  "phoneHref": "tel:+16473504262",
+  "email": "info@torontoislamiccentre.com",
+  "bulletinEmail": "bulletin@torontoislamiccentre.com",
+  "charityNumber": "891116725 RR0001",
+  "officeHours": "Monday to Friday, 1:00–9:00 pm",
+  "timezone": "America/Toronto",
+  "social": {
+    "instagram": "https://instagram.com/TICmasjid",
+    "youtube": "https://youtube.com/@TICmasjid",
+    "tiktok": "https://tiktok.com/@TICmasjid"
+  },
+  "external": {
+    "donorChoice": "https://donorchoice.ca/embedded/torontoislamiccentre/",
+    "freeQuran": "https://freequran.myshopify.com/products/free-qurantranslation"
+  },
+  "loan": {
+    "lent": 3900000,
+    "repaid": 1900000,
+    "due": 500000,
+    "dueLabel": "Due Dec 2026",
+    "dueMonth": "December 2026",
+    "asOf": "28 October 2026"
+  },
+  "jumuah": [
+    {
+      "name": "First Jama'ah",
+      "slug": "first-jamaah",
+      "order": 1,
+      "speaker": "Shaykh Kamil Ahmad",
+      "khutbah": "12:30 PM",
+      "iqamah": "1:00 PM",
+      "description": "First Jumu'ah jama'ah every Friday."
+    },
+    {
+      "name": "Second Jama'ah",
+      "slug": "second-jamaah",
+      "order": 2,
+      "speaker": "Shaykh Kamil Ahmad",
+      "khutbah": "1:30 PM",
+      "iqamah": "2:00 PM",
+      "description": "Second Jumu'ah jama'ah every Friday."
+    }
+  ],
+  "liveStream": {
+    "name": "Jumu'ah Livestream",
+    "slug": "jumuah-livestream",
+    "description": "Live stream of Jumu'ah and selected programmes, when running.",
+    "channelUrl": "https://youtube.com/@TICmasjid",
+    "isLive": false,
+    "embedUrl": null
+  }
+}

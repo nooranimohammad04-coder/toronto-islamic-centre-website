@@ -1,0 +1,11 @@
+# docs/ is generated AND committed on purpose (GitHub Pages serves it).
+node_modules/
+.DS_Store
+*.log
+# Never commit secrets — this repository is public.
+.env
+.env.*
+*.pem
+*.key
+credentials*
+*secret*

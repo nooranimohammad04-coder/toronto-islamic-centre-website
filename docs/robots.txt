@@ -1,0 +1,4 @@
+# Preview build — not the live site. Set launch.enabled=true in
+# src/config/site.config.json and rebuild to allow indexing.
+User-agent: *
+Disallow: /

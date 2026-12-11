@@ -1,0 +1,203 @@
+/*
+ * TIC site helpers — filters, client search, display clock. No
+ * dependencies; every URL used here is read from the page, so the site
+ * works from a project subpath and from a custom-domain root alike.
+ * Filters: [data-filter-group="kind"] containing [data-filter-value] chips;
+ *   [data-filter-item] cards whose value is data-kind / data-category /
+ *   data-filter-values / the data-filter-item value itself. "all" shows all.
+ *   Optional [data-filter-empty], [data-filter-count]. ?kind= / ?category=
+ *   in the URL set the starting chip.
+ * Search: form[data-search-form][data-search-index="search-index.json"]
+ *   with input[name=q], plus [data-search-results]. Index = an array (or
+ *   {pages|items|entries:[...]}) of {title,url,description,text}; URLs in
+ *   the index should be relative to the search page (or set
+ *   data-search-base on the form to prefix plain relative URLs).
+ * Display: [data-display-clock], [data-display-date], [data-fullscreen],
+ *   [data-rotate] / [data-orientation="portrait|landscape"] (sets
+ *   data-display-orientation on <html>; CSS owns the layout),
+ *   [data-current-year], [data-reveal] (gets .is-visible in view).
+ */
+(function () {
+  'use strict';
+  var TZ = 'America/Toronto';
+  function $$ (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  function norm(v) { return String(v || '').trim().toLowerCase(); }
+  function itemValues(item, key) {
+    var raw = (key && item.getAttribute('data-' + key)) ||
+      item.getAttribute('data-filter-values') || item.getAttribute('data-kind') ||
+      item.getAttribute('data-category') || item.getAttribute('data-filter-item') || '';
+    return String(raw).split(/[\s,]+/).map(norm).filter(Boolean);
+  }
+  function filters() {
+    var params = new URLSearchParams(window.location.search);
+    var groups = $$('[data-filter-group]').map(function (el) {
+      var key = norm(el.getAttribute('data-filter-group'));
+      var local = $$('[data-filter-item]', el);
+      return { el: el, key: key, items: local.length ? local : $$('[data-filter-item]'),
+        chips: $$('[data-filter-value]', el),
+        value: norm(params.get(key) || params.get('kind') || params.get('category') || 'all') || 'all' };
+    });
+    if (!groups.length) return;
+    function apply(push) {
+      var seen = [];
+      groups.forEach(function (g) {
+        g.chips.forEach(function (c) {
+          var on = norm(c.getAttribute('data-filter-value')) === g.value;
+          c.classList.toggle('is-active', on);
+          if (c.tagName === 'BUTTON') c.setAttribute('aria-pressed', String(on));
+          if (on) c.setAttribute('aria-current', 'true'); else c.removeAttribute('aria-current');
+        });
+        g.items.forEach(function (i) { if (seen.indexOf(i) < 0) seen.push(i); });
+      });
+      var shown = 0;
+      seen.forEach(function (item) {
+        var ok = groups.every(function (g) {
+          return g.items.indexOf(item) < 0 || g.value === 'all' || g.value === '*' ||
+            itemValues(item, g.key).indexOf(g.value) >= 0;
+        });
+        item.hidden = !ok; if (ok) shown++;
+      });
+      $$('[data-filter-empty]').forEach(function (e) { e.hidden = shown > 0; });
+      $$('[data-filter-count]').forEach(function (e) { e.textContent = String(shown); });
+      if (push && window.history && history.replaceState) {
+        var q = new URLSearchParams(window.location.search);
+        groups.forEach(function (g) {
+          if (!g.key) return;
+          if (g.value === 'all') q.delete(g.key); else q.set(g.key, g.value);
+        });
+        history.replaceState(null, '', window.location.pathname +
+          (q.toString() ? '?' + q.toString() : '') + window.location.hash);
+      }
+    }
+    groups.forEach(function (g) {
+      if (!g.chips.some(function (c) { return norm(c.getAttribute('data-filter-value')) === g.value; })) g.value = 'all';
+      g.chips.forEach(function (c) {
+        c.addEventListener('click', function (e) {
+          e.preventDefault(); g.value = norm(c.getAttribute('data-filter-value')) || 'all'; apply(true);
+        });
+      });
+    });
+    apply(false);
+  }
+
+  function search() {
+    var form = document.querySelector('form[data-search-form]');
+    var box = document.querySelector('[data-search-results]');
+    if (!form || !box) return;
+    var input = form.querySelector('input[name=q]');
+    var url = form.getAttribute('data-search-index') || box.getAttribute('data-search-index');
+    if (!input || !url) return;
+    var index = null, failed = false;
+    function load() {
+      if (index || failed) return Promise.resolve();
+      return fetch(url, { credentials: 'same-origin' }).then(function (r) {
+        if (!r.ok) throw new Error(r.status); return r.json();
+      }).then(function (j) {
+        index = Array.isArray(j) ? j : (j.pages || j.items || j.entries || []);
+      }).catch(function () { failed = true; });
+    }
+    function render(q) {
+      box.textContent = '';
+      var note = document.createElement('p');
+      if (failed) { note.textContent = 'Search could not be loaded — please use the menu instead.'; box.appendChild(note); return; }
+      if (!q) { note.textContent = 'Type a word to search the site.'; box.appendChild(note); return; }
+      var terms = norm(q).split(/\s+/).filter(Boolean);
+      var hits = (index || []).map(function (e) {
+        var title = String(e.title || ''), desc = String(e.description || e.excerpt || '');
+        var hay = norm(title + ' ' + desc + ' ' + (e.text || e.content || '') + ' ' + (e.keywords || ''));
+        if (!terms.every(function (t) { return hay.indexOf(t) >= 0; })) return null;
+        var score = terms.reduce(function (n, t) { return n + (norm(title).indexOf(t) >= 0 ? 2 : 1); }, 0);
+        return { e: e, title: title, desc: desc, score: score };
+      }).filter(Boolean).sort(function (a, b) { return b.score - a.score; });
+      note.textContent = hits.length ? hits.length + (hits.length === 1 ? ' result' : ' results')
+        : 'Nothing matched “' + q + '”. Try a shorter word.';
+      box.appendChild(note);
+      var base = form.getAttribute('data-search-base') || '';
+      var list = document.createElement('ul');
+      hits.forEach(function (h) {
+        var li = document.createElement('li'), a = document.createElement('a');
+        var href = String(h.e.url || h.e.href || h.e.path || '#');
+        a.href = base && !/^(https?:|\/|\.|\#)/i.test(href) ? base + href : href;
+        a.textContent = h.title || href; li.appendChild(a);
+        if (h.desc) { var p = document.createElement('p'); p.textContent = h.desc; li.appendChild(p); }
+        list.appendChild(li);
+      });
+      box.appendChild(list);
+    }
+    function go(push) {
+      var q = input.value.trim();
+      if (push && window.history && history.replaceState) {
+        history.replaceState(null, '', window.location.pathname +
+          (q ? '?q=' + encodeURIComponent(q) : ''));
+      }
+      load().then(function () { render(q); });
+    }
+    input.value = new URLSearchParams(window.location.search).get('q') || input.value || '';
+    form.addEventListener('submit', function (e) { e.preventDefault(); go(true); });
+    var t; input.addEventListener('input', function () { clearTimeout(t); t = setTimeout(function () { go(false); }, 200); });
+    go(false);
+  }
+
+  function clock() {
+    var clocks = $$('[data-display-clock]'), dates = $$('[data-display-date]');
+    $$('[data-current-year]').forEach(function (e) {
+      e.textContent = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric' }).format(new Date());
+    });
+    if (!clocks.length && !dates.length) return;
+    function tick() {
+      var now = new Date();
+      clocks.forEach(function (e) {
+        var o = { timeZone: TZ, hour: 'numeric', minute: '2-digit', hour12: true };
+        if (e.getAttribute('data-display-clock') === 'seconds') o.second = '2-digit';
+        e.textContent = new Intl.DateTimeFormat('en-CA', o).format(now);
+      });
+      dates.forEach(function (e) {
+        e.textContent = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, weekday: 'long',
+          month: 'long', day: 'numeric', year: 'numeric' }).format(now);
+      });
+    }
+    tick(); setInterval(tick, 1000);
+  }
+  function display() {
+    $$('[data-fullscreen]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        try {
+          if (document.fullscreenElement) document.exitFullscreen();
+          else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+        } catch (e) { /* browser refused; page still works */ }
+      });
+    });
+    $$('[data-rotate]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var h = document.documentElement;
+        h.setAttribute('data-display-orientation',
+          h.getAttribute('data-display-orientation') === 'portrait' ? 'landscape' : 'portrait');
+      });
+    });
+    $$('[data-orientation]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        document.documentElement.setAttribute('data-display-orientation', b.getAttribute('data-orientation'));
+      });
+    });
+  }
+  function chrome() {
+    var nav = document.querySelector('.navbar');
+    if (nav) {
+      var onScroll = function () { nav.classList.toggle('is-scrolled', window.scrollY > 24); };
+      onScroll(); window.addEventListener('scroll', onScroll, { passive: true });
+    }
+    var els = $$('[data-reveal]');
+    if (!els.length) return;
+    if (!('IntersectionObserver' in window) ||
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      els.forEach(function (e) { e.classList.add('is-visible'); }); return;
+    }
+    var io = new IntersectionObserver(function (hits) {
+      hits.forEach(function (h) { if (h.isIntersecting) { h.target.classList.add('is-visible'); io.unobserve(h.target); } });
+    }, { rootMargin: '0px 0px -10% 0px' });
+    els.forEach(function (e) { io.observe(e); });
+  }
+  function run() { filters(); search(); clock(); display(); chrome(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run);
+  else run();
+})();

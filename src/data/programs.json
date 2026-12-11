@@ -1,0 +1,404 @@
+[
+  {
+    "order": 1,
+    "name": "Weekend School for Kids",
+    "slug": "weekend-school",
+    "label": "Ages 5–15",
+    "details": "Ustadah Sana · Sundays, 10:00 am–2:00 pm",
+    "days": "Sundays",
+    "group": "Classes",
+    "teacher": "Ustadah Sana",
+    "times": "Sundays, 10:00 am–2:00 pm",
+    "description": "Our Sunday school for children in Grades 1 to 8 — Qur'an, Islamic studies, and Arabic in one morning, taught by qualified teachers in age-grouped classes. Registration is open for the 2026–27 year. Register at the weekend school office or ask at the desk after any prayer.",
+    "featured": false,
+    "confirmationNotes": [
+      "Sundays, 10:00 am–2:00 pm, ages 5–15 (Grades 1–8) is the reconciled version; the old navigation drawer said Saturdays, which was the outlier.",
+      "No fee was published in the sources; confirm the fee, or that it is free, with the centre before publishing one."
+    ]
+  },
+  {
+    "order": 2,
+    "name": "Qur'an Class (Sisters 7+)",
+    "slug": "quran-class-sisters-7",
+    "label": "Sisters 7+",
+    "details": "Ustadah Sonia · Mon & Wed, 4:00–6:00 pm",
+    "days": "Mon & Wed",
+    "group": "Classes",
+    "teacher": "Ustadah Sonia",
+    "times": "Mondays and Wednesdays, 4:00–6:00 pm",
+    "description": "A weekly Qur'an class for sisters aged 7 and up — reading, recitation, and Tajweed, grouped by level.",
+    "featured": true,
+    "confirmationNotes": [
+      "No fee was published in the sources; confirm the fee, or that it is free, with the centre before publishing one."
+    ]
+  },
+  {
+    "order": 3,
+    "name": "Deen Intensive",
+    "slug": "deen-intensive",
+    "label": "Sundays",
+    "details": "Shaykh Kamil Ahmad · Sundays; Cohort 2, 4:00 pm–Isha; Cohort 1, Isha–8:30 pm",
+    "days": "Sundays",
+    "group": "Classes",
+    "teacher": "Shaykh Kamil Ahmad",
+    "times": "Sundays; Cohort 2, 4:00 pm–Isha; Cohort 1, Isha–8:30 pm",
+    "description": "An intensive Sunday programme of Islamic learning with Shaykh Kamil Ahmad, running in two cohorts.",
+    "featured": true,
+    "confirmationNotes": [
+      "Confirm the cohort structure and levels with the centre before launch.",
+      "Confirm the spelling Shaykh Kamil Ahmad with the centre; the old Jumu'ah block spelled it Ahmed.",
+      "No fee was published in the sources; confirm the fee, or that it is free, with the centre before publishing one."
+    ]
+  },
+  {
+    "order": 4,
+    "name": "Tafsir of the Short Surahs",
+    "slug": "tafsir-of-the-short-surahs",
+    "label": "Thursdays",
+    "details": "Moalim Bukhari · Thursdays, Maghrib–Isha",
+    "days": "Thursdays",
+    "group": "Classes",
+    "teacher": "Moalim Bukhari",
+    "times": "Thursdays, Maghrib–Isha",
+    "description": "A weekly Tafsir circle working through the short surahs of the Qur'an, verse by verse.",
+    "featured": true,
+    "confirmationNotes": [
+      "No fee was published in the sources; confirm the fee, or that it is free, with the centre before publishing one."
+    ]
+  },
+  {
+    "order": 5,
+    "name": "Seerah of the Prophet ﷺ",
+    "slug": "seerah-of-the-prophet",
+    "label": "Fridays",
+    "details": "Shaykh Kamil Ahmad · Fridays, after Isha",
+    "days": "Fridays",
+    "group": "Classes",
+    "teacher": "Shaykh Kamil Ahmad",
+    "times": "Fridays, after Isha",
+    "description": "A weekly study of the life of the Prophet Muhammad ﷺ — his character, his mission, and what it means for us today.",
+    "featured": false,
+    "confirmationNotes": [
+      "Confirm the spelling Shaykh Kamil Ahmad with the centre; the old Jumu'ah block spelled it Ahmed.",
+      "No fee was published in the sources; confirm the fee, or that it is free, with the centre before publishing one."
+    ]
+  },
+  {
+    "order": 6,
+    "name": "Arabic Intensive",
+    "slug": "arabic-for-adults",
+    "label": "Ages 15+",
+    "details": "Shaykh Kamil Ahmad · Mondays, Maghrib–9:00 pm",
+    "days": "Mondays",
+    "group": "Classes",
+    "teacher": "Shaykh Kamil Ahmad",
+    "times": "Mondays, Maghrib–9:00 pm",
+    "description": "An intensive Arabic course for adults and youth aged 15 and up, in two levels.",
+    "featured": false,
+    "confirmationNotes": [
+      "Day conflict to confirm: the old navigation said Tuesdays; the program card said Mondays. Mondays is used here.",
+      "Confirm the spelling Shaykh Kamil Ahmad with the centre; the old Jumu'ah block spelled it Ahmed.",
+      "No fee was published in the sources; confirm the fee, or that it is free, with the centre before publishing one."
+    ]
+  },
+  {
+    "order": 7,
+    "name": "Islamic Heritage Lessons",
+    "slug": "islamic-heritage-lessons",
+    "label": "Fridays",
+    "details": "Shaykh Kamil Ahmad · Fridays, 6:30 pm to Maghrib",
+    "days": "Fridays",
+    "group": "Classes",
+    "teacher": "Shaykh Kamil Ahmad",
+    "times": "Fridays, 6:30 pm to Maghrib",
+    "description": "دروس التراث الاسلامي — lessons in the Islamic scholarly heritage, taught in Arabic.",
+    "featured": false,
+    "confirmationNotes": [
+      "Confirm the spelling Shaykh Kamil Ahmad with the centre; the old Jumu'ah block spelled it Ahmed.",
+      "No fee was published in the sources; confirm the fee, or that it is free, with the centre before publishing one."
+    ]
+  },
+  {
+    "order": 8,
+    "name": "New Muslim Guide",
+    "slug": "new-muslim-foundations",
+    "label": "Brothers · Free",
+    "details": "Shaykh Kamil Ahmad · Wednesdays, after Isha · Six weeks, free",
+    "days": "Wednesdays",
+    "group": "Classes",
+    "teacher": "Shaykh Kamil Ahmad",
+    "times": "Wednesdays, after Isha",
+    "description": "A free six-week foundations course for new Muslims — the essentials of belief, prayer, and daily practice, with a brother to guide you through each step. Also listed in the navigation as \"New Muslim Foundations\" — same programme.",
+    "featured": false,
+    "confirmationNotes": [
+      "Confirm the spelling Shaykh Kamil Ahmad with the centre; the old Jumu'ah block spelled it Ahmed."
+    ]
+  },
+  {
+    "order": 9,
+    "name": "Street Dawah for Brothers",
+    "slug": "street-dawah-for-brothers",
+    "label": "Brothers 15+",
+    "details": "Ustadh Attila · Sundays, 4:00–6:00 pm",
+    "days": "Sundays",
+    "group": "Classes",
+    "teacher": "Ustadh Attila",
+    "times": "Sundays, 4:00–6:00 pm",
+    "description": "Taking the message of Islam to the street — training and practice in giving dawah, for brothers aged 15 and up.",
+    "featured": false,
+    "confirmationNotes": [
+      "No fee was published in the sources; confirm the fee, or that it is free, with the centre before publishing one."
+    ]
+  },
+  {
+    "order": 10,
+    "name": "Qur'an Hifz and Tajweed",
+    "slug": "quran-hifz-and-tajweed",
+    "label": "Brothers 7+",
+    "details": "Ustadh Ammar Sharif · Mon & Thu, 7:00 pm",
+    "days": "Mon & Thu",
+    "group": "Classes",
+    "teacher": "Ustadh Ammar Sharif",
+    "times": "Mondays and Thursdays, 7:00 pm",
+    "description": "Qur'an memorisation (Hifz) and Tajweed for brothers aged 7 and up, with individual revision and regular review.",
+    "featured": false,
+    "confirmationNotes": [
+      "No fee was published in the sources; confirm the fee, or that it is free, with the centre before publishing one."
+    ]
+  },
+  {
+    "order": 11,
+    "name": "Qur'an Hifz & Tajweed & Tilawa",
+    "slug": "sisters-quran-intermediate",
+    "label": "Sisters 15+",
+    "details": "Ustadah Mabroukah · Wed 2:00–5:00 pm (Intermediate); Fri 2:30–4:30 pm (Beginner)",
+    "days": "Wed & Fri",
+    "group": "Classes",
+    "teacher": "Ustadah Mabroukah",
+    "times": "Wednesdays, 2:00–5:00 pm (Intermediate); Fridays, 2:30–4:30 pm (Beginner)",
+    "description": "Qur'an memorisation, Tajweed, and Tilawa for sisters aged 15 and up — intermediate group on Wednesdays, beginners on Fridays.",
+    "featured": false,
+    "confirmationNotes": [
+      "No fee was published in the sources; confirm the fee, or that it is free, with the centre before publishing one."
+    ]
+  },
+  {
+    "order": 12,
+    "name": "Qur'an & Tafsir",
+    "slug": "quran-tafsir-for-sisters-18",
+    "label": "Sisters 18+",
+    "details": "Ustadah Sana · Sundays, 2:00–5:30 pm",
+    "days": "Sundays",
+    "group": "Classes",
+    "teacher": "Ustadah Sana",
+    "times": "Sundays, 2:00–5:30 pm",
+    "description": "Qur'an recitation and Tafsir for sisters aged 18 and up — reading with understanding, one passage at a time.",
+    "featured": false,
+    "confirmationNotes": [
+      "No fee was published in the sources; confirm the fee, or that it is free, with the centre before publishing one."
+    ]
+  },
+  {
+    "order": 13,
+    "name": "Qur'an Tafsir and Islamic History",
+    "slug": "quran-tafsir-and-islamic-history",
+    "label": "Sisters 12+",
+    "details": "Ustadah Sana · Saturdays, 4:00–7:00 pm",
+    "days": "Saturdays",
+    "group": "Classes",
+    "teacher": "Ustadah Sana",
+    "times": "Saturdays, 4:00–7:00 pm",
+    "description": "Tafsir of the Qur'an alongside Islamic history for sisters aged 12 and up — the stories behind the revelation.",
+    "featured": false,
+    "confirmationNotes": [
+      "Slug spelling corrected from quran-tafseer-and-islamic-history; the old slug redirects here.",
+      "No fee was published in the sources; confirm the fee, or that it is free, with the centre before publishing one."
+    ]
+  },
+  {
+    "order": 14,
+    "name": "Hearts That Build Ummah",
+    "slug": "hearts-that-build-ummah",
+    "label": "Tuesdays",
+    "details": "Ustadh Muhammad Al-Shafei · Tuesdays, after Isha",
+    "days": "Tuesdays",
+    "group": "Classes",
+    "teacher": "Ustadh Muhammad Al-Shafei",
+    "times": "Tuesdays, after Isha",
+    "description": "A weekly circle on building character and community — the hearts that build an ummah.",
+    "featured": false,
+    "confirmationNotes": [
+      "Teacher name spelling to confirm: the old YouTube title wrote Mohamed Elshafei; the program card wrote Muhammad Al-Shafei. The card spelling is used here.",
+      "No fee was published in the sources; confirm the fee, or that it is free, with the centre before publishing one."
+    ]
+  },
+  {
+    "order": 15,
+    "name": "Muay Thai",
+    "slug": "tic-muay-thai",
+    "label": "Brothers",
+    "details": "Coach Sakif · Saturdays, 11:00 am–12:30 pm",
+    "days": "Saturdays",
+    "group": "Classes",
+    "teacher": "Coach Sakif",
+    "times": "Saturdays, 11:00 am–12:30 pm",
+    "description": "Muay Thai training for brothers — fitness, discipline, and self-defence, in the masjid's own hall.",
+    "featured": false,
+    "confirmationNotes": [
+      "No fee was published in the sources; confirm the fee, or that it is free, with the centre before publishing one."
+    ]
+  },
+  {
+    "order": 16,
+    "name": "Youth Night",
+    "slug": "youth-night",
+    "label": "Ages 13–18",
+    "details": "Fridays, after Isha",
+    "days": "Fridays",
+    "group": "Weekly",
+    "teacher": null,
+    "times": "Fridays, after Isha",
+    "description": "A Friday night for youth aged 13 to 18 — halaqa, sports, and time together after Isha.",
+    "featured": false,
+    "confirmationNotes": [
+      "Teacher and full details were not sourced; confirm with the centre.",
+      "No fee was published in the sources; confirm the fee, or that it is free, with the centre before publishing one."
+    ]
+  },
+  {
+    "order": 17,
+    "name": "Sisters' Circle",
+    "slug": "sisters-circle",
+    "label": "Sisters",
+    "details": "Second Friday of the month, 6:00 pm",
+    "days": "Monthly",
+    "group": "Weekly",
+    "teacher": null,
+    "times": "Second Friday of the month, 6:00 pm",
+    "description": "A monthly sisters' circle on the second Friday of the month at 6:00 pm.",
+    "featured": false,
+    "confirmationNotes": [
+      "Teacher and full details were not sourced; confirm with the centre.",
+      "No fee was published in the sources; confirm the fee, or that it is free, with the centre before publishing one."
+    ]
+  },
+  {
+    "order": 18,
+    "name": "Tafsir Halaqa",
+    "slug": "tafsir-halaqa",
+    "label": "Wednesdays",
+    "details": "Wednesdays, 7:30 pm",
+    "days": "Wednesdays",
+    "group": "Weekly",
+    "teacher": null,
+    "times": "Wednesdays, 7:30 pm",
+    "description": "A weekly Tafsir halaqa on Wednesday evenings.",
+    "featured": false,
+    "confirmationNotes": [
+      "Teacher was not sourced.",
+      "Confirm with the centre whether this is a separate halaqa or the same programme as Tafsir of the Short Surahs (Thursdays); do not merge them without confirmation.",
+      "No fee was published in the sources; confirm the fee, or that it is free, with the centre before publishing one."
+    ]
+  },
+  {
+    "order": 19,
+    "name": "Qur'an Circle",
+    "slug": "quran-circle",
+    "label": "Daily",
+    "details": "Daily, after Fajr",
+    "days": "Daily",
+    "group": "Weekly",
+    "teacher": null,
+    "times": "Daily, after Fajr",
+    "description": "A daily Qur'an circle after Fajr prayer — recitation and reflection to start the day.",
+    "featured": false,
+    "confirmationNotes": [
+      "Teacher was not sourced; confirm with the centre.",
+      "No fee was published in the sources; confirm the fee, or that it is free, with the centre before publishing one."
+    ]
+  },
+  {
+    "order": 20,
+    "name": "Hifz Program",
+    "slug": "hifz-program",
+    "label": "Weekday mornings",
+    "details": "Weekday mornings",
+    "days": "Weekdays",
+    "group": "Classes",
+    "teacher": null,
+    "times": "Weekday mornings",
+    "description": "The masjid's Hifz programme, weekday mornings.",
+    "featured": false,
+    "confirmationNotes": [
+      "Teacher and full details were not sourced.",
+      "Confirm with the centre whether this is a separate morning class or the umbrella for the two Hifz classes (Brothers, Mon & Thu evenings; Sisters, Wed & Fri afternoons); do not merge them without confirmation.",
+      "No fee was published in the sources; confirm the fee, or that it is free, with the centre before publishing one."
+    ]
+  },
+  {
+    "order": 21,
+    "name": "Nikah and Marriage",
+    "slug": "nikah-and-marriage",
+    "label": "By appointment",
+    "details": "Booking and counselling",
+    "days": "By appointment",
+    "group": "Services",
+    "teacher": null,
+    "times": "By appointment",
+    "description": "Nikah services, marriage counselling, and booking for the masjid hall. Contact the office to arrange a meeting with the imam. Call the office on (647) 350-4262 or email info@torontoislamiccentre.com to book.",
+    "featured": false,
+    "confirmationNotes": [
+      "No fee was published in the sources; confirm the fee, or that it is free, with the centre before publishing one."
+    ]
+  },
+  {
+    "order": 22,
+    "name": "Janazah",
+    "slug": "janazah",
+    "label": "Same-day",
+    "details": "Same-day arrangements",
+    "days": "As needed",
+    "group": "Services",
+    "teacher": null,
+    "times": "As needed",
+    "description": "Janazah arrangements, ghusl, and burial support — same-day, whenever the need arises. Contact the office immediately on (647) 350-4262. Do not wait for office hours for a janazah.",
+    "featured": false,
+    "confirmationNotes": [
+      "No fee was published in the sources; confirm the fee, or that it is free, with the centre before publishing one."
+    ]
+  },
+  {
+    "order": 23,
+    "name": "Zakat Clinic",
+    "slug": "zakat-clinic",
+    "label": "Ramadan",
+    "details": "Ramadan weekends",
+    "days": "Ramadan",
+    "group": "Services",
+    "teacher": null,
+    "times": "Ramadan weekends",
+    "description": "A Zakat clinic during Ramadan weekends — help working out what you owe and where it should go.",
+    "featured": false,
+    "confirmationNotes": [
+      "Teacher, dates, and times were not sourced; confirm with the centre before Ramadan.",
+      "No fee was published in the sources; confirm the fee, or that it is free, with the centre before publishing one."
+    ]
+  },
+  {
+    "order": 24,
+    "name": "Family Counselling",
+    "slug": "family-counselling",
+    "label": "By appointment",
+    "details": "By appointment",
+    "days": "By appointment",
+    "group": "Services",
+    "teacher": null,
+    "times": "By appointment",
+    "description": "Confidential family counselling by appointment. Contact the office to arrange a session. Call the office on (647) 350-4262 or email info@torontoislamiccentre.com. All enquiries are confidential.",
+    "featured": false,
+    "confirmationNotes": [
+      "Teacher or counsellor was not sourced; confirm with the centre.",
+      "No fee was published in the sources; confirm the fee, or that it is free, with the centre before publishing one."
+    ]
+  }
+]

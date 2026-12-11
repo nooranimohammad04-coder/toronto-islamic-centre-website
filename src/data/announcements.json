@@ -1,0 +1,41 @@
+[
+  {
+    "name": "Weekend School registration open for 2026–27",
+    "slug": "weekend-school-registration-2026-27",
+    "category": "Programs",
+    "postedOn": "2026-12-10",
+    "excerpt": "Registration is open for the Weekend School, Sundays 10:00 am–2:00 pm, for Grades 1 to 8.",
+    "body": "Registration for the 2026–27 Weekend School year is open. Classes run Sundays, 10:00 am to 2:00 pm, for children in Grades 1 to 8 (ages 5–15). Register at the weekend school office or ask at the desk after any prayer.",
+    "pinned": true,
+    "showOnHomepage": true,
+    "homepageTag": "Registration open",
+    "ctaLabel": "Register",
+    "ctaPath": "programs/weekend-school/"
+  },
+  {
+    "name": "Jumu'ah — two jama'ahs every Friday",
+    "slug": "jumuah-two-jamaahs",
+    "category": "Prayer",
+    "postedOn": "2026-12-10",
+    "excerpt": "First jama'ah: khutbah 12:30 pm, iqamah 1:00 pm. Second jama'ah: khutbah 1:30 pm, iqamah 2:00 pm.",
+    "body": "Jumu'ah is held every Friday in two jama'ahs with Shaykh Kamil Ahmad. First jama'ah: khutbah 12:30 pm, iqamah 1:00 pm. Second jama'ah: khutbah 1:30 pm, iqamah 2:00 pm.",
+    "pinned": false,
+    "showOnHomepage": true,
+    "homepageTag": "Prayer",
+    "ctaLabel": "Prayer times",
+    "ctaPath": "prayer/"
+  },
+  {
+    "name": "Volunteers needed — join the team",
+    "slug": "volunteers-needed",
+    "category": "Programs",
+    "postedOn": "2026-12-10",
+    "excerpt": "Around ninety volunteers keep the masjid running. We need more — kitchen, library, parking, youth, and more.",
+    "body": "Around ninety volunteers keep the musallah, the kitchen, the library and the washroom working. If you can give an hour a week, we need you. Your first shift is a shadow shift — nobody is left on their own.",
+    "pinned": false,
+    "showOnHomepage": false,
+    "homepageTag": "",
+    "ctaLabel": "Volunteer",
+    "ctaPath": "volunteer/"
+  }
+]

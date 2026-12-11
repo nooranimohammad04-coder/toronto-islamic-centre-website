@@ -1,0 +1,82 @@
+[
+  {
+    "from": "donate/",
+    "to": "donations/"
+  },
+  {
+    "from": "about-us/",
+    "to": "about/"
+  },
+  {
+    "from": "in-masjid-display/",
+    "to": "display/"
+  },
+  {
+    "from": "programs/quran-tafseer-and-islamic-history/",
+    "to": "programs/quran-tafsir-and-islamic-history/"
+  },
+  {
+    "from": "programs/introduction-to-seeking-knowledge/",
+    "to": "programs/tafsir-of-the-short-surahs/"
+  },
+  {
+    "from": "shop/",
+    "to": ""
+  },
+  {
+    "from": "cart/",
+    "to": ""
+  },
+  {
+    "from": "checkout/",
+    "to": ""
+  },
+  {
+    "from": "my-account-2/",
+    "to": ""
+  },
+  {
+    "from": "sample-page/",
+    "to": ""
+  },
+  {
+    "from": "front-page-final-draft/",
+    "to": ""
+  },
+  {
+    "from": "programs-draft/",
+    "to": ""
+  },
+  {
+    "from": "slides-page-1/",
+    "to": ""
+  },
+  {
+    "from": "slides-page-2/",
+    "to": ""
+  },
+  {
+    "from": "slides-page-3/",
+    "to": ""
+  },
+  {
+    "from": "slides-page-4/",
+    "to": ""
+  },
+  {
+    "from": "slides-page-5/",
+    "to": ""
+  },
+  {
+    "from": "donate-2/",
+    "to": ""
+  },
+  {
+    "from": "contact-2/",
+    "to": ""
+  },
+  {
+    "from": "about-us-2/",
+    "to": ""
+  }
+]
