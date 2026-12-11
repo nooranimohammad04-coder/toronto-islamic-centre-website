@@ -1,7 +1,7 @@
 # Build report — Toronto Islamic Centre coded website
 
 Date: 10 December 2026 (America/Toronto)
-Status: complete local preview, ready for the parent agent to push to the public GitHub repository and enable GitHub Pages from `main` / `docs`. Nothing in this build was pushed, deployed, or connected to the old/live Webflow site.
+Status: v1 was deployed and REJECTED by the user Dec 10, 2026 as worse than the original. Full visual redesign (below) is built locally, uncommitted, NOT pushed; parent pushes and does real-browser QA. Not visitor-ready until that QA passes side-by-side with the original.
 
 ## Architecture
 
@@ -9,7 +9,7 @@ Status: complete local preview, ready for the parent agent to push to the public
 - Maintainable JSON in `src/data/`, CSS/JS in `src/assets/`, configuration in `src/config/site.config.json`, generated site committed under `docs/`.
 - Relative internal links/assets throughout normal pages, verified under `/toronto-islamic-centre-website/` and designed for a later custom-domain root. The 404 page derives its base because GitHub Pages serves it at unknown nested URLs.
 - Preview default: `noindex,nofollow` on every page and a disallowing `robots.txt`. Official launch is one config change: set `launch.enabled` to `true`, rebuild, and follow the README domain checklist.
-- No fake imagery, stock faces, AI people, or hotlinked thumbnails. The design is complete without photos; README explains later centre-photo drop-in.
+- v1 had no imagery and was rejected for it. Redesign uses the centre's own logos/photos and real YouTube thumbnails (see redesign section).
 
 ## Routes built
 
@@ -60,3 +60,66 @@ A genuine screenshot pass was attempted with the installed Chromium at desktop/m
 - DonorChoice base destination is sourced, but campaign contents/checkout were not verified; unverified campaign 2652, e-Transfer, and PayPal details are omitted.
 - Centre must confirm program fees/teachers/details and conflicts recorded in data `confirmationNotes`, current announcements/events, loan figures/as-of date, board/statements, livestream embed, Free Qur'an offer terms, photos, and official domain launch.
 - Upcoming/past event grouping is decided at build time; rebuild when content or dates change.
+
+## Redesign — Dec 10, 2026 (after rejection)
+
+Benchmark: `masjid-100-benchmark-2026-12-10.md` (100 masjids, ~40% liquid glass).
+Restored original identity/density first, then glass: dark utility bar with live
+next-prayer + loading text, cream header with the real multicolour logo (glass on
+scroll), visible hamburger morphing to X, short static mobile glass sheet
+(7 large centred links, expandable program groups, lime Donate/outline Volunteer),
+centred compact deep-green real-time sky hero (sun/moon always clamped visible,
+lattice, stars), compact glass next-prayer strip, solid cream prayer panel
+overlapping -40px with Jumu'ah band and "Fajr tomorrow" label, glass announcement
+carousel, real masjid photo + Pray/Visit/Learn/Give tiles, media cards everywhere,
+dramatic loan block (correct $3.9M/$1.9M/$2.0M/$500k, 48.7%), bulletin once on home,
+eight-point lattice footer with white logo and lime social chips, sticky mobile
+Prayer/Donate/Directions glass bar (not on display/forms).
+
+40% glass: scrolled header, mega-menu, mobile sheet, hero strip, announcement
+slide, filter bar, caption/date/play chips, loan inner, breadcrumb chip, sticky
+bar, display panels, social chips. Solid: prayer tables, cards, forms, body copy.
+Exact benchmark tokens; opaque fallbacks for no-backdrop-filter and
+prefers-reduced-transparency; reduced-motion static. Contrast computed >=4.5:1
+(brand-hover adjusted to #4e9430; mega-menu links deep, not mid).
+
+QA defects fixed: blank menu button, long mobile menu, numbered breadcrumbs,
+display dark-on-dark + fullscreen overlap, blank prayer loading (skeletons +
+text), duplicated Adhan, date wrap, tomorrow label, iqamah note once per region,
+monthly table renders 31 adhan rows when iqamah unpublished, visible moon/sun,
+weak eyebrows, underlined buttons, cramped loan progress, duplicated bulletin,
+blank videos, sparse About, unmarked required fields, 48px inputs, redundant
+Zakat glance (label==days dropped).
+
+Assets: preview hotlinks to the centre's current Webflow CDN (colour/white logos,
+logo-no-text mark/favicon, masjid.avif, volunteers webp, Free Qur'an jpg, display
+QR) and i.ytimg.com thumbnails for the 4 sourced videos — re-host before official
+launch if needed. Real program posters are now in: exact URLs captured from the
+original /programs live in `src/data/programs.json` / `events.json` (`poster`),
+preview-hotlinked from the centre's current Webflow CDN (site
+`6aa30d4838a774328d47e655`) — re-host before official launch. 15 of 24 programs
+plus the "How did the Qur'an reach us?" event use their real poster on homepage
+cards, the programs/events index, and detail heroes: landscape 16/10 frame
+(16/9 detail), poster contained with no crop, the same image blurred behind as
+colour-matched side fill, glass date chip on the event card, alt text,
+aspect-ratio reserved (no CLS), lazy loading except homepage featured cards and
+detail heroes. Mapping checked against the rebuild spec §3.2 card table (Seerah
+`_8` → seerah-of-the-prophet; heritage `_17` → islamic-heritage-lessons; New
+Muslim `_19` → new-muslim-foundations; Arabic Intensive `_21` →
+arabic-for-adults; Hifz/Tilawa `_4` → sisters-quran-intermediate; Qur'an &
+Tafsir `_6` → quran-tafsir-for-sisters-18). One note: the captured Qur'an Class
+(Sisters 7+) file is `…_1.png`, where the spec's truncated table read `…_11.png`
+— the captured exact URL is used; eyeball it in real-browser QA. The 9 programs
+with no poster (youth-night, sisters-circle, tafsir-halaqa, quran-circle,
+hifz-program, nikah-and-marriage, janazah, zakat-clinic, family-counselling) and
+the Open House event keep the designed branded artwork (deep-green/teal
+gradient, lattice, real logo mark, Arabic word, serif name, day, lime pill).
+
+Verification: clean rebuild 48+404+20; npm test 11/11; checker 69 HTML, 3,703
+internal refs, zero broken/duplicate/missing/unlabelled; secret scan clean.
+No screenshots possible in VM (Chromium broken) — pixel polish NOT claimed.
+Risks for real-browser QA: real poster legibility/blurred fill and CDN load
+weight, the Qur'an Class `_1.png` vs spec `_11.png` note above, longest branded
+program name in 16/10 frame, fieldset
+legend rendering, sticky filter offset, glass blur cost on mid Android, hero disc
+position vs headline, logo aspect at 220x48.

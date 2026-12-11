@@ -12,7 +12,7 @@
 <meta property="og:description" content="Weekly circles, Qur&#39;an classes for every age, and family services at the Toronto Islamic Centre.">
 <meta property="og:site_name" content="Toronto Islamic Centre">
 
-<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="https://cdn.prod.website-files.com/6aa2d782632b6a1b74e48617/6ac42531724b479f1791ff12_Logo-No-Text.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri+Quran&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&amp;family=Noto+Naskh+Arabic:wght@400;500;600&amp;display=swap">
@@ -20,16 +20,16 @@
 <script>window.TIC_CONFIG = {"forms":{"contactEmail":"info@torontoislamiccentre.com","endpoint":""},"launch":{"enabled":false,"siteUrl":"https://torontoislamiccentre.com"},"prayer":{"adhanUrl":"https://azan.quran.et/v1/monthly?lat=43.6663\u0026lng=-79.3857\u0026method=NorthAmerica\u0026madhab=shafi\u0026fajr_angle=15.0\u0026isha_angle=15.0\u0026timezone=America%2FToronto","iqamahBaseUrl":"https://iqamah-api-production.up.railway.app"}};</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Toronto Islamic Centre","description":"Five daily prayers, Qur'an classes, youth programs and community events at 817 Yonge St. A masjid built by the community, owned by the community.","email":"info@torontoislamiccentre.com","telephone":"(647) 350-4262","address":{"@type":"PostalAddress","streetAddress":"817 Yonge St","addressLocality":"Toronto","addressRegion":"ON","postalCode":"M4W 2G9","addressCountry":"CA"},"sameAs":["https://instagram.com/TICmasjid","https://youtube.com/@TICmasjid","https://tiktok.com/@TICmasjid"]}</script>
 </head>
-<body>
+<body class="has-sticky-bar">
 <a class="skip-link" href="#main">Skip to main content</a>
 <div data-jumuah-sitting data-order="1" data-khutbah="12:30 PM" data-iqamah="1:00 PM" hidden></div><div data-jumuah-sitting data-order="2" data-khutbah="1:30 PM" data-iqamah="2:00 PM" hidden></div>
 <header class="site-header">
 <div class="top-bar"><div class="top-bar__inner container">
-<a class="top-bar__prayer" href="../prayer/">Next prayer <span data-hero-next-name></span> <span data-hero-next-time></span></a>
+<a class="top-bar__prayer" href="../prayer/"><span class="top-bar__dot" aria-hidden="true"></span><span data-prayer-loading>Loading prayer times…</span><span data-hero-next-name></span> <span data-hero-next-time></span> <span data-hero-countdown></span></a>
 <p class="top-bar__contact">817 Yonge St, Toronto · <a href="tel:+16473504262">(647) 350-4262</a> · <a href="mailto:info@torontoislamiccentre.com">info@torontoislamiccentre.com</a> · <a href="../search/">Search</a></p>
 </div></div>
 <nav class="navbar" aria-label="Primary"><div class="navbar-content container">
-<a class="brand" href="../"><span class="brand__mark" aria-hidden="true">TIC</span><span class="brand__text">Toronto Islamic Centre</span></a>
+<a class="brand" href="../" aria-label="Toronto Islamic Centre — home"><img class="brand__logo" src="https://cdn.prod.website-files.com/6aa2d782632b6a1b74e48617/6aa7425b7c6fd66c86bbb9d5_logo-horizontal-colorful.svg" alt="Toronto Islamic Centre" width="220" height="48"></a>
 <div class="nav-menu">
 <a class="nav-link" href="../prayer/">Prayer</a>
 <div class="nav-group" data-nav-group="programs"><a class="nav-link" href="../programs/">Programs</a>
@@ -50,8 +50,18 @@
 <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-label="Menu"><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span></button>
 </div>
 <div class="nav-mobile" data-nav-mobile hidden>
-<div data-nav-mobile-list data-nav-mobile-for="programs"></div>
-<div data-nav-mobile-list data-nav-mobile-for="events"></div>
+<nav class="nav-mobile__links" aria-label="Mobile">
+<a href="../prayer/">Prayer</a>
+<a href="../programs/">Programs</a>
+<a href="../events/">Events</a>
+<a href="../announcements/">Announcements</a>
+<a href="../order-free-quran/">Free Qur'an</a>
+<a href="../about/">About</a>
+<a href="../contact/">Contact</a>
+</nav>
+<details class="nav-mobile__programs"><summary>Program groups</summary>
+<div class="nav-mobile__sub"><a href="../programs/?group=classes">Classes</a><a href="../programs/?group=weekly">Weekly</a><a href="../programs/?group=services">Services</a><a href="../khutbahs/">Khutbahs and videos</a><a href="../search/">Search</a></div></details>
+<p class="nav-mobile__actions"><a class="button button--donate" href="../donations/">Donate</a> <a class="button button--ghost" href="../volunteer/">Volunteer</a></p>
 </div></nav></header>
 <main id="main">
 <section class="page-hero"><div class="page-hero__inner container">
@@ -62,154 +72,268 @@
 <button type="button" class="filter-chip" data-filter-value="classes" aria-pressed="false">Classes</button><button type="button" class="filter-chip" data-filter-value="weekly" aria-pressed="false">Weekly</button><button type="button" class="filter-chip" data-filter-value="services" aria-pressed="false">Services</button>
 </div>
 <div class="card-grid card-grid--3"><article class="card program-card" data-filter-item="classes" data-filter-category="classes">
-<p class="card__eyebrow">Ages 5–15</p>
+<a class="card-media-link" href="../programs/weekend-school/" tabindex="-1" aria-hidden="true"><div class="card-media card-media--poster ">
+<img class="card-media__blur" src="https://cdn.prod.website-files.com/6aa30d4838a774328d47e655/6ae8f7c739b43a857df2647d_29.png" alt="" aria-hidden="true" width="960" height="600" loading="lazy" decoding="async">
+<img class="card-media__poster" src="https://cdn.prod.website-files.com/6aa30d4838a774328d47e655/6ae8f7c739b43a857df2647d_29.png" alt="Poster for Weekend School for Kids" width="960" height="600" loading="lazy" decoding="async"></div></a>
+<div class="card__body-wrap">
+<p><span class="card__pill">Sundays</span></p>
 <h3 class="card__title"><a href="../programs/weekend-school/">Weekend School for Kids</a></h3>
 <p class="card__meta">Ustadah Sana · Sundays, 10:00 am–2:00 pm</p>
 <p class="card__body">Our Sunday school for children in Grades 1 to 8 — Qur&#39;an, Islamic studies, and Arabic in one morning, taught by qualified teachers in age-grouped classes. Registration is open for the 2026–27 year. Register at the weekend school office or ask at the desk after any prayer.</p>
-<p><a class="card__link" href="../programs/weekend-school/">Program details</a></p></article>
+<p class="card__cta"><a class="button button--card" href="../programs/weekend-school/">Program details</a></p></div></article>
 <article class="card program-card" data-filter-item="classes" data-filter-category="classes">
-<p class="card__eyebrow">Sisters 7+</p>
+<a class="card-media-link" href="../programs/quran-class-sisters-7/" tabindex="-1" aria-hidden="true"><div class="card-media card-media--poster ">
+<img class="card-media__blur" src="https://cdn.prod.website-files.com/6aa30d4838a774328d47e655/6ae8e8ca3f4e7f6f0c9f0e72_1.png" alt="" aria-hidden="true" width="960" height="600" loading="lazy" decoding="async">
+<img class="card-media__poster" src="https://cdn.prod.website-files.com/6aa30d4838a774328d47e655/6ae8e8ca3f4e7f6f0c9f0e72_1.png" alt="Poster for Qur&#39;an Class (Sisters 7+)" width="960" height="600" loading="lazy" decoding="async"></div></a>
+<div class="card__body-wrap">
+<p><span class="card__pill">Mon &amp; Wed</span></p>
 <h3 class="card__title"><a href="../programs/quran-class-sisters-7/">Qur&#39;an Class (Sisters 7+)</a></h3>
 <p class="card__meta">Ustadah Sonia · Mon &amp; Wed, 4:00–6:00 pm</p>
 <p class="card__body">A weekly Qur&#39;an class for sisters aged 7 and up — reading, recitation, and Tajweed, grouped by level.</p>
-<p><a class="card__link" href="../programs/quran-class-sisters-7/">Program details</a></p></article>
+<p class="card__cta"><a class="button button--card" href="../programs/quran-class-sisters-7/">Program details</a></p></div></article>
 <article class="card program-card" data-filter-item="classes" data-filter-category="classes">
-<p class="card__eyebrow">Sundays</p>
+<a class="card-media-link" href="../programs/deen-intensive/" tabindex="-1" aria-hidden="true"><div class="card-media card-media--poster ">
+<img class="card-media__blur" src="https://cdn.prod.website-files.com/6aa30d4838a774328d47e655/6ae8e5ea42f8f80d8f58b3ae_7.png" alt="" aria-hidden="true" width="960" height="600" loading="lazy" decoding="async">
+<img class="card-media__poster" src="https://cdn.prod.website-files.com/6aa30d4838a774328d47e655/6ae8e5ea42f8f80d8f58b3ae_7.png" alt="Poster for Deen Intensive" width="960" height="600" loading="lazy" decoding="async"></div></a>
+<div class="card__body-wrap">
+<p><span class="card__pill">Sundays</span></p>
 <h3 class="card__title"><a href="../programs/deen-intensive/">Deen Intensive</a></h3>
 <p class="card__meta">Shaykh Kamil Ahmad · Sundays; Cohort 2, 4:00 pm–Isha; Cohort 1, Isha–8:30 pm</p>
 <p class="card__body">An intensive Sunday programme of Islamic learning with Shaykh Kamil Ahmad, running in two cohorts.</p>
-<p><a class="card__link" href="../programs/deen-intensive/">Program details</a></p></article>
+<p class="card__cta"><a class="button button--card" href="../programs/deen-intensive/">Program details</a></p></div></article>
 <article class="card program-card" data-filter-item="classes" data-filter-category="classes">
-<p class="card__eyebrow">Thursdays</p>
+<a class="card-media-link" href="../programs/tafsir-of-the-short-surahs/" tabindex="-1" aria-hidden="true"><div class="card-media card-media--poster ">
+<img class="card-media__blur" src="https://cdn.prod.website-files.com/6aa30d4838a774328d47e655/6ae104dfe91699efb8b38b38_13.png" alt="" aria-hidden="true" width="960" height="600" loading="lazy" decoding="async">
+<img class="card-media__poster" src="https://cdn.prod.website-files.com/6aa30d4838a774328d47e655/6ae104dfe91699efb8b38b38_13.png" alt="Poster for Tafsir of the Short Surahs" width="960" height="600" loading="lazy" decoding="async"></div></a>
+<div class="card__body-wrap">
+<p><span class="card__pill">Thursdays</span></p>
 <h3 class="card__title"><a href="../programs/tafsir-of-the-short-surahs/">Tafsir of the Short Surahs</a></h3>
 <p class="card__meta">Moalim Bukhari · Thursdays, Maghrib–Isha</p>
 <p class="card__body">A weekly Tafsir circle working through the short surahs of the Qur&#39;an, verse by verse.</p>
-<p><a class="card__link" href="../programs/tafsir-of-the-short-surahs/">Program details</a></p></article>
+<p class="card__cta"><a class="button button--card" href="../programs/tafsir-of-the-short-surahs/">Program details</a></p></div></article>
 <article class="card program-card" data-filter-item="classes" data-filter-category="classes">
-<p class="card__eyebrow">Fridays</p>
+<a class="card-media-link" href="../programs/seerah-of-the-prophet/" tabindex="-1" aria-hidden="true"><div class="card-media card-media--poster ">
+<img class="card-media__blur" src="https://cdn.prod.website-files.com/6aa30d4838a774328d47e655/6ae3ab5a8c0c7eb471e4cdfb_8.png" alt="" aria-hidden="true" width="960" height="600" loading="lazy" decoding="async">
+<img class="card-media__poster" src="https://cdn.prod.website-files.com/6aa30d4838a774328d47e655/6ae3ab5a8c0c7eb471e4cdfb_8.png" alt="Poster for Seerah of the Prophet ﷺ" width="960" height="600" loading="lazy" decoding="async"></div></a>
+<div class="card__body-wrap">
+<p><span class="card__pill">Fridays</span></p>
 <h3 class="card__title"><a href="../programs/seerah-of-the-prophet/">Seerah of the Prophet ﷺ</a></h3>
 <p class="card__meta">Shaykh Kamil Ahmad · Fridays, after Isha</p>
 <p class="card__body">A weekly study of the life of the Prophet Muhammad ﷺ — his character, his mission, and what it means for us today.</p>
-<p><a class="card__link" href="../programs/seerah-of-the-prophet/">Program details</a></p></article>
+<p class="card__cta"><a class="button button--card" href="../programs/seerah-of-the-prophet/">Program details</a></p></div></article>
 <article class="card program-card" data-filter-item="classes" data-filter-category="classes">
-<p class="card__eyebrow">Ages 15+</p>
+<a class="card-media-link" href="../programs/arabic-for-adults/" tabindex="-1" aria-hidden="true"><div class="card-media card-media--poster ">
+<img class="card-media__blur" src="https://cdn.prod.website-files.com/6aa30d4838a774328d47e655/6ae8f7e15aa2a83059fd0db1_21.png" alt="" aria-hidden="true" width="960" height="600" loading="lazy" decoding="async">
+<img class="card-media__poster" src="https://cdn.prod.website-files.com/6aa30d4838a774328d47e655/6ae8f7e15aa2a83059fd0db1_21.png" alt="Poster for Arabic Intensive" width="960" height="600" loading="lazy" decoding="async"></div></a>
+<div class="card__body-wrap">
+<p><span class="card__pill">Mondays</span></p>
 <h3 class="card__title"><a href="../programs/arabic-for-adults/">Arabic Intensive</a></h3>
 <p class="card__meta">Shaykh Kamil Ahmad · Mondays, Maghrib–9:00 pm</p>
 <p class="card__body">An intensive Arabic course for adults and youth aged 15 and up, in two levels.</p>
-<p><a class="card__link" href="../programs/arabic-for-adults/">Program details</a></p></article>
+<p class="card__cta"><a class="button button--card" href="../programs/arabic-for-adults/">Program details</a></p></div></article>
 <article class="card program-card" data-filter-item="classes" data-filter-category="classes">
-<p class="card__eyebrow">Fridays</p>
+<a class="card-media-link" href="../programs/islamic-heritage-lessons/" tabindex="-1" aria-hidden="true"><div class="card-media card-media--poster ">
+<img class="card-media__blur" src="https://cdn.prod.website-files.com/6aa30d4838a774328d47e655/6ae9082f6113f1f4898b28e4_17.png" alt="" aria-hidden="true" width="960" height="600" loading="lazy" decoding="async">
+<img class="card-media__poster" src="https://cdn.prod.website-files.com/6aa30d4838a774328d47e655/6ae9082f6113f1f4898b28e4_17.png" alt="Poster for Islamic Heritage Lessons" width="960" height="600" loading="lazy" decoding="async"></div></a>
+<div class="card__body-wrap">
+<p><span class="card__pill">Fridays</span></p>
 <h3 class="card__title"><a href="../programs/islamic-heritage-lessons/">Islamic Heritage Lessons</a></h3>
 <p class="card__meta">Shaykh Kamil Ahmad · Fridays, 6:30 pm to Maghrib</p>
 <p class="card__body">دروس التراث الاسلامي — lessons in the Islamic scholarly heritage, taught in Arabic.</p>
-<p><a class="card__link" href="../programs/islamic-heritage-lessons/">Program details</a></p></article>
+<p class="card__cta"><a class="button button--card" href="../programs/islamic-heritage-lessons/">Program details</a></p></div></article>
 <article class="card program-card" data-filter-item="classes" data-filter-category="classes">
-<p class="card__eyebrow">Brothers · Free</p>
+<a class="card-media-link" href="../programs/new-muslim-foundations/" tabindex="-1" aria-hidden="true"><div class="card-media card-media--poster ">
+<img class="card-media__blur" src="https://cdn.prod.website-files.com/6aa30d4838a774328d47e655/6ae908137c57619739673a21_19.png" alt="" aria-hidden="true" width="960" height="600" loading="lazy" decoding="async">
+<img class="card-media__poster" src="https://cdn.prod.website-files.com/6aa30d4838a774328d47e655/6ae908137c57619739673a21_19.png" alt="Poster for New Muslim Guide" width="960" height="600" loading="lazy" decoding="async"></div></a>
+<div class="card__body-wrap">
+<p><span class="card__pill">Wednesdays</span></p>
 <h3 class="card__title"><a href="../programs/new-muslim-foundations/">New Muslim Guide</a></h3>
 <p class="card__meta">Shaykh Kamil Ahmad · Wednesdays, after Isha · Six weeks, free</p>
 <p class="card__body">A free six-week foundations course for new Muslims — the essentials of belief, prayer, and daily practice, with a brother to guide you through each step. Also listed in the navigation as &quot;New Muslim Foundations&quot; — same programme.</p>
-<p><a class="card__link" href="../programs/new-muslim-foundations/">Program details</a></p></article>
+<p class="card__cta"><a class="button button--card" href="../programs/new-muslim-foundations/">Program details</a></p></div></article>
 <article class="card program-card" data-filter-item="classes" data-filter-category="classes">
-<p class="card__eyebrow">Brothers 15+</p>
+<a class="card-media-link" href="../programs/street-dawah-for-brothers/" tabindex="-1" aria-hidden="true"><div class="card-media card-media--poster ">
+<img class="card-media__blur" src="https://cdn.prod.website-files.com/6aa30d4838a774328d47e655/6ae8f7d27b6f531e7ef01efd_27.png" alt="" aria-hidden="true" width="960" height="600" loading="lazy" decoding="async">
+<img class="card-media__poster" src="https://cdn.prod.website-files.com/6aa30d4838a774328d47e655/6ae8f7d27b6f531e7ef01efd_27.png" alt="Poster for Street Dawah for Brothers" width="960" height="600" loading="lazy" decoding="async"></div></a>
+<div class="card__body-wrap">
+<p><span class="card__pill">Sundays</span></p>
 <h3 class="card__title"><a href="../programs/street-dawah-for-brothers/">Street Dawah for Brothers</a></h3>
 <p class="card__meta">Ustadh Attila · Sundays, 4:00–6:00 pm</p>
 <p class="card__body">Taking the message of Islam to the street — training and practice in giving dawah, for brothers aged 15 and up.</p>
-<p><a class="card__link" href="../programs/street-dawah-for-brothers/">Program details</a></p></article>
+<p class="card__cta"><a class="button button--card" href="../programs/street-dawah-for-brothers/">Program details</a></p></div></article>
 <article class="card program-card" data-filter-item="classes" data-filter-category="classes">
-<p class="card__eyebrow">Brothers 7+</p>
+<a class="card-media-link" href="../programs/quran-hifz-and-tajweed/" tabindex="-1" aria-hidden="true"><div class="card-media card-media--poster ">
+<img class="card-media__blur" src="https://cdn.prod.website-files.com/6aa30d4838a774328d47e655/6ae907f81883d88853636234_23.png" alt="" aria-hidden="true" width="960" height="600" loading="lazy" decoding="async">
+<img class="card-media__poster" src="https://cdn.prod.website-files.com/6aa30d4838a774328d47e655/6ae907f81883d88853636234_23.png" alt="Poster for Qur&#39;an Hifz and Tajweed" width="960" height="600" loading="lazy" decoding="async"></div></a>
+<div class="card__body-wrap">
+<p><span class="card__pill">Mon &amp; Thu</span></p>
 <h3 class="card__title"><a href="../programs/quran-hifz-and-tajweed/">Qur&#39;an Hifz and Tajweed</a></h3>
 <p class="card__meta">Ustadh Ammar Sharif · Mon &amp; Thu, 7:00 pm</p>
 <p class="card__body">Qur&#39;an memorisation (Hifz) and Tajweed for brothers aged 7 and up, with individual revision and regular review.</p>
-<p><a class="card__link" href="../programs/quran-hifz-and-tajweed/">Program details</a></p></article>
+<p class="card__cta"><a class="button button--card" href="../programs/quran-hifz-and-tajweed/">Program details</a></p></div></article>
 <article class="card program-card" data-filter-item="classes" data-filter-category="classes">
-<p class="card__eyebrow">Sisters 15+</p>
+<a class="card-media-link" href="../programs/sisters-quran-intermediate/" tabindex="-1" aria-hidden="true"><div class="card-media card-media--poster ">
+<img class="card-media__blur" src="https://cdn.prod.website-files.com/6aa30d4838a774328d47e655/6ae8fab5204bcbaa50b59d3a_4.png" alt="" aria-hidden="true" width="960" height="600" loading="lazy" decoding="async">
+<img class="card-media__poster" src="https://cdn.prod.website-files.com/6aa30d4838a774328d47e655/6ae8fab5204bcbaa50b59d3a_4.png" alt="Poster for Qur&#39;an Hifz &amp; Tajweed &amp; Tilawa" width="960" height="600" loading="lazy" decoding="async"></div></a>
+<div class="card__body-wrap">
+<p><span class="card__pill">Wed &amp; Fri</span></p>
 <h3 class="card__title"><a href="../programs/sisters-quran-intermediate/">Qur&#39;an Hifz &amp; Tajweed &amp; Tilawa</a></h3>
 <p class="card__meta">Ustadah Mabroukah · Wed 2:00–5:00 pm (Intermediate); Fri 2:30–4:30 pm (Beginner)</p>
 <p class="card__body">Qur&#39;an memorisation, Tajweed, and Tilawa for sisters aged 15 and up — intermediate group on Wednesdays, beginners on Fridays.</p>
-<p><a class="card__link" href="../programs/sisters-quran-intermediate/">Program details</a></p></article>
+<p class="card__cta"><a class="button button--card" href="../programs/sisters-quran-intermediate/">Program details</a></p></div></article>
 <article class="card program-card" data-filter-item="classes" data-filter-category="classes">
-<p class="card__eyebrow">Sisters 18+</p>
+<a class="card-media-link" href="../programs/quran-tafsir-for-sisters-18/" tabindex="-1" aria-hidden="true"><div class="card-media card-media--poster ">
+<img class="card-media__blur" src="https://cdn.prod.website-files.com/6aa30d4838a774328d47e655/6ae3aa9db1342d7bacbd9311_6.png" alt="" aria-hidden="true" width="960" height="600" loading="lazy" decoding="async">
+<img class="card-media__poster" src="https://cdn.prod.website-files.com/6aa30d4838a774328d47e655/6ae3aa9db1342d7bacbd9311_6.png" alt="Poster for Qur&#39;an &amp; Tafsir" width="960" height="600" loading="lazy" decoding="async"></div></a>
+<div class="card__body-wrap">
+<p><span class="card__pill">Sundays</span></p>
 <h3 class="card__title"><a href="../programs/quran-tafsir-for-sisters-18/">Qur&#39;an &amp; Tafsir</a></h3>
 <p class="card__meta">Ustadah Sana · Sundays, 2:00–5:30 pm</p>
 <p class="card__body">Qur&#39;an recitation and Tafsir for sisters aged 18 and up — reading with understanding, one passage at a time.</p>
-<p><a class="card__link" href="../programs/quran-tafsir-for-sisters-18/">Program details</a></p></article>
+<p class="card__cta"><a class="button button--card" href="../programs/quran-tafsir-for-sisters-18/">Program details</a></p></div></article>
 <article class="card program-card" data-filter-item="classes" data-filter-category="classes">
-<p class="card__eyebrow">Sisters 12+</p>
+<a class="card-media-link" href="../programs/quran-tafsir-and-islamic-history/" tabindex="-1" aria-hidden="true"><div class="card-media card-media--poster ">
+<img class="card-media__blur" src="https://cdn.prod.website-files.com/6aa30d4838a774328d47e655/6ae8f7b784c2cd2acc4753ed_8.png" alt="" aria-hidden="true" width="960" height="600" loading="lazy" decoding="async">
+<img class="card-media__poster" src="https://cdn.prod.website-files.com/6aa30d4838a774328d47e655/6ae8f7b784c2cd2acc4753ed_8.png" alt="Poster for Qur&#39;an Tafsir and Islamic History" width="960" height="600" loading="lazy" decoding="async"></div></a>
+<div class="card__body-wrap">
+<p><span class="card__pill">Saturdays</span></p>
 <h3 class="card__title"><a href="../programs/quran-tafsir-and-islamic-history/">Qur&#39;an Tafsir and Islamic History</a></h3>
 <p class="card__meta">Ustadah Sana · Saturdays, 4:00–7:00 pm</p>
 <p class="card__body">Tafsir of the Qur&#39;an alongside Islamic history for sisters aged 12 and up — the stories behind the revelation.</p>
-<p><a class="card__link" href="../programs/quran-tafsir-and-islamic-history/">Program details</a></p></article>
+<p class="card__cta"><a class="button button--card" href="../programs/quran-tafsir-and-islamic-history/">Program details</a></p></div></article>
 <article class="card program-card" data-filter-item="classes" data-filter-category="classes">
-<p class="card__eyebrow">Tuesdays</p>
+<a class="card-media-link" href="../programs/hearts-that-build-ummah/" tabindex="-1" aria-hidden="true"><div class="card-media card-media--poster ">
+<img class="card-media__blur" src="https://cdn.prod.website-files.com/6aa30d4838a774328d47e655/6ae3a2ccd7ad89ddbec934e4_5%20(1).png" alt="" aria-hidden="true" width="960" height="600" loading="lazy" decoding="async">
+<img class="card-media__poster" src="https://cdn.prod.website-files.com/6aa30d4838a774328d47e655/6ae3a2ccd7ad89ddbec934e4_5%20(1).png" alt="Poster for Hearts That Build Ummah" width="960" height="600" loading="lazy" decoding="async"></div></a>
+<div class="card__body-wrap">
+<p><span class="card__pill">Tuesdays</span></p>
 <h3 class="card__title"><a href="../programs/hearts-that-build-ummah/">Hearts That Build Ummah</a></h3>
 <p class="card__meta">Ustadh Muhammad Al-Shafei · Tuesdays, after Isha</p>
 <p class="card__body">A weekly circle on building character and community — the hearts that build an ummah.</p>
-<p><a class="card__link" href="../programs/hearts-that-build-ummah/">Program details</a></p></article>
+<p class="card__cta"><a class="button button--card" href="../programs/hearts-that-build-ummah/">Program details</a></p></div></article>
 <article class="card program-card" data-filter-item="classes" data-filter-category="classes">
-<p class="card__eyebrow">Brothers</p>
+<a class="card-media-link" href="../programs/tic-muay-thai/" tabindex="-1" aria-hidden="true"><div class="card-media card-media--poster ">
+<img class="card-media__blur" src="https://cdn.prod.website-files.com/6aa30d4838a774328d47e655/6aea2248487ac156ee311ec2_503070f3-29b2-4156-aa20-7365ec6cdaa0.jpeg" alt="" aria-hidden="true" width="960" height="600" loading="lazy" decoding="async">
+<img class="card-media__poster" src="https://cdn.prod.website-files.com/6aa30d4838a774328d47e655/6aea2248487ac156ee311ec2_503070f3-29b2-4156-aa20-7365ec6cdaa0.jpeg" alt="Poster for Muay Thai" width="960" height="600" loading="lazy" decoding="async"></div></a>
+<div class="card__body-wrap">
+<p><span class="card__pill">Saturdays</span></p>
 <h3 class="card__title"><a href="../programs/tic-muay-thai/">Muay Thai</a></h3>
 <p class="card__meta">Coach Sakif · Saturdays, 11:00 am–12:30 pm</p>
 <p class="card__body">Muay Thai training for brothers — fitness, discipline, and self-defence, in the masjid&#39;s own hall.</p>
-<p><a class="card__link" href="../programs/tic-muay-thai/">Program details</a></p></article>
+<p class="card__cta"><a class="button button--card" href="../programs/tic-muay-thai/">Program details</a></p></div></article>
 <article class="card program-card" data-filter-item="weekly" data-filter-category="weekly">
-<p class="card__eyebrow">Ages 13–18</p>
+<a class="card-media-link" href="../programs/youth-night/" tabindex="-1" aria-hidden="true"><div class="card-media card-media--branded " data-tone="0" role="img" aria-label="Youth Night program artwork">
+<img class="branded__mark" src="https://cdn.prod.website-files.com/6aa2d782632b6a1b74e48617/6ac42531724b479f1791ff12_Logo-No-Text.png" alt="" width="48" height="48" loading="lazy">
+<p class="branded__arabic" lang="ar" dir="rtl" aria-hidden="true">شباب</p>
+<p class="branded__name" aria-hidden="true">Youth Night</p>
+<p class="branded__day" aria-hidden="true">Fridays</p></div></a>
+<div class="card__body-wrap">
+<p><span class="card__pill">Fridays</span></p>
 <h3 class="card__title"><a href="../programs/youth-night/">Youth Night</a></h3>
 <p class="card__meta">Fridays, after Isha</p>
 <p class="card__body">A Friday night for youth aged 13 to 18 — halaqa, sports, and time together after Isha.</p>
-<p><a class="card__link" href="../programs/youth-night/">Program details</a></p></article>
+<p class="card__cta"><a class="button button--card" href="../programs/youth-night/">Program details</a></p></div></article>
 <article class="card program-card" data-filter-item="weekly" data-filter-category="weekly">
-<p class="card__eyebrow">Sisters</p>
+<a class="card-media-link" href="../programs/sisters-circle/" tabindex="-1" aria-hidden="true"><div class="card-media card-media--branded " data-tone="0" role="img" aria-label="Sisters&#39; Circle program artwork">
+<img class="branded__mark" src="https://cdn.prod.website-files.com/6aa2d782632b6a1b74e48617/6ac42531724b479f1791ff12_Logo-No-Text.png" alt="" width="48" height="48" loading="lazy">
+<p class="branded__arabic" lang="ar" dir="rtl" aria-hidden="true">أخوات</p>
+<p class="branded__name" aria-hidden="true">Sisters&#39; Circle</p>
+<p class="branded__day" aria-hidden="true">Monthly</p></div></a>
+<div class="card__body-wrap">
+<p><span class="card__pill">Monthly</span></p>
 <h3 class="card__title"><a href="../programs/sisters-circle/">Sisters&#39; Circle</a></h3>
 <p class="card__meta">Second Friday of the month, 6:00 pm</p>
 <p class="card__body">A monthly sisters&#39; circle on the second Friday of the month at 6:00 pm.</p>
-<p><a class="card__link" href="../programs/sisters-circle/">Program details</a></p></article>
+<p class="card__cta"><a class="button button--card" href="../programs/sisters-circle/">Program details</a></p></div></article>
 <article class="card program-card" data-filter-item="weekly" data-filter-category="weekly">
-<p class="card__eyebrow">Wednesdays</p>
+<a class="card-media-link" href="../programs/tafsir-halaqa/" tabindex="-1" aria-hidden="true"><div class="card-media card-media--branded " data-tone="2" role="img" aria-label="Tafsir Halaqa program artwork">
+<img class="branded__mark" src="https://cdn.prod.website-files.com/6aa2d782632b6a1b74e48617/6ac42531724b479f1791ff12_Logo-No-Text.png" alt="" width="48" height="48" loading="lazy">
+<p class="branded__arabic" lang="ar" dir="rtl" aria-hidden="true">حلقة</p>
+<p class="branded__name" aria-hidden="true">Tafsir Halaqa</p>
+<p class="branded__day" aria-hidden="true">Wednesdays</p></div></a>
+<div class="card__body-wrap">
+<p><span class="card__pill">Wednesdays</span></p>
 <h3 class="card__title"><a href="../programs/tafsir-halaqa/">Tafsir Halaqa</a></h3>
 <p class="card__meta">Wednesdays, 7:30 pm</p>
 <p class="card__body">A weekly Tafsir halaqa on Wednesday evenings.</p>
-<p><a class="card__link" href="../programs/tafsir-halaqa/">Program details</a></p></article>
+<p class="card__cta"><a class="button button--card" href="../programs/tafsir-halaqa/">Program details</a></p></div></article>
 <article class="card program-card" data-filter-item="weekly" data-filter-category="weekly">
-<p class="card__eyebrow">Daily</p>
+<a class="card-media-link" href="../programs/quran-circle/" tabindex="-1" aria-hidden="true"><div class="card-media card-media--branded " data-tone="2" role="img" aria-label="Qur&#39;an Circle program artwork">
+<img class="branded__mark" src="https://cdn.prod.website-files.com/6aa2d782632b6a1b74e48617/6ac42531724b479f1791ff12_Logo-No-Text.png" alt="" width="48" height="48" loading="lazy">
+<p class="branded__arabic" lang="ar" dir="rtl" aria-hidden="true">قرآن</p>
+<p class="branded__name" aria-hidden="true">Qur&#39;an Circle</p>
+<p class="branded__day" aria-hidden="true">Daily</p></div></a>
+<div class="card__body-wrap">
+<p><span class="card__pill">Daily</span></p>
 <h3 class="card__title"><a href="../programs/quran-circle/">Qur&#39;an Circle</a></h3>
 <p class="card__meta">Daily, after Fajr</p>
 <p class="card__body">A daily Qur&#39;an circle after Fajr prayer — recitation and reflection to start the day.</p>
-<p><a class="card__link" href="../programs/quran-circle/">Program details</a></p></article>
+<p class="card__cta"><a class="button button--card" href="../programs/quran-circle/">Program details</a></p></div></article>
 <article class="card program-card" data-filter-item="classes" data-filter-category="classes">
-<p class="card__eyebrow">Weekday mornings</p>
+<a class="card-media-link" href="../programs/hifz-program/" tabindex="-1" aria-hidden="true"><div class="card-media card-media--branded " data-tone="2" role="img" aria-label="Hifz Program program artwork">
+<img class="branded__mark" src="https://cdn.prod.website-files.com/6aa2d782632b6a1b74e48617/6ac42531724b479f1791ff12_Logo-No-Text.png" alt="" width="48" height="48" loading="lazy">
+<p class="branded__arabic" lang="ar" dir="rtl" aria-hidden="true">حفظ</p>
+<p class="branded__name" aria-hidden="true">Hifz Program</p>
+<p class="branded__day" aria-hidden="true">Weekdays</p></div></a>
+<div class="card__body-wrap">
+<p><span class="card__pill">Weekdays</span></p>
 <h3 class="card__title"><a href="../programs/hifz-program/">Hifz Program</a></h3>
 <p class="card__meta">Weekday mornings</p>
 <p class="card__body">The masjid&#39;s Hifz programme, weekday mornings.</p>
-<p><a class="card__link" href="../programs/hifz-program/">Program details</a></p></article>
+<p class="card__cta"><a class="button button--card" href="../programs/hifz-program/">Program details</a></p></div></article>
 <article class="card program-card" data-filter-item="services" data-filter-category="services">
-<p class="card__eyebrow">By appointment</p>
+<a class="card-media-link" href="../programs/nikah-and-marriage/" tabindex="-1" aria-hidden="true"><div class="card-media card-media--branded " data-tone="0" role="img" aria-label="Nikah and Marriage program artwork">
+<img class="branded__mark" src="https://cdn.prod.website-files.com/6aa2d782632b6a1b74e48617/6ac42531724b479f1791ff12_Logo-No-Text.png" alt="" width="48" height="48" loading="lazy">
+<p class="branded__arabic" lang="ar" dir="rtl" aria-hidden="true">نكاح</p>
+<p class="branded__name" aria-hidden="true">Nikah and Marriage</p>
+<p class="branded__day" aria-hidden="true">By appointment</p></div></a>
+<div class="card__body-wrap">
+<p><span class="card__pill">By appointment</span></p>
 <h3 class="card__title"><a href="../programs/nikah-and-marriage/">Nikah and Marriage</a></h3>
 <p class="card__meta">Booking and counselling</p>
 <p class="card__body">Nikah services, marriage counselling, and booking for the masjid hall. Contact the office to arrange a meeting with the imam. Call the office on (647) 350-4262 or email info@torontoislamiccentre.com to book.</p>
-<p><a class="card__link" href="../programs/nikah-and-marriage/">Program details</a></p></article>
+<p class="card__cta"><a class="button button--card" href="../programs/nikah-and-marriage/">Program details</a></p></div></article>
 <article class="card program-card" data-filter-item="services" data-filter-category="services">
-<p class="card__eyebrow">Same-day</p>
+<a class="card-media-link" href="../programs/janazah/" tabindex="-1" aria-hidden="true"><div class="card-media card-media--branded " data-tone="1" role="img" aria-label="Janazah program artwork">
+<img class="branded__mark" src="https://cdn.prod.website-files.com/6aa2d782632b6a1b74e48617/6ac42531724b479f1791ff12_Logo-No-Text.png" alt="" width="48" height="48" loading="lazy">
+<p class="branded__arabic" lang="ar" dir="rtl" aria-hidden="true">رحمة</p>
+<p class="branded__name" aria-hidden="true">Janazah</p>
+<p class="branded__day" aria-hidden="true">As needed</p></div></a>
+<div class="card__body-wrap">
+<p><span class="card__pill">As needed</span></p>
 <h3 class="card__title"><a href="../programs/janazah/">Janazah</a></h3>
 <p class="card__meta">Same-day arrangements</p>
 <p class="card__body">Janazah arrangements, ghusl, and burial support — same-day, whenever the need arises. Contact the office immediately on (647) 350-4262. Do not wait for office hours for a janazah.</p>
-<p><a class="card__link" href="../programs/janazah/">Program details</a></p></article>
+<p class="card__cta"><a class="button button--card" href="../programs/janazah/">Program details</a></p></div></article>
 <article class="card program-card" data-filter-item="services" data-filter-category="services">
-<p class="card__eyebrow">Ramadan</p>
+<a class="card-media-link" href="../programs/zakat-clinic/" tabindex="-1" aria-hidden="true"><div class="card-media card-media--branded " data-tone="2" role="img" aria-label="Zakat Clinic program artwork">
+<img class="branded__mark" src="https://cdn.prod.website-files.com/6aa2d782632b6a1b74e48617/6ac42531724b479f1791ff12_Logo-No-Text.png" alt="" width="48" height="48" loading="lazy">
+<p class="branded__arabic" lang="ar" dir="rtl" aria-hidden="true">زكاة</p>
+<p class="branded__name" aria-hidden="true">Zakat Clinic</p>
+<p class="branded__day" aria-hidden="true">Ramadan</p></div></a>
+<div class="card__body-wrap">
+<p><span class="card__pill">Ramadan</span></p>
 <h3 class="card__title"><a href="../programs/zakat-clinic/">Zakat Clinic</a></h3>
 <p class="card__meta">Ramadan weekends</p>
 <p class="card__body">A Zakat clinic during Ramadan weekends — help working out what you owe and where it should go.</p>
-<p><a class="card__link" href="../programs/zakat-clinic/">Program details</a></p></article>
+<p class="card__cta"><a class="button button--card" href="../programs/zakat-clinic/">Program details</a></p></div></article>
 <article class="card program-card" data-filter-item="services" data-filter-category="services">
-<p class="card__eyebrow">By appointment</p>
+<a class="card-media-link" href="../programs/family-counselling/" tabindex="-1" aria-hidden="true"><div class="card-media card-media--branded " data-tone="2" role="img" aria-label="Family Counselling program artwork">
+<img class="branded__mark" src="https://cdn.prod.website-files.com/6aa2d782632b6a1b74e48617/6ac42531724b479f1791ff12_Logo-No-Text.png" alt="" width="48" height="48" loading="lazy">
+<p class="branded__arabic" lang="ar" dir="rtl" aria-hidden="true">أسرة</p>
+<p class="branded__name" aria-hidden="true">Family Counselling</p>
+<p class="branded__day" aria-hidden="true">By appointment</p></div></a>
+<div class="card__body-wrap">
+<p><span class="card__pill">By appointment</span></p>
 <h3 class="card__title"><a href="../programs/family-counselling/">Family Counselling</a></h3>
 <p class="card__meta">By appointment</p>
 <p class="card__body">Confidential family counselling by appointment. Contact the office to arrange a session. Call the office on (647) 350-4262 or email info@torontoislamiccentre.com. All enquiries are confidential.</p>
-<p><a class="card__link" href="../programs/family-counselling/">Program details</a></p></article></div>
+<p class="card__cta"><a class="button button--card" href="../programs/family-counselling/">Program details</a></p></div></article></div>
 <p class="empty-state" data-filter-empty hidden>No programs in this group.</p></div>
-<hr class="divider"><p>Next prayer <span data-hero-next-name></span> <span data-hero-next-time></span> · <a class="text-link" href="../prayer/">Full prayer timetable</a></p></div></section>
+<hr class="divider"><p><span data-prayer-loading>Loading prayer times…</span> <span data-hero-next-name></span> <span data-hero-next-time></span> · <a class="text-link" href="../prayer/">Full prayer timetable</a></p></div></section>
 </main>
 <footer class="footer"><div class="container footer__grid">
-<div class="footer__brand"><p class="footer__heading">Come and pray with us</p>
+<div class="footer__brand"><img class="footer__logo" src="https://cdn.prod.website-files.com/6aa2d782632b6a1b74e48617/6aa7425b2125ef805b40cc51_logo-horizontal-white.svg" alt="Toronto Islamic Centre" width="240" height="52" loading="lazy"><p class="footer__heading">Come and pray with us</p>
 <p>817 Yonge St, Toronto, ON M4W 2G9<br>Office: Monday to Friday, 1:00–9:00 pm<br><a href="tel:+16473504262">(647) 350-4262</a><br><a href="mailto:info@torontoislamiccentre.com">info@torontoislamiccentre.com</a></p>
 <p class="cluster"><a class="button button--donate" href="../donations/">Donate</a> <a class="button button--secondary" href="../volunteer/">Volunteer</a></p></div>
 <nav aria-label="Take part"><p class="footer__heading">Take part</p><ul class="footer__links">
@@ -223,7 +347,7 @@
 <li><a href="../contact/">Contact</a></li><li><a href="../search/">Search</a></li></ul></nav>
 <div><p class="footer__heading">The weekly bulletin</p><p>Prayer changes, programs and announcements. One email, Thursday evening.</p>
 <form class="form bulletin-form" data-tic-form="bulletin" data-contact-email="info@torontoislamiccentre.com" data-contact-phone="(647) 350-4262" novalidate>
-<div class="field"><label class="field__label" for="footer-bulletin-email">Email address</label>
+<div class="field"><label class="field__label" for="footer-bulletin-email">Email address <span class="required-mark" aria-hidden="true">*</span></label>
 <input id="footer-bulletin-email" name="Email" type="email" required autocomplete="email" placeholder="Email address">
 <p class="field__error" data-field-error hidden></p></div>
 <div class="honeypot" aria-hidden="true"><label>Website <input type="text" name="website" autocomplete="off" tabindex="-1"></label></div><button class="button button--primary" type="submit">Subscribe</button><div class="form-status" data-form-status role="status" aria-live="polite" hidden></div></form></div>
@@ -231,9 +355,10 @@
 <div class="container footer__bottom">
 <p>Registered charity 891116725 RR0001. Tax receipts issued for every donation.</p>
 <p>817 Yonge St, Toronto — (647) 350-4262 — info@torontoislamiccentre.com</p>
-<p class="cluster"><a href="https://instagram.com/TICmasjid" rel="noopener">Instagram</a> <a href="https://youtube.com/@TICmasjid" rel="noopener">YouTube</a> <a href="https://tiktok.com/@TICmasjid" rel="noopener">TikTok</a></p>
+<p class="social-chips"><a class="social-chip" href="https://instagram.com/TICmasjid" rel="noopener" aria-label="Instagram"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none"/></svg></a><a class="social-chip" href="https://youtube.com/@TICmasjid" rel="noopener" aria-label="YouTube"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10 9.5v5l4.5-2.5z" fill="currentColor" stroke="none"/></svg></a><a class="social-chip" href="https://tiktok.com/@TICmasjid" rel="noopener" aria-label="TikTok"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 4v10.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 4c.5 2.5 2.3 4.3 5 4.7"/></svg></a></p>
 <p>© 2026 Toronto Islamic Centre.</p>
 </div></footer>
+<nav class="sticky-bar" aria-label="Quick actions"><a href="../prayer/"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3c3 3.5 5 5.5 5 9v9H7v-9c0-3.5 2-5.5 5-9z"/><circle cx="12" cy="2" r="1" fill="currentColor"/></svg><span>Prayer</span></a><a class="sticky-bar__donate" href="../donations/"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20s-7-4.3-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.7-9 9-9 9z"/></svg><span>Donate</span></a><a href="https://www.google.com/maps/search/?api=1&query=817+Yonge+St+Toronto+ON+M4W+2G9" rel="noopener"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span>Directions</span></a></nav>
 <script src="../assets/js/tic-fluid-type.js" defer></script>
 <script src="../assets/js/tic-prayer.js" defer></script>
 <script src="../assets/js/tic-hero-sky.js" defer></script>

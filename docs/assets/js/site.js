@@ -15,7 +15,17 @@
  * Display: [data-display-clock], [data-display-date], [data-fullscreen],
  *   [data-rotate] / [data-orientation="portrait|landscape"] (sets
  *   data-display-orientation on <html>; CSS owns the layout),
- *   [data-current-year], [data-reveal] (gets .is-visible in view).
+ *   [data-current-year].
+ * Carousel: [data-carousel] containing .announcement-slide slides,
+ *   [data-carousel-prev], [data-carousel-next], [data-carousel-counter]
+ *   (written "1 / 3"). Manual only, NO autoplay; one slide = static, the
+ *   controls and counter are hidden. Slides are real markup: without this
+ *   file they simply stack.
+ * Reveal: [data-reveal]. CSS must NOT hide [data-reveal] by itself — this
+ *   file adds .will-reveal (opacity 0, 8px down) only to elements below the
+ *   fold, then .is-visible once, in view. No JS, failed JS, reduced motion
+ *   or no IntersectionObserver = content simply there.
+ * The scrolled header (.navbar.is-scrolled) belongs to tic-nav.js.
  */
 (function () {
   'use strict';
@@ -153,7 +163,7 @@
       });
       dates.forEach(function (e) {
         e.textContent = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, weekday: 'long',
-          month: 'long', day: 'numeric', year: 'numeric' }).format(now);
+          month: 'short', day: 'numeric', year: 'numeric' }).format(now); // "Thursday, Dec 10, 2026"
       });
     }
     tick(); setInterval(tick, 1000);
@@ -180,24 +190,65 @@
       });
     });
   }
-  function chrome() {
-    var nav = document.querySelector('.navbar');
-    if (nav) {
-      var onScroll = function () { nav.classList.toggle('is-scrolled', window.scrollY > 24); };
-      onScroll(); window.addEventListener('scroll', onScroll, { passive: true });
-    }
-    var els = $$('[data-reveal]');
-    if (!els.length) return;
-    if (!('IntersectionObserver' in window) ||
-        window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      els.forEach(function (e) { e.classList.add('is-visible'); }); return;
-    }
-    var io = new IntersectionObserver(function (hits) {
-      hits.forEach(function (h) { if (h.isIntersecting) { h.target.classList.add('is-visible'); io.unobserve(h.target); } });
-    }, { rootMargin: '0px 0px -10% 0px' });
-    els.forEach(function (e) { io.observe(e); });
+  function carousels() {
+    $$('[data-carousel]').forEach(function (box) {
+      var slides = $$('.announcement-slide', box);
+      if (!slides.length) return;
+      var prev = box.querySelector('[data-carousel-prev]');
+      var next = box.querySelector('[data-carousel-next]');
+      var counter = box.querySelector('[data-carousel-counter]');
+      var i = 0;
+      function show(n) {
+        i = (n + slides.length) % slides.length;
+        slides.forEach(function (s, k) {
+          s.hidden = k !== i; s.classList.toggle('is-active', k === i);
+        });
+        if (counter) counter.textContent = (i + 1) + ' / ' + slides.length;
+      }
+      if (slides.length < 2) { // one announcement is a card, not a carousel
+        [prev, next, counter].forEach(function (e) { if (e) e.hidden = true; });
+        show(0); return;
+      }
+      if (prev) prev.addEventListener('click', function () { show(i - 1); });
+      if (next) next.addEventListener('click', function () { show(i + 1); });
+      box.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowLeft') { e.preventDefault(); show(i - 1); }
+        if (e.key === 'ArrowRight') { e.preventDefault(); show(i + 1); }
+      });
+      show(0); // and it stays there: no autoplay, nothing moves unasked
+    });
   }
-  function run() { filters(); search(); clock(); display(); chrome(); }
+  function reveal() {
+    var els = $$('[data-reveal]');
+    if (!els.length || !('IntersectionObserver' in window) ||
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    try {
+      var style = document.createElement('style'); // state only, class is JS-only
+      style.textContent = '.will-reveal{opacity:0;transform:translateY(8px)}' +
+        '.will-reveal.is-visible{opacity:1;transform:none;' +
+        'transition:opacity 200ms cubic-bezier(.2,0,0,1),transform 200ms cubic-bezier(.2,0,0,1)}';
+      document.head.appendChild(style);
+      var io = new IntersectionObserver(function (hits) {
+        hits.forEach(function (h) {
+          if (h.isIntersecting) { h.target.classList.add('is-visible'); io.unobserve(h.target); }
+        });
+      }, { rootMargin: '0px 0px -10% 0px' });
+      els.forEach(function (e) {
+        /* Already on screen: leave it alone, no flash of hidden content.
+           Only below-the-fold elements are ever hidden, and only by this
+           line — CSS alone hides nothing, so failed JS costs nothing. */
+        if (e.getBoundingClientRect().top < window.innerHeight) return;
+        e.classList.add('will-reveal'); io.observe(e);
+      });
+    } catch (err) {
+      els.forEach(function (e) { e.classList.remove('will-reveal'); });
+    }
+  }
+  function run() {
+    [filters, search, clock, display, carousels, reveal].forEach(function (fn) {
+      try { fn(); } catch (e) { console.warn('[TIC site]', e); } // one failure, not six
+    });
+  }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run);
   else run();
 })();

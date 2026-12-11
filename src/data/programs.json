@@ -11,6 +11,7 @@
     "times": "Sundays, 10:00 am–2:00 pm",
     "description": "Our Sunday school for children in Grades 1 to 8 — Qur'an, Islamic studies, and Arabic in one morning, taught by qualified teachers in age-grouped classes. Registration is open for the 2026–27 year. Register at the weekend school office or ask at the desk after any prayer.",
     "featured": false,
+    "poster": "https://cdn.prod.website-files.com/6aa30d4838a774328d47e655/6ae8f7c739b43a857df2647d_29.png",
     "confirmationNotes": [
       "Sundays, 10:00 am–2:00 pm, ages 5–15 (Grades 1–8) is the reconciled version; the old navigation drawer said Saturdays, which was the outlier.",
       "No fee was published in the sources; confirm the fee, or that it is free, with the centre before publishing one."
@@ -28,6 +29,7 @@
     "times": "Mondays and Wednesdays, 4:00–6:00 pm",
     "description": "A weekly Qur'an class for sisters aged 7 and up — reading, recitation, and Tajweed, grouped by level.",
     "featured": true,
+    "poster": "https://cdn.prod.website-files.com/6aa30d4838a774328d47e655/6ae8e8ca3f4e7f6f0c9f0e72_1.png",
     "confirmationNotes": [
       "No fee was published in the sources; confirm the fee, or that it is free, with the centre before publishing one."
     ]
@@ -44,6 +46,7 @@
     "times": "Sundays; Cohort 2, 4:00 pm–Isha; Cohort 1, Isha–8:30 pm",
     "description": "An intensive Sunday programme of Islamic learning with Shaykh Kamil Ahmad, running in two cohorts.",
     "featured": true,
+    "poster": "https://cdn.prod.website-files.com/6aa30d4838a774328d47e655/6ae8e5ea42f8f80d8f58b3ae_7.png",
     "confirmationNotes": [
       "Confirm the cohort structure and levels with the centre before launch.",
       "Confirm the spelling Shaykh Kamil Ahmad with the centre; the old Jumu'ah block spelled it Ahmed.",
@@ -62,6 +65,7 @@
     "times": "Thursdays, Maghrib–Isha",
     "description": "A weekly Tafsir circle working through the short surahs of the Qur'an, verse by verse.",
     "featured": true,
+    "poster": "https://cdn.prod.website-files.com/6aa30d4838a774328d47e655/6ae104dfe91699efb8b38b38_13.png",
     "confirmationNotes": [
       "No fee was published in the sources; confirm the fee, or that it is free, with the centre before publishing one."
     ]
@@ -78,6 +82,7 @@
     "times": "Fridays, after Isha",
     "description": "A weekly study of the life of the Prophet Muhammad ﷺ — his character, his mission, and what it means for us today.",
     "featured": false,
+    "poster": "https://cdn.prod.website-files.com/6aa30d4838a774328d47e655/6ae3ab5a8c0c7eb471e4cdfb_8.png",
     "confirmationNotes": [
       "Confirm the spelling Shaykh Kamil Ahmad with the centre; the old Jumu'ah block spelled it Ahmed.",
       "No fee was published in the sources; confirm the fee, or that it is free, with the centre before publishing one."
@@ -95,6 +100,7 @@
     "times": "Mondays, Maghrib–9:00 pm",
     "description": "An intensive Arabic course for adults and youth aged 15 and up, in two levels.",
     "featured": false,
+    "poster": "https://cdn.prod.website-files.com/6aa30d4838a774328d47e655/6ae8f7e15aa2a83059fd0db1_21.png",
     "confirmationNotes": [
       "Day conflict to confirm: the old navigation said Tuesdays; the program card said Mondays. Mondays is used here.",
       "Confirm the spelling Shaykh Kamil Ahmad with the centre; the old Jumu'ah block spelled it Ahmed.",
@@ -113,6 +119,7 @@
     "times": "Fridays, 6:30 pm to Maghrib",
     "description": "دروس التراث الاسلامي — lessons in the Islamic scholarly heritage, taught in Arabic.",
     "featured": false,
+    "poster": "https://cdn.prod.website-files.com/6aa30d4838a774328d47e655/6ae9082f6113f1f4898b28e4_17.png",
     "confirmationNotes": [
       "Confirm the spelling Shaykh Kamil Ahmad with the centre; the old Jumu'ah block spelled it Ahmed.",
       "No fee was published in the sources; confirm the fee, or that it is free, with the centre before publishing one."
@@ -130,6 +137,7 @@
     "times": "Wednesdays, after Isha",
     "description": "A free six-week foundations course for new Muslims — the essentials of belief, prayer, and daily practice, with a brother to guide you through each step. Also listed in the navigation as \"New Muslim Foundations\" — same programme.",
     "featured": false,
+    "poster": "https://cdn.prod.website-files.com/6aa30d4838a774328d47e655/6ae908137c57619739673a21_19.png",
     "confirmationNotes": [
       "Confirm the spelling Shaykh Kamil Ahmad with the centre; the old Jumu'ah block spelled it Ahmed."
     ]
@@ -146,6 +154,7 @@
     "times": "Sundays, 4:00–6:00 pm",
     "description": "Taking the message of Islam to the street — training and practice in giving dawah, for brothers aged 15 and up.",
     "featured": false,
+    "poster": "https://cdn.prod.website-files.com/6aa30d4838a774328d47e655/6ae8f7d27b6f531e7ef01efd_27.png",
     "confirmationNotes": [
       "No fee was published in the sources; confirm the fee, or that it is free, with the centre before publishing one."
     ]
@@ -162,6 +171,7 @@
     "times": "Mondays and Thursdays, 7:00 pm",
     "description": "Qur'an memorisation (Hifz) and Tajweed for brothers aged 7 and up, with individual revision and regular review.",
     "featured": false,
+    "poster": "https://cdn.prod.website-files.com/6aa30d4838a774328d47e655/6ae907f81883d88853636234_23.png",
     "confirmationNotes": [
       "No fee was published in the sources; confirm the fee, or that it is free, with the centre before publishing one."
     ]
@@ -178,6 +188,7 @@
     "times": "Wednesdays, 2:00–5:00 pm (Intermediate); Fridays, 2:30–4:30 pm (Beginner)",
     "description": "Qur'an memorisation, Tajweed, and Tilawa for sisters aged 15 and up — intermediate group on Wednesdays, beginners on Fridays.",
     "featured": false,
+    "poster": "https://cdn.prod.website-files.com/6aa30d4838a774328d47e655/6ae8fab5204bcbaa50b59d3a_4.png",
     "confirmationNotes": [
       "No fee was published in the sources; confirm the fee, or that it is free, with the centre before publishing one."
     ]
@@ -194,6 +205,7 @@
     "times": "Sundays, 2:00–5:30 pm",
     "description": "Qur'an recitation and Tafsir for sisters aged 18 and up — reading with understanding, one passage at a time.",
     "featured": false,
+    "poster": "https://cdn.prod.website-files.com/6aa30d4838a774328d47e655/6ae3aa9db1342d7bacbd9311_6.png",
     "confirmationNotes": [
       "No fee was published in the sources; confirm the fee, or that it is free, with the centre before publishing one."
     ]
@@ -210,6 +222,7 @@
     "times": "Saturdays, 4:00–7:00 pm",
     "description": "Tafsir of the Qur'an alongside Islamic history for sisters aged 12 and up — the stories behind the revelation.",
     "featured": false,
+    "poster": "https://cdn.prod.website-files.com/6aa30d4838a774328d47e655/6ae8f7b784c2cd2acc4753ed_8.png",
     "confirmationNotes": [
       "Slug spelling corrected from quran-tafseer-and-islamic-history; the old slug redirects here.",
       "No fee was published in the sources; confirm the fee, or that it is free, with the centre before publishing one."
@@ -227,6 +240,7 @@
     "times": "Tuesdays, after Isha",
     "description": "A weekly circle on building character and community — the hearts that build an ummah.",
     "featured": false,
+    "poster": "https://cdn.prod.website-files.com/6aa30d4838a774328d47e655/6ae3a2ccd7ad89ddbec934e4_5%20(1).png",
     "confirmationNotes": [
       "Teacher name spelling to confirm: the old YouTube title wrote Mohamed Elshafei; the program card wrote Muhammad Al-Shafei. The card spelling is used here.",
       "No fee was published in the sources; confirm the fee, or that it is free, with the centre before publishing one."
@@ -244,6 +258,7 @@
     "times": "Saturdays, 11:00 am–12:30 pm",
     "description": "Muay Thai training for brothers — fitness, discipline, and self-defence, in the masjid's own hall.",
     "featured": false,
+    "poster": "https://cdn.prod.website-files.com/6aa30d4838a774328d47e655/6aea2248487ac156ee311ec2_503070f3-29b2-4156-aa20-7365ec6cdaa0.jpeg",
     "confirmationNotes": [
       "No fee was published in the sources; confirm the fee, or that it is free, with the centre before publishing one."
     ]

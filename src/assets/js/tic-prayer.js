@@ -13,6 +13,16 @@
  *        without it the Duha row stays hidden.
  * Status/date: [data-prayer-date], [data-prayer-state] (hidden when fine),
  *   [data-prayer-skeleton], [data-prayer-asof], [data-prayer-countdown].
+ * Loading (STATIC markup, never blank): .loading-text / [data-prayer-loading]
+ *   ("Loading prayer times…" in the top bar) and .skeleton /
+ *   [data-prayer-skeleton] / [data-hero-skeleton] blocks. This file hides
+ *   all of them the moment data resolves OR fails, and puts an honest
+ *   sentence in [data-prayer-state] / [data-hero-state] on failure.
+ * Top bar: either [data-topbar-prayer] (this file writes the whole line,
+ *   e.g. "Fajr tomorrow 6:15 a.m. · in 8 h 02 min") or the shared
+ *   [data-hero-next-name] / [data-hero-next-time] / [data-hero-countdown]
+ *   spans. The name span already carries " tomorrow" when the next prayer
+ *   is tomorrow, everywhere it appears (hero, top bar, display).
  * Hero card: [data-hero-card] containing [data-hero-date],
  *   [data-hero-next-name], [data-hero-next-time], [data-hero-next-label],
  *   [data-hero-countdown], [data-hero-adhan], [data-hero-now],
@@ -20,15 +30,20 @@
  * Jumu'ah, from the site data, rendered by the generator (one hidden item per jama'ah; no times
  *   are hardcoded here): <div data-jumuah-sitting data-order="1"
  *   data-khutbah="12:30 PM" data-iqamah="1:00 PM" hidden></div>
- * Monthly iqamah (optional): <table data-monthly-iqamah><tbody></tbody></table>
+ * Monthly table (optional): <table data-monthly-iqamah><tbody></tbody></table>
  *   plus [data-monthly-iqamah-status]; rows are Date, Fajr, Dhuhr, Asr,
- *   Maghrib, Isha for approved days in the current Toronto month only.
+ *   Maghrib, Isha for the current Toronto month. Iqamah published -> iqamah
+ *   rows; iqamah unpublished -> ADHAN rows (never an empty promised
+ *   timetable while adhan exists), and the status line says which it is,
+ *   once. Today's row gets .is-today.
  * CSS expected in the site stylesheet: .is-next highlight, skeleton blocks.
  * Config: window.TIC_CONFIG.prayer {adhanUrl, iqamahBaseUrl}, injected by
  * the generator from src/config/site.config.json; safe public defaults below.
  *
- * IF A SOURCE IS DOWN: iqamah down/unpublished/stale -> adhan only plus a
- * visible "not been published yet" line, no iqamah countdown. Both down ->
+ * IF A SOURCE IS DOWN: iqamah down/unpublished/stale -> adhan only, the
+ * "not been published yet" sentence ONCE in the prayer-table notice (the
+ * hero just shows the adhan time), and the countdown counts to that adhan
+ * and is labelled Adhan. Both down ->
  * skeleton/error state, never an old time or date. Invalid adhan -> the
  * table and card times are not rendered and the failed rule is logged.
  * Exposes window.TICPrayer.ready (Promise) and .state for tic-hero-sky.js.
@@ -81,11 +96,20 @@
     return new Intl.DateTimeFormat('en-CA', { timeZone: TZ, hour: 'numeric',
       minute: '2-digit', hour12: true }).format(new Date(sec * 1000));
   }
-  function longDate(key) {
+  /* "Thursday, Dec 10, 2026" — short month on purpose: the long form wrapped
+     the year onto its own line in the hero strip. */
+  function dateOf(key, opts) {
     var a = key.split('-').map(Number);
-    return new Intl.DateTimeFormat('en-CA', { timeZone: 'UTC', weekday: 'long',
-      month: 'long', day: 'numeric', year: 'numeric' }).format(new Date(Date.UTC(a[0], a[1] - 1, a[2])));
+    opts.timeZone = 'UTC';
+    return new Intl.DateTimeFormat('en-CA', opts).format(new Date(Date.UTC(a[0], a[1] - 1, a[2])));
   }
+  function longDate(key) {
+    return dateOf(key, { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' });
+  }
+  function tableDate(key) { // "Thu, Dec 10" — monthly rows, phone-width safe
+    return dateOf(key, { weekday: 'short', month: 'short', day: 'numeric' });
+  }
+  function monthName(key) { return dateOf(key, { month: 'long', year: 'numeric' }); }
   function fetchJSON(url) {
     var ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
     var timer = ctl && setTimeout(function () { ctl.abort(); }, 8000);
@@ -219,6 +243,25 @@
   }
   function setText(sel, text) { $$(sel).forEach(function (e) { e.textContent = text; }); }
   function show(sel, on) { $$(sel).forEach(function (e) { e.hidden = !on; }); }
+  /* Static loading markup ("Loading prayer times…", skeleton blocks/rows)
+     comes down on resolve AND on failure — display:none as well as hidden,
+     so a skeleton class that sets display can never keep it on screen. */
+  function hideLoading() {
+    $$('.loading-text,[data-prayer-loading],[data-prayer-skeleton],' +
+       '[data-hero-skeleton],[data-skeleton],.skeleton').forEach(function (e) {
+      e.hidden = true; e.style.display = 'none';
+    });
+  }
+  /* Whole-line top-bar hook, when the markup provides one. Returns how many
+     were filled so the caller knows whether the shared spans must carry it. */
+  function topbar(text) {
+    var els = $$('[data-topbar-prayer]');
+    els.forEach(function (e) {
+      e.textContent = text; e.hidden = !text;
+      if (text) e.style.removeProperty('display');
+    });
+    return els.length;
+  }
   function countdown(sec) {
     var mins = Math.round((sec - Date.now() / 1000) / 60);
     if (mins < 1) return 'in less than a minute';
@@ -238,22 +281,34 @@
     var stale = stamp && (o.nowMs == null ? Date.now() : o.nowMs) - stamp > 31 * 864e5;
     return o.iqamahToday && !stale ? 'ok' : 'adhan-only';
   }
-  function monthlyRows(iqamah, today) {
+  function monthlyData(days, today) {
     var ym = String(today || '').slice(0, 7);
-    return Object.keys(iqamah || {}).filter(function (k) { return k.slice(0, 7) === ym; })
+    return Object.keys(days || {}).filter(function (k) { return k.slice(0, 7) === ym; })
       .sort().map(function (k) {
-        return [longDate(k)].concat(PRAYERS.map(function (n) { return fmt(iqamah[k][n]); }));
+        return { key: k, cells: [tableDate(k)].concat(
+          PRAYERS.map(function (n) { return fmt(days[k][n]); })) };
       });
   }
+  function monthlyRows(days, today) {
+    return monthlyData(days, today).map(function (r) { return r.cells; });
+  }
+  /* Iqamah published -> iqamah rows. Unpublished -> the month's ADHAN rows,
+     labelled as adhan: a promised timetable is never left empty while the
+     adhan source is up. Only a dead/invalid adhan source empties it, and
+     then the status line says so. */
   function renderMonthly() {
+    if (state.status === 'loading') return; // static loading markup stands
+    var iqamah = state.status === 'ok';
+    var rows = iqamah ? monthlyData(state.iqamah, state.today)
+      : state.status === 'adhan-only' ? monthlyData(state.adhan, state.today) : [];
     $$('[data-monthly-iqamah]').forEach(function (wrap) {
       var body = wrap.tagName === 'TBODY' ? wrap : wrap.querySelector('tbody');
-      var rows = state.status === 'ok' ? monthlyRows(state.iqamah, state.today) : [];
       if (body) {
         body.textContent = '';
-        rows.forEach(function (cells) {
+        rows.forEach(function (r) {
           var tr = document.createElement('tr');
-          cells.forEach(function (c, i) {
+          if (r.key === state.today) tr.className = 'is-today';
+          r.cells.forEach(function (c, i) {
             var td = document.createElement(i === 0 ? 'th' : 'td');
             if (i === 0) td.setAttribute('scope', 'row');
             td.textContent = c; tr.appendChild(td);
@@ -262,55 +317,63 @@
         });
       }
       wrap.hidden = !rows.length;
-      var msg = rows.length ? '' : state.status === 'loading'
-        ? 'Monthly iqamah times are loading…'
-        : 'This month’s iqamah times have not been published yet — please check back';
-      $$('[data-monthly-iqamah-status]').forEach(function (e) { e.textContent = msg; e.hidden = !msg; });
+    });
+    var msg = !rows.length ? 'Monthly prayer times could not be loaded — please check back.'
+      : iqamah ? 'Iqamah times for ' + monthName(state.today) + '.'
+      : 'Adhan times for ' + monthName(state.today) +
+        ' — this month’s iqamah times have not been published yet.';
+    $$('[data-monthly-iqamah-status]').forEach(function (e) {
+      e.textContent = msg; e.hidden = false; e.style.removeProperty('display');
     });
   }
 
   function render() {
     var today = state.today, ad = state.adhan[today];
+    setText('[data-prayer-date],[data-hero-date]', longDate(today)); // known locally, never blank
+    if (state.status === 'loading') { // skeletons stand, empty tables do not
+      show('[data-prayer-table],[data-monthly-iqamah]', false); return;
+    }
+    hideLoading();
     renderMonthly();
     if (state.status === 'error' || !ad) {
-      show('[data-prayer-table]', false); show('[data-hero-skeleton]', state.status !== 'error');
-      show('[data-prayer-skeleton]', state.status !== 'error');
+      show('[data-prayer-table]', false);
       var msg = state.status === 'error'
-        ? 'Prayer times could not be verified — please check back'
-        : state.status === 'unavailable'
-          ? 'Prayer times could not be loaded — please check back'
-          : 'Prayer times are loading…';
-      setText('[data-hero-date],[data-hero-next-name],[data-hero-next-time],' +
-        '[data-hero-next-label],[data-hero-countdown],[data-hero-adhan],' +
-        '[data-hero-now],[data-hero-asof],[data-prayer-date],[data-prayer-asof],' +
-        '[data-prayer-countdown]', '');
+        ? 'Prayer times could not be verified — please check back.'
+        : 'Prayer times could not be loaded — please check back.';
+      setText('[data-hero-next-name],[data-hero-next-time],[data-hero-next-label],' +
+        '[data-hero-countdown],[data-hero-adhan],[data-hero-now],[data-hero-asof],' +
+        '[data-prayer-asof],[data-prayer-countdown]', '');
       setText('[data-prayer-state],[data-hero-state]', msg);
       show('[data-prayer-state],[data-hero-state]', true);
+      if (!topbar('Prayer times unavailable')) // legacy shared spans in the bar
+        $$('.top-bar [data-hero-next-name]').forEach(function (e) { e.textContent = 'Prayer times unavailable'; });
       return;
     }
-    show('[data-prayer-skeleton],[data-hero-skeleton]', false);
     show('[data-prayer-table]', true);
-    setText('[data-prayer-date]', longDate(today));
-    setText('[data-hero-date]', 'TODAY · ' + longDate(today));
     var iq = state.iqamah[today] || null;
     KEYS.concat('duha').forEach(function (k) {
-      var row = $('[data-prayer-row="' + k + '"]'), value = ad[k];
+      var rows = $$('[data-prayer-row="' + k + '"]'), value = ad[k];
       if (k === 'duha') {
-        var off = row && Number(row.getAttribute('data-duha-offset-minutes'));
+        var off = rows.length && Number(rows[0].getAttribute('data-duha-offset-minutes'));
         value = ad.sunrise != null && off > 0 ? ad.sunrise + off * 60 : null;
-        if (row) row.hidden = value == null;
+        rows.forEach(function (r) { r.hidden = value == null; });
       }
       $$('[data-tic-adhan="' + k + '"]').forEach(function (e) { e.textContent = fmt(value); });
       $$('[data-iqamah-time="' + k + '"]').forEach(function (e) {
         e.textContent = iq ? fmt(iq[k]) : '—';
       });
     });
+    /* Unpublished iqamah is stated ONCE, in the prayer-table notice. The
+       hero strip just shows the adhan time it is counting to. */
     var unpublished = state.status === 'adhan-only';
-    setText('[data-prayer-state],[data-hero-state]',
-      unpublished ? 'This month’s iqamah times have not been published yet — please check back' : '');
-    show('[data-prayer-state],[data-hero-state]', unpublished);
-    setText('[data-prayer-asof],[data-hero-asof]', !unpublished && state.approvedAt
-      ? 'Iqamah times as approved on ' + String(state.approvedAt).slice(0, 10) : '');
+    setText('[data-prayer-state]', unpublished
+      ? 'This month’s iqamah times have not been published yet — please check back.' : '');
+    show('[data-prayer-state]', unpublished);
+    setText('[data-hero-state]', ''); show('[data-hero-state]', false);
+    var asof = !unpublished && state.approvedAt
+      ? 'Iqamah times as approved on ' + String(state.approvedAt).slice(0, 10) : '';
+    setText('[data-prayer-asof],[data-hero-asof]', asof);
+    show('[data-prayer-asof],[data-hero-asof]', !!asof); // markup may ship them hidden
 
     var now = Date.now() / 1000;
     var list = events(today).concat(events(state.tomorrow));
@@ -318,26 +381,45 @@
     var next = list.filter(function (e) { return at(e) != null && at(e) > now; })[0];
     var passed = events(today).filter(function (e) { return at(e) != null && at(e) <= now; });
     $$('[data-prayer-row]').forEach(function (r) { r.classList.remove('is-next'); });
-    if (!next) return;
-    if (next.date === today) {
-      var nr = $('[data-prayer-row="' + (next.key === 'jumuah' ? 'dhuhr' : next.key) + '"]');
-      if (nr) nr.classList.add('is-next');
-    }
-    setText('[data-hero-next-name]', next.name);
-    setText('[data-hero-next-label]', next.iqamah != null ? 'Iqamah' : 'Adhan');
-    setText('[data-hero-next-time]', fmt(at(next)));
-    setText('[data-hero-adhan]', next.adhan != null ? next.adhanLabel + ' ' + fmt(next.adhan) : '');
     setText('[data-hero-now]', 'Now: ' + (passed.length ? passed[passed.length - 1].name : 'Isha'));
-    /* No approved iqamah, no countdown: there is nothing honest to count to. */
-    var cd = next.iqamah != null ? 'Iqamah ' + countdown(next.iqamah) : '';
+    if (!next) { // today's table is real; only tomorrow is missing
+      setText('[data-hero-state]', 'Tomorrow’s times could not be loaded — please check back.');
+      show('[data-hero-state]', true);
+      setText('[data-hero-next-name],[data-hero-next-time],[data-hero-next-label],' +
+        '[data-hero-countdown],[data-hero-adhan],[data-prayer-countdown]', '');
+      if (!topbar('Today’s prayer times'))
+        $$('.top-bar [data-hero-next-name]').forEach(function (e) { e.textContent = 'Today’s prayer times'; });
+      return;
+    }
+    /* Highlight only a row that is actually next TODAY. After Isha the next
+       prayer is tomorrow's Fajr, so today's Fajr row stays unhighlighted and
+       every label says "Fajr tomorrow" — tomorrow's 6:15 next to today's
+       6:14 is then a date change, not a contradiction. */
+    var tomorrow = next.date !== today;
+    if (!tomorrow) $$('[data-prayer-row="' + (next.key === 'jumuah' ? 'dhuhr' : next.key) + '"]')
+      .forEach(function (r) { r.classList.add('is-next'); });
+    var name = next.name + (tomorrow ? ' tomorrow' : '');
+    var label = next.iqamah != null ? 'Iqamah' : 'Adhan';
+    var when = at(next), cd = countdown(when);
+    setText('[data-hero-next-name]', name);
+    setText('[data-hero-next-label]', label);
+    setText('[data-hero-next-time]', fmt(when));
+    /* One clean meta line: label + countdown ("Adhan in 8 h 02 min"). The
+       separate adhan line exists only when the big time is the iqamah, so
+       "Adhan" is never printed twice with the same time. The countdown
+       counts to the time on screen, adhan included — it is labelled. */
+    var also = next.iqamah != null && next.adhan != null
+      ? next.adhanLabel + ' ' + fmt(next.adhan) : '';
+    setText('[data-hero-adhan]', also); show('[data-hero-adhan]', !!also);
     setText('[data-hero-countdown]', cd);
-    setText('[data-prayer-countdown]', next.iqamah != null
-      ? 'Next: ' + next.name + ' ' + countdown(next.iqamah) : '');
-    show('[data-hero-countdown],[data-prayer-countdown]', !!cd);
+    setText('[data-prayer-countdown]', 'Next: ' + name + ' · ' + label + ' ' + fmt(when) + ' · ' + cd);
+    show('[data-hero-countdown],[data-prayer-countdown]', true);
+    topbar('Next: ' + name + ', ' + label.toLowerCase() + ' ' + fmt(when) + ' · ' + cd);
   }
 
   function start() {
     state.today = dayKey(); state.tomorrow = addDays(state.today, 1);
+    if (state.status === 'loading') render(); // date in, static loading markup untouched
     var months = [state.today.slice(0, 7)];
     if (state.tomorrow.slice(0, 7) !== months[0]) months.push(state.tomorrow.slice(0, 7));
     var adhan = Promise.all(months.map(function (m) {
@@ -373,7 +455,7 @@
   }
   window.TICPrayer._test = { validate: validate, classify: classify, fmt: fmt,
     parseTime: parseTime, zonedEpoch: zonedEpoch, dayKey: dayKey,
-    addDays: addDays, monthlyRows: monthlyRows };
+    addDays: addDays, monthlyRows: monthlyRows, longDate: longDate };
   window.TICPrayer.ready = document.readyState === 'loading'
     ? new Promise(function (res) { document.addEventListener('DOMContentLoaded', function () { res(start()); }); })
     : start();

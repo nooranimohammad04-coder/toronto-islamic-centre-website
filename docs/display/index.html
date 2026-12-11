@@ -12,7 +12,7 @@
 <meta property="og:description" content="Live prayer display for the musallah.">
 <meta property="og:site_name" content="Toronto Islamic Centre">
 
-<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="https://cdn.prod.website-files.com/6aa2d782632b6a1b74e48617/6ac42531724b479f1791ff12_Logo-No-Text.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri+Quran&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&amp;family=Noto+Naskh+Arabic:wght@400;500;600&amp;display=swap">
@@ -25,13 +25,13 @@
 <div data-jumuah-sitting data-order="1" data-khutbah="12:30 PM" data-iqamah="1:00 PM" hidden></div><div data-jumuah-sitting data-order="2" data-khutbah="1:30 PM" data-iqamah="2:00 PM" hidden></div>
 
 <main id="main">
-<section class="display-page"><div class="display-shell">
+<section class="display-page"><div class="display-shell"><img class="display-logo" src="https://cdn.prod.website-files.com/6aa2d782632b6a1b74e48617/6aa7425b2125ef805b40cc51_logo-horizontal-white.svg" alt="Toronto Islamic Centre" width="260" height="56">
 <p class="display-clock" data-display-clock></p>
 <p data-display-date></p>
 <p class="display-next">Next · <span data-hero-next-name></span> <span data-hero-next-label></span> <span data-hero-next-time></span> <span data-hero-countdown></span></p>
 <div class="display-grid"><div><p class="muted" data-prayer-date></p>
 <p data-prayer-countdown></p>
-<div class="skeleton" data-prayer-skeleton aria-hidden="true"></div>
+<div class="skeleton" data-prayer-skeleton><p class="loading-text">Loading prayer times…</p><div class="skeleton-line"></div><div class="skeleton-line"></div><div class="skeleton-line"></div></div>
 <p class="notice" data-prayer-state role="status" hidden></p>
 <div class="table-wrap"><table class="prayer-table" data-prayer-table>
 <thead><tr><th scope="col">Prayer</th><th scope="col">Adhan</th><th scope="col">Iqamah</th></tr></thead>
@@ -48,11 +48,12 @@
 <aside><h1 class="visually-hidden">Masjid display</h1>
 <h2>Coming up</h2>
 <p class="lead">Weekend School registration open for 2026–27</p><p>Registration is open for the Weekend School, Sundays 10:00 am–2:00 pm, for Grades 1 to 8.</p>
-<p>Prayer times, events and donations:<br><strong>torontoislamiccentre.com</strong></p>
+<p><img class="display-qr" src="https://cdn.prod.website-files.com/6aa2d782632b6a1b74e48617/6abce1a21793fd86ae4a8c68_tic-website-qr.svg" alt="QR code for torontoislamiccentre.com" width="160" height="160"></p><p>Prayer times, events and donations. Scan to visit.<br><strong>torontoislamiccentre.com</strong></p>
 </aside></div>
 <div class="display-controls"><button class="icon-button" type="button" data-fullscreen aria-label="Full screen"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 7V2h5M13 2h5v5M18 13v5h-5M7 18H2v-5"/></svg></button></div>
 </div></section>
 </main>
+
 
 <script src="../assets/js/tic-fluid-type.js" defer></script>
 <script src="../assets/js/tic-prayer.js" defer></script>
