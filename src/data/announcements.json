@@ -39,16 +39,5 @@
     "showOnHomepage": false,
     "ctaLabel": "Volunteer",
     "ctaPath": "volunteer/"
-  },
-  {
-    "name": "CMS save test — draft, do not publish",
-    "slug": "cms-save-test-draft",
-    "draft": true,
-    "category": "Facility",
-    "postedOn": "2026-12-11",
-    "excerpt": "Harmless Pages CMS save test. Draft only, hidden from site, to be removed immediately.",
-    "body": "Harmless Pages CMS save test. Draft only, hidden from site, to be removed immediately after verifying the save.",
-    "pinned": false,
-    "showOnHomepage": false
   }
 ]
