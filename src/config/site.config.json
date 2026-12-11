@@ -1,7 +1,7 @@
 {
   "forms": {
     "contactEmail": "info@torontoislamiccentre.com",
-    "endpoint": ""
+    "endpoint": "https://script.google.com/macros/s/AKfycbwlrEBrirsuVWYPH12zid92UBJ4xsbt-e6T4TSeYHB8Yl2lyGpcjSLv8Tz-W5XaqMpb/exec"
   },
   "launch": {
     "enabled": false,
