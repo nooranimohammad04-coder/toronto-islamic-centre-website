@@ -625,3 +625,41 @@ syntax clean; secret scan clean; radii unchanged. Real-browser QA
 must confirm: night capsule reads as sky and stars are visible but
 not dust, dawn/dusk horizon, day sunny not white, dropdown opaque
 and visible, scrolled over posters, desktop.
+
+## Prayer-time hero headline — Dec 10, 2026 (after 710ff6d)
+
+User: headline changes 5 times a day exactly on the salah time to a
+hadith or reminder, no border, exact same everything just text, and
+if someone is looking at that exact time it must appear elegantly.
+
+- Boundaries are the real Toronto adhan timestamps from tic-prayer.js
+  (iqamah unpublished). One precise timeout to the next adhan, not a
+  minute poll; exact instant belongs to the new prayer; before Fajr
+  is Isha; tomorrow's Fajr included; Toronto midnight, hidden-tab
+  throttling (focus/visibility catch-up) and data refresh handled.
+  Partial/out-of-order/down data leaves the original community
+  headline, which is also the no-JS text.
+- Same Bismillah, serif, alignment and sky; no card/border/badge.
+  Three lines reserved, balanced wrap, longer texts step down
+  slightly. Small source line only. Live change: 520ms fade/blur/rise
+  out, 130ms pause, words rise in from blur with a capped stagger,
+  source last (about 1.7s). Reduced motion swaps instantly.
+  aria-live polite, atomic.
+- Texts verified against Sunnah.com / Quran.com Dec 10, 2026:
+  Fajr "The two rak'ahs at dawn are better than this world and what
+  it contains." (Sahih Muslim 725a); Dhuhr "If they knew the reward
+  of the Zuhr prayer in the early moments of its stated time, they
+  would race for it." (Sahih al-Bukhari 615, excerpt); Asr "Whoever
+  prays the two cool prayers ('Asr and Fajr) will go to Paradise."
+  (Sahih al-Bukhari 574); Maghrib "So remember Me; I will remember
+  you. And be grateful to Me and do not deny Me." (Qur'an 2:152,
+  Sahih International); Isha "He who observed the 'Isha' prayer in
+  congregation, it was as if he prayed up to midnight." (Sahih
+  Muslim 656a, excerpt).
+- Small QA fixes: day watermark smaller/quieter in the corner, clear
+  of the Basmala; More dropdown 252px to 232px.
+
+Tests cover exact boundary, before-Fajr Isha, exact delay to next
+adhan including tomorrow's Fajr, partial/out-of-order rejection and
+Toronto midnight. Real-browser QA must confirm the transition feel,
+hero height on phone, and desktop.

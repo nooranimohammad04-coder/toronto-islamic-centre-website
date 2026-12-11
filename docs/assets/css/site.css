@@ -364,7 +364,7 @@ ul.fact-list{list-style:none;padding:0}
   box-shadow:0 22px 54px rgba(15,42,25,.30),
   inset 0 1px 0 rgba(255,252,238,.60),inset 0 -1px 0 rgba(31,68,41,.08);
   left:auto;right:0;top:calc(100% + 10px);
-  width:min(252px,calc(100vw - 16px));padding:7px;border-radius:var(--radius-glass);
+  width:min(232px,calc(100vw - 16px));padding:7px;border-radius:var(--radius-glass);
   transform-origin:top right;opacity:0;visibility:hidden;pointer-events:none;
   transform:translateY(-6px) scale(.97);
   transition:opacity 180ms var(--ease-out),
@@ -429,6 +429,29 @@ ul.fact-list{list-style:none;padding:0}
 .hero-sky__content h1{max-width:18ch;margin-inline:auto;color:var(--cream-100);
   font-size:clamp(2.375rem,1.85rem + 2.4vw,3.875rem);line-height:1.07;letter-spacing:-.02em}
 .hero-sky__content .lead{margin:16px auto 0;color:var(--cream-muted);max-width:56ch}
+/* Prayer-time headline: same type, sky and layout, no border/card.
+   Reserved three lines so the adhan change does not shove the hero;
+   longer reminders step down slightly and widen. */
+.hero-sky__content h1[data-prayer-headline]{min-height:3.21em;text-wrap:balance}
+.hero-sky__content h1[data-prayer-headline].is-long{max-width:22ch;
+  font-size:clamp(2.125rem,1.7rem + 2vw,3.375rem)}
+.hero-headline-source{min-height:1.25rem;margin:10px auto 0;font-size:.75rem;
+  font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--green-300)}
+.hero-sky__content h1.is-leaving,.hero-headline-source.is-leaving{
+  animation:headline-out 520ms cubic-bezier(.4,0,.2,1) both}
+.hero-sky__content h1.is-entering .hero-headline__word{display:inline-block;
+  animation:headline-in 680ms cubic-bezier(.22,1,.36,1) both;
+  animation-delay:var(--word-delay,0ms)}
+.hero-headline-source.is-entering{animation:headline-source-in 700ms cubic-bezier(.22,1,.36,1) 260ms both}
+@keyframes headline-out{to{opacity:0;filter:blur(8px);transform:translateY(-10px)}}
+@keyframes headline-in{from{opacity:0;filter:blur(9px);transform:translateY(14px)}
+  to{opacity:1;filter:blur(0);transform:none}}
+@keyframes headline-source-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){
+  .hero-sky__content h1.is-leaving,.hero-headline-source.is-leaving,
+  .hero-sky__content h1.is-entering .hero-headline__word,
+  .hero-headline-source.is-entering{animation:none}
+}
 .basmala{font-family:var(--arabic);font-size:1.5rem;line-height:1.9;
   color:var(--green-300);margin-bottom:18px}
 .hero-actions{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;
@@ -2000,13 +2023,14 @@ html[data-theme=day] .breadcrumbs [aria-current="page"]{color:var(--ink)}
 html[data-theme=day] .hero-sky{background:#a9d6e8;color:var(--ink)}
 html[data-theme=day] .hero-sky__gradient--a{
   background:linear-gradient(180deg,#a9d6e8 0%,#d3ecf2 52%,#f8ecd0 100%)}
-html[data-theme=day] .hero-sky__lattice{filter:brightness(0);opacity:.10}
+html[data-theme=day] .hero-sky__lattice{filter:brightness(0);opacity:.06;
+  background-size:88px auto;background-position:right 8px top 8px} /* clear of the Basmala */
 html[data-theme=day] .hero-sky__stars{opacity:0}
 html[data-theme=day] .hero-sky__sun{
   box-shadow:0 0 22px 7px rgba(247,220,143,.62),0 0 70px 24px rgba(247,220,143,.30)}
 html[data-theme=day] .hero-sky__content h1{color:var(--ink)}
 html[data-theme=day] .hero-sky__content .lead{color:rgba(21,24,15,.82)}
-html[data-theme=day] .basmala{color:var(--deep)}
+html[data-theme=day] .basmala,html[data-theme=day] .hero-headline-source{color:var(--deep)}
 html[data-theme=day] .hero-sky .eyebrow{color:var(--deep)}
 html[data-theme=day] .hero-sky :focus-visible{outline-color:var(--deep)}
 html[data-theme=day] .hero-sky .text-link{color:var(--deep)}

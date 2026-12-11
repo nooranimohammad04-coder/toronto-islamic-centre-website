@@ -55,7 +55,7 @@ const safeJSON = (o) => JSON.stringify(o).replace(/</g, '\\u003c').replace(/>/g,
 
 // Order matters: tic-theme (adhan refinement + minute re-check) registers
 // before tic-hero-sky, so the hero always reads the just-updated data-theme.
-const JS_FILES = ['tic-fluid-type.js', 'tic-prayer.js', 'tic-theme.js', 'tic-hero-sky.js', 'tic-loan-figures.js', 'tic-nav.js', 'forms.js', 'site.js'];
+const JS_FILES = ['tic-fluid-type.js', 'tic-prayer.js', 'tic-headline.js', 'tic-theme.js', 'tic-hero-sky.js', 'tic-loan-figures.js', 'tic-nav.js', 'forms.js', 'site.js'];
 /* Theme decision, inlined verbatim in <head> before the stylesheet (no
    flash of the wrong theme). Single source: tests load this same file. */
 const THEME_CORE = readFileSync(join(ROOT, 'src/assets/js/tic-theme-core.js'), 'utf8').trim();
@@ -435,7 +435,8 @@ const past = sortedEvents.filter((e) => !isFuture(e));
 <div class="hero-sky__moon" aria-hidden="true"></div>
 <div class="hero-sky__content">
 <p class="basmala arabic" lang="ar" dir="rtl">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
-<h1>A masjid built by the community, owned by the community</h1>
+<h1 data-prayer-headline aria-live="polite" aria-atomic="true">A masjid built by the community, owned by the community</h1>
+<p class="hero-headline-source" data-prayer-headline-source></p>
 <p class="lead">Five daily prayers, Qur'an classes, youth programs and open doors at Yonge &amp; Bloor.</p>
 <div class="hero-prayer prayer-card" data-hero-card>
 <div class="skeleton" data-hero-skeleton><p class="loading-text">Loading prayer times…</p><div class="skeleton-line"></div></div>
