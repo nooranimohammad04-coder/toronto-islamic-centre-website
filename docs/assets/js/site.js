@@ -247,13 +247,23 @@
   function stickyBar() {
     var bar = document.querySelector('.sticky-bar');
     if (!bar) return;
+    var hero = document.querySelector('.hero-sky,.page-hero');
     var last = window.scrollY, ticking = false;
+    /* The bar ships hidden and stays hidden until the hero is scrolled
+       past, so it never covers the fold on arrival or adds a third Donate
+       to the first screen. Past the hero: out of the way while reading
+       down, back on scroll up. */
+    function pastHero(y) {
+      var end = hero ? hero.offsetTop + hero.offsetHeight - 72 : 420;
+      return y >= end;
+    }
+    if (pastHero(window.scrollY)) bar.classList.remove('is-hidden'); // deep link / restored scroll
     function update() {
       ticking = false;
       var y = window.scrollY, d = y - last;
+      if (!pastHero(y)) { bar.classList.add('is-hidden'); last = y; return; }
       if (Math.abs(d) < 6) return;
-      /* Out of the way while reading down; back on scroll up or at the top */
-      bar.classList.toggle('is-hidden', d > 0 && y > 180);
+      bar.classList.toggle('is-hidden', d > 0);
       last = y;
     }
     window.addEventListener('scroll', function () {

@@ -238,6 +238,12 @@ ul.fact-list{list-style:none;padding:0}
   line-height:1.15;letter-spacing:-.01em}
 .brand__text small{display:block;font:400 .75rem/1.3 var(--sans);
   letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+/* Dark-theme lockup: the centre's real colour mark (Logo-No-Text) with a
+   cream wordmark, instead of losing the brand to the white mono lockup.
+   The colour lockup's own wordmark is dark, so it cannot go on dark. */
+.brand__logo--dark{display:none;align-items:center;gap:10px;min-width:0}
+.brand__mark-img{height:40px;width:auto;max-width:56px;object-fit:contain;flex:none}
+.brand__logo--dark .brand__text{white-space:nowrap}
 .nav-menu{display:flex;align-items:center;gap:2px;margin-left:auto}
 .nav-link,.nav-menu>a,.nav-group>a{position:relative;display:inline-flex;align-items:center;
   min-height:44px;padding:10px 11px;color:var(--ink);font-size:.9375rem;font-weight:500;
@@ -334,7 +340,11 @@ ul.fact-list{list-style:none;padding:0}
   background:linear-gradient(180deg,#12331f 0%,var(--deep) 52%,#173a23 100%)}
 .hero-sky__gradient--b{z-index:0;opacity:0}
 .hero-sky__lattice{z-index:1;background-image:var(--lattice);opacity:.45}
-.hero-sky__stars{z-index:1;opacity:0;transition:opacity 2000ms var(--ease-out)}
+/* Stars fade to almost nothing behind the Basmala/headline/lead, so no
+   star speckles a letterform; full starfield at the edges and corners. */
+.hero-sky__stars{z-index:1;opacity:0;transition:opacity 2000ms var(--ease-out);
+  -webkit-mask-image:radial-gradient(ellipse 72% 58% at 50% 34%,rgba(0,0,0,.10) 0 46%,#000 78%);
+  mask-image:radial-gradient(ellipse 72% 58% at 50% 34%,rgba(0,0,0,.10) 0 46%,#000 78%)}
 .hero-sky__sun,.hero-sky__moon{position:absolute;top:0;left:0;z-index:2;
   width:48px;height:48px;border-radius:50%;opacity:0;pointer-events:none}
 .hero-sky__sun{background:radial-gradient(circle at 42% 42%,#fffbe8 0%,#f7dc8f 55%,#eec25e 100%);
@@ -343,7 +353,7 @@ ul.fact-list{list-style:none;padding:0}
   box-shadow:0 0 14px 4px rgba(247,243,234,.26),0 0 40px 12px rgba(247,243,234,.08)}
 .hero-sky__content{position:relative;z-index:3;
   width:min(880px,100% - (var(--gutter) * 2));margin-inline:auto;
-  padding:52px 0 76px;text-align:center}
+  padding:64px 0 76px;text-align:center}
 .hero-sky__content h1{max-width:18ch;margin-inline:auto;color:var(--cream-100);
   font-size:clamp(2.375rem,1.85rem + 2.4vw,3.875rem);line-height:1.07;letter-spacing:-.02em}
 .hero-sky__content .lead{margin:16px auto 0;color:var(--cream-muted);max-width:56ch}
@@ -656,26 +666,27 @@ a.card-media--video{display:block;text-decoration:none;
 /* ---------- Inner page hero + breadcrumbs ---------- */
 .page-hero{background-color:var(--deep);
   background-image:radial-gradient(circle at 82% 12%,rgba(156,201,138,.22),transparent 46%),linear-gradient(160deg,#265433 0%,var(--deep) 46%,var(--green-900) 100%);
-  color:var(--cream-100);padding:48px 0 42px}
-.page-hero[data-hero-tone="1"]{background-image:radial-gradient(circle at 88% 0%,rgba(156,201,138,.20),transparent 48%),linear-gradient(160deg,#175045 0%,#0f3d36 52%,#0a2925 100%)}
-.page-hero[data-hero-tone="2"]{background-image:radial-gradient(circle at 8% 0%,rgba(92,171,59,.20),transparent 48%),linear-gradient(160deg,#3a5220 0%,#27401a 52%,#17280f 100%)}
-.page-hero[data-hero-tone="3"]{background-image:radial-gradient(circle at 88% 100%,rgba(156,201,138,.16),transparent 50%),linear-gradient(160deg,#1d4a5a 0%,#143845 52%,#0c2630 100%)}
-.page-hero--compact{padding:30px 0 28px}
+  color:var(--cream-100);padding:38px 0 34px}
+.page-hero[data-hero-tone="1"]{--hero-accent:#35a08c;background-image:radial-gradient(circle at 88% 0%,rgba(156,201,138,.20),transparent 48%),linear-gradient(160deg,#175045 0%,#0f3d36 52%,#0a2925 100%)}
+.page-hero[data-hero-tone="2"]{--hero-accent:#8fbf3a;background-image:radial-gradient(circle at 8% 0%,rgba(92,171,59,.20),transparent 48%),linear-gradient(160deg,#3a5220 0%,#27401a 52%,#17280f 100%)}
+.page-hero[data-hero-tone="3"]{--hero-accent:#4a9db8;background-image:radial-gradient(circle at 88% 100%,rgba(156,201,138,.16),transparent 50%),linear-gradient(160deg,#1d4a5a 0%,#143845 52%,#0c2630 100%)}
+.page-hero--compact{padding:26px 0 24px}
 .page-hero--compact h1{font-size:clamp(1.875rem,1.6rem + 1vw,2.5rem)}
-.page-hero--compact .breadcrumbs{margin-bottom:12px}
+.page-hero--compact .breadcrumbs{margin-bottom:10px}
 .page-hero--compact .lead{margin-top:8px}
 .page-hero__inner{width:min(1200px,100% - (var(--gutter) * 2));margin-inline:auto}
 .page-hero h1{max-width:22ch;color:var(--cream-100);
   font-size:clamp(2.25rem,1.85rem + 1.6vw,3.25rem);letter-spacing:-.02em}
-.page-hero .lead,.page-hero__inner>p{margin-top:14px;color:var(--cream-muted)}
-.page-hero .eyebrow{margin-bottom:14px}
+.page-hero .lead,.page-hero__inner>p{margin-top:10px;color:var(--cream-muted)}
+.page-hero .eyebrow{margin-bottom:10px}
+.page-hero .eyebrow::after{background:var(--hero-accent,var(--brand))}
 .page-hero .hero-actions{justify-content:flex-start}
 .page-hero__media{margin-top:26px}
 .page-hero__media img,img.page-hero__media{width:100%;aspect-ratio:21/9;
   object-fit:cover;border-radius:var(--radius-media);
   border:1px solid var(--glass-border-d);box-shadow:var(--glass-shadow)}
 /* Plain "Home / Programs": a glass chip, no numbers, clean wrap */
-.breadcrumbs{display:inline-flex;max-width:100%;margin:0 0 20px;padding:7px 16px;
+.breadcrumbs{display:inline-flex;max-width:100%;margin:0 0 14px;padding:7px 16px;
   border-radius:var(--radius-pill);font-size:.875rem;color:var(--cream-100);
   background-color:var(--glass-dark);background-image:var(--glass-sheen-dark);
   -webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
@@ -900,15 +911,17 @@ section.display-page{min-height:100svh}
 @media (max-width:767px){
   :root{--gutter:24px;--section:44px;--header-h:64px}
   .brand img.brand__logo,.brand__logo{height:36px;max-width:200px}
+  .brand__mark-img{height:34px}
+  .brand__logo--dark .brand__text{font-size:1rem}
   .split,.detail-layout,.welcome-grid,.card-grid,.card-grid--2,.card-grid--3,
   .steps,.form-grid{grid-template-columns:minmax(0,1fr)}
   .detail-aside{position:static}
   .filter-bar{position:static}
-  .page-hero{padding:36px 0 32px}
-  .page-hero--compact{padding:24px 0 22px}
+  .page-hero{padding:28px 0 26px}
+  .page-hero--compact{padding:20px 0 20px}
   .page-hero__media img,img.page-hero__media{aspect-ratio:16/10}
   .hero-sky{min-height:min(78svh,680px)}
-  .hero-sky__content{padding:40px 0 68px}
+  .hero-sky__content{padding:56px 0 68px}
   .hero-sky__sun,.hero-sky__moon{width:38px;height:38px}
   .basmala{font-size:1.375rem;margin-bottom:14px}
   .hero-prayer,.prayer-card{padding:16px 18px 14px}
@@ -1011,10 +1024,13 @@ section.display-page{min-height:100svh}
    chrome, heroes, announcements, loan, display and footer. */
 @media screen{
 
-/* Logo: colour by day / by default, white on every dark header */
-.brand__logo--white{display:none}
-html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .brand__logo--white{display:block}
+/* Logo: colour lockup by day / by default; on dark headers the real
+   colour mark with a cream wordmark (the white mono lockup lost the
+   brand, and the colour lockup's wordmark is dark). Footer and display
+   keep the official white lockup on deep green. */
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .brand__logo--dark{display:inline-flex}
 html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .brand__logo--colour{display:none}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .brand__logo--dark .brand__text{color:var(--t-text)}
 
 /* ================= DARK: night, dawn, dusk ================= */
 html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]){
@@ -1038,7 +1054,7 @@ html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]){
   --glass-dark:var(--t-glass); --scrim:var(--t-scrim);
   --shadow-card:var(--t-shadow);
   --glass-shadow:0 12px 40px rgba(0,0,0,.46),inset 0 1px 0 rgba(255,255,255,.16),inset 0 -1px 0 rgba(0,0,0,.25);
-  --star-a:rgba(247,243,234,.72); --star-b:rgba(247,243,234,.42);
+  --star-a:rgba(247,243,234,.58); --star-b:rgba(247,243,234,.34);
   --star-c:rgba(247,243,234,.24); --star-warm:rgba(247,220,143,.52);
   --stars-faint:
     radial-gradient(circle,var(--star-b) 0 1px,transparent 1.6px),
@@ -1509,6 +1525,31 @@ html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .form input[type
 html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .field input[type="checkbox"],
 html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .field input[type="radio"]{
   accent-color:var(--brand)}
+/* Native dark radios read as pre-selected, so draw them: an empty ring /
+   empty box until checked, lime only when checked. */
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .choice input[type="radio"],
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .choice input[type="checkbox"],
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .form input[type="radio"],
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .form input[type="checkbox"],
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .field input[type="radio"],
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .field input[type="checkbox"]{
+  -webkit-appearance:none;appearance:none;background:transparent;
+  border:2px solid var(--t-faint);display:grid;place-content:center;cursor:pointer}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) input[type="radio"]{border-radius:50%}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) input[type="checkbox"]{border-radius:5px}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) input[type="radio"]::before{
+  content:"";width:10px;height:10px;border-radius:50%;background:var(--brand);
+  transform:scale(0)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) input[type="checkbox"]::before{
+  content:"";width:12px;height:12px;background:var(--ink);transform:scale(0);
+  clip-path:polygon(14% 44%,0 65%,50% 100%,100% 16%,80% 0%,43% 62%)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) input[type="radio"]:checked{
+  border-color:var(--brand)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) input[type="checkbox"]:checked{
+  background:var(--brand);border-color:var(--brand)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) input[type="radio"]:checked::before,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) input[type="checkbox"]:checked::before{
+  transform:scale(1)}
 
 /* Dark footer + display: deepest ground, dense stars, lattice kept */
 html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .footer{
@@ -1548,8 +1589,8 @@ html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .display-page .n
 /* ================= DAY: sunny =================
    The light design above is the base; day warms it, tints the
    prayer ground with sky, and turns the home hero to daylight.
-   Identity blocks (interior heroes, announcements, loan, footer,
-   display) stay deep green with sun warmth and no stars. */
+   Interior heroes are sunny sky too; announcements, loan, footer and
+   display stay deep green identity blocks with sun warmth, no stars. */
 html[data-theme=day]{
   color-scheme:light;
   --t-sun:rgba(247,220,143,.42); --t-warm:#f9efdb; --t-card:#fffdf7;
@@ -1594,26 +1635,53 @@ html[data-theme=day] .display-page{
 html[data-theme=day] .footer{
   background-image:var(--lattice),
     radial-gradient(ellipse 65% 70% at 88% -10%,rgba(247,220,143,.16),transparent 62%)}
+/* Interior heroes by day are daylight too, not dark teal blocks: the
+   same pale-blue-to-cream sky as the home hero, tinted per section tone,
+   ink text, light glass breadcrumbs. Night/dawn/dusk keep dark above. */
 html[data-theme=day] .page-hero{
+  background-color:#b7dcea;color:var(--ink);
   background-image:
-    radial-gradient(circle at 86% -6%,rgba(247,220,143,.34),transparent 46%),
-    radial-gradient(circle at 82% 12%,rgba(156,201,138,.22),transparent 46%),
-    linear-gradient(160deg,#265433 0%,var(--deep) 46%,var(--green-900) 100%)}
+    radial-gradient(circle at 88% -10%,rgba(247,220,143,.72),transparent 46%),
+    radial-gradient(circle at 82% 12%,rgba(156,201,138,.30),transparent 50%),
+    linear-gradient(165deg,#a9d6e8 0%,#d3ecf2 52%,#f8ecd0 100%)}
 html[data-theme=day] .page-hero[data-hero-tone="1"]{
   background-image:
-    radial-gradient(circle at 86% -6%,rgba(247,220,143,.30),transparent 46%),
-    radial-gradient(circle at 88% 0%,rgba(156,201,138,.20),transparent 48%),
-    linear-gradient(160deg,#175045 0%,#0f3d36 52%,#0a2925 100%)}
+    radial-gradient(circle at 88% -10%,rgba(247,220,143,.66),transparent 46%),
+    radial-gradient(circle at 90% 0%,rgba(53,160,140,.26),transparent 52%),
+    linear-gradient(165deg,#a8dcd8 0%,#d2efe9 52%,#f8ecd0 100%)}
 html[data-theme=day] .page-hero[data-hero-tone="2"]{
   background-image:
-    radial-gradient(circle at 86% -6%,rgba(247,220,143,.32),transparent 46%),
-    radial-gradient(circle at 8% 0%,rgba(92,171,59,.20),transparent 48%),
-    linear-gradient(160deg,#3a5220 0%,#27401a 52%,#17280f 100%)}
+    radial-gradient(circle at 88% -10%,rgba(247,220,143,.72),transparent 46%),
+    radial-gradient(circle at 6% 0%,rgba(143,191,58,.28),transparent 52%),
+    linear-gradient(165deg,#bcd9c2 0%,#e2f0da 52%,#f9eecb 100%)}
 html[data-theme=day] .page-hero[data-hero-tone="3"]{
   background-image:
-    radial-gradient(circle at 86% -6%,rgba(247,220,143,.30),transparent 46%),
-    radial-gradient(circle at 88% 100%,rgba(156,201,138,.16),transparent 50%),
-    linear-gradient(160deg,#1d4a5a 0%,#143845 52%,#0c2630 100%)}
+    radial-gradient(circle at 88% -10%,rgba(247,220,143,.62),transparent 46%),
+    radial-gradient(circle at 90% 110%,rgba(74,157,184,.28),transparent 54%),
+    linear-gradient(165deg,#a3cfe6 0%,#cfe8f2 52%,#f6ead2 100%)}
+html[data-theme=day] .page-hero h1{color:var(--ink)}
+html[data-theme=day] .page-hero .lead,
+html[data-theme=day] .page-hero__inner>p{color:rgba(21,24,15,.84)}
+html[data-theme=day] .page-hero .eyebrow{color:var(--deep)}
+html[data-theme=day] .page-hero :focus-visible{outline-color:var(--deep)}
+html[data-theme=day] .page-hero .text-link{color:var(--deep)}
+html[data-theme=day] .page-hero .button--ghost{
+  border-color:var(--ink-40);color:var(--ink)}
+html[data-theme=day] .page-hero .button--ghost:hover{
+  background:rgba(255,255,255,.42);color:var(--deep)}
+html[data-theme=day] .page-hero .button--glass{
+  background-color:rgba(253,250,242,.78);background-image:var(--glass-sheen);
+  border-color:rgba(255,255,255,.70);color:var(--ink)}
+html[data-theme=day] .page-hero__media img,
+html[data-theme=day] img.page-hero__media{border-color:rgba(255,255,255,.70)}
+html[data-theme=day] .breadcrumbs{
+  background-color:rgba(253,250,242,.82);background-image:var(--glass-sheen);
+  border-color:rgba(255,255,255,.72);color:var(--ink);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.80),0 6px 20px rgba(31,68,41,.10)}
+html[data-theme=day] .breadcrumbs a{color:var(--deep)}
+html[data-theme=day] .breadcrumbs a:hover{color:var(--ink)}
+html[data-theme=day] .breadcrumbs li:not(:last-child)::after{color:var(--mid)}
+html[data-theme=day] .breadcrumbs [aria-current="page"]{color:var(--ink)}
 
 /* Day home hero, keyed off html[data-theme] so first paint is already
    daylight (markup ships data-phase=night; sky JS inlines the same
@@ -1691,7 +1759,8 @@ html[data-theme=day] .hero-sky .button--ghost:hover{
   html[data-theme=day] .hero-sky .button--glass,
   html[data-theme=day] .navbar.is-scrolled,html[data-theme=day] .nav-panel,
   html[data-theme=day] .nav-mobile,html[data-theme=day] [data-nav-mobile],
-  html[data-theme=day] .filter-bar,html[data-theme=day] .sticky-bar{
+  html[data-theme=day] .filter-bar,html[data-theme=day] .sticky-bar,
+  html[data-theme=day] .breadcrumbs{
     background-color:rgba(253,250,242,.96);background-image:none}
 }
 @media (prefers-reduced-transparency:reduce){
@@ -1722,7 +1791,8 @@ html[data-theme=day] .hero-sky .button--ghost:hover{
   html[data-theme=day] .hero-sky .button--glass,
   html[data-theme=day] .navbar.is-scrolled,html[data-theme=day] .nav-panel,
   html[data-theme=day] .nav-mobile,html[data-theme=day] [data-nav-mobile],
-  html[data-theme=day] .filter-bar,html[data-theme=day] .sticky-bar{
+  html[data-theme=day] .filter-bar,html[data-theme=day] .sticky-bar,
+  html[data-theme=day] .breadcrumbs{
     background-color:rgba(253,250,242,.96);background-image:none;
     -webkit-backdrop-filter:none;backdrop-filter:none}
 }

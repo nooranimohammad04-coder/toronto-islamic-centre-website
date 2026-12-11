@@ -22,9 +22,9 @@
  *
  * A body is ALWAYS visible and always inside the hero: the sun between
  * sunrise and Maghrib, the moon for the rest of the night. Both ride the
- * same clamped arc — x 8%..92% of the hero, y 12%..38% of its height, so
- * the disc sits above/behind the headline's top area and never behind the
- * prayer strip or off-screen. The moon's POSITION is night progress
+ * same clamped arc, edge-padded so the whole disc is always inside the
+ * hero and measured clear of the Basmala/headline/lead lines and the
+ * prayer strip (see place()). The moon's POSITION is night progress
  * (sunset -> sunrise), not astronomical moonrise, which can put it below
  * the horizon all evening; its PHASE shadow is the real synodic phase, and
  * even a new moon keeps a faint disc and ring.
@@ -66,12 +66,12 @@
     var rnd = function () { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
     for (var i = 0; i < 90; i++) {
       var d = document.createElement('span'), r = rnd();
-      var s = r < .55 ? 1 : r < .82 ? 1.5 : r < .95 ? 2 : 2.5;
+      var s = r < .60 ? 1 : r < .88 ? 1.5 : 2;
       d.style.cssText = 'position:absolute;border-radius:50%;background:' +
         (rnd() < .22 ? '#f7e8c8' : '#fbf8f1') + ';width:' + s + 'px;height:' + s +
-        'px;opacity:' + (.25 + rnd() * .65).toFixed(2) +
+        'px;opacity:' + (.16 + rnd() * .46).toFixed(2) +
         ';left:' + (rnd() * 100).toFixed(1) + '%;top:' + (rnd() * 85).toFixed(1) + '%' +
-        (s >= 2 ? ';box-shadow:0 0 6px 1px rgba(251,248,241,.55)' : '');
+        (s >= 2 ? ';box-shadow:0 0 4px 1px rgba(251,248,241,.35)' : '');
       stars.appendChild(d);
     }
   }
@@ -93,37 +93,74 @@
       stars.style.opacity = p[4];
     }
   }
-  /* t = 0..1 across the arc, left (east) to right (west), hard-clamped
-     inside the hero. null hides the body. The first placement never
-     transitions, so a disc cannot fly in from the top-left corner. */
+  /* t = 0..1 across the arc, left (east) to right (west). The whole disc
+     is always inside the hero with edge padding (never clipped by a
+     viewport edge), and it never touches the Basmala, headline or lead:
+     the actual rendered text LINES are measured (an h1 box is full width
+     on a phone even though its centred lines are not), and if the arc
+     point is too close the nearest clear point is used instead. The
+     progress (t) is still the real prayer progress. null hides the body.
+     The first placement never transitions, so a disc cannot fly in from
+     the top-left corner. */
   function place(el, t, instant) {
     if (t == null) { el.style.opacity = 0; return; }
     t = Math.max(0, Math.min(1, t));
     var w = hero.clientWidth, h = hero.clientHeight;
-    var x = w * (.08 + .84 * t);
-    var y = h * (.30 - .22 * Math.sin(Math.PI * t)); // 30% at the ends, 8% at the top
-    /* Clear zone: the disc (plus its glow) never sits behind the Basmala or
-       the headline. Measured from the real text, so it holds at every width:
-       lift above the text if there is sky, otherwise step to the nearer
-       side lane. The arc's progress (t) is still the real prayer progress. */
-    var r = (el.offsetWidth || 48) / 2 + 16; // disc + glow
-    var hr = hero.getBoundingClientRect();
-    var text = [hero.querySelector('.basmala'), hero.querySelector('h1')].filter(Boolean);
-    if (text.length) {
-      var top = 1e9, bottom = 0, left = 1e9, right = 0;
-      text.forEach(function (n) {
-        var b = n.getBoundingClientRect();
-        top = Math.min(top, b.top - hr.top); bottom = Math.max(bottom, b.bottom - hr.top);
-        if (n.tagName === 'H1') { left = b.left - hr.left; right = b.right - hr.left; }
+    var r = (el.offsetWidth || 48) / 2;
+    var pad = r + 14;              // disc edge stays 14px inside the hero
+    var clear = r + 10;            // disc edge stays 10px off any text line
+    var minX = pad, maxX = Math.max(pad, w - pad);
+    var minY = pad, maxY = Math.max(pad, h - pad);
+    var x = minX + (maxX - minX) * t;
+    var y = h * (.30 - .22 * Math.sin(Math.PI * t)); // 30% ends, 8% top
+    y = Math.max(minY, Math.min(maxY, y));
+    var hr = hero.getBoundingClientRect(), rects = [];
+    ['.basmala', 'h1', '.lead'].forEach(function (sel) {
+      var n = hero.querySelector(sel);
+      if (!n) return;
+      var lines = [];
+      try {
+        var range = document.createRange();
+        range.selectNodeContents(n);
+        lines = Array.prototype.slice.call(range.getClientRects());
+      } catch (e) { lines = []; }
+      if (!lines.length) lines = [n.getBoundingClientRect()];
+      lines.forEach(function (b) {
+        if (b.width && b.height) rects.push({ l: b.left - hr.left, r: b.right - hr.left,
+          t: b.top - hr.top, b: b.bottom - hr.top });
       });
-      if (left === 1e9) { left = w * .15; right = w * .85; }
-      if (x + r > left && x - r < right && y + r > top && y - r < bottom) {
-        if (top - r - 6 >= r - 10) y = top - r - 6;
-        else x = t < .5 ? Math.max(r - 6, left - r - 8) : Math.min(w - r + 6, right + r + 8);
-      }
+    });
+    /* The prayer strip is opaque and above the disc, so a disc behind it
+       would simply vanish: treat it as an obstacle too. */
+    var card = hero.querySelector('.hero-prayer');
+    if (card) {
+      var c = card.getBoundingClientRect();
+      rects.push({ l: c.left - hr.left, r: c.right - hr.left,
+        t: c.top - hr.top, b: c.bottom - hr.top });
     }
-    x = Math.max(20, Math.min(w - 20, x));
-    y = Math.max(20, Math.min(h - 20, y));
+    function free(cx, cy) {
+      return rects.every(function (b) {
+        return cx + clear <= b.l || cx - clear >= b.r ||
+               cy + clear <= b.t || cy - clear >= b.b;
+      });
+    }
+    if (!free(x, y)) {
+      /* Nearest clear point, searched first in the sky above the prayer
+         strip, then the whole hero. 4px steps are plenty at this size. */
+      var best = null;
+      [Math.min(maxY, h * .48), maxY].forEach(function (limit) {
+        if (best) return;
+        for (var cy = minY; cy <= limit; cy += 4) {
+          for (var cx = minX; cx <= maxX; cx += 4) {
+            if (!free(cx, cy)) continue;
+            var d = (cx - x) * (cx - x) + (cy - y) * (cy - y);
+            if (!best || d < best.d) best = { x: cx, y: cy, d: d };
+          }
+        }
+      });
+      if (best) { x = best.x; y = best.y; }
+      else { x = t < .5 ? minX : maxX; y = minY; } // no clear sky: top corner
+    }
     el.style.transition = still.matches || instant || !el._placed ? 'none'
       : 'transform 2000ms' + E + ',opacity 200ms' + E;
     el.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) +
@@ -208,4 +245,7 @@
   if (ready) ready.then(function (s) { state = s; tick(); }, function () { tick(); });
   setInterval(function () { tick(); }, 60000);
   addEventListener('resize', function () { tick(true); });
+  /* Webfonts can rewrap the headline after first paint: re-measure the
+     clear zone once they land, so the disc is clear of the final lines. */
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { tick(true); });
 })();

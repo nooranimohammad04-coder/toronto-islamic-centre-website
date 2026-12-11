@@ -129,7 +129,7 @@ function header(route) {
 <p class="top-bar__contact">${esc(site.address.street)}, ${esc(site.address.city)} · <a href="${esc(site.phoneHref)}">${esc(site.phoneDisplay)}</a> · <a href="mailto:${esc(site.email)}">${esc(site.email)}</a> · <a href="${url(route, 'search')}">Search</a></p>
 </div></div>
 <nav class="navbar" aria-label="Primary"><div class="navbar-content container">
-<a class="brand" href="${url(route)}" aria-label="${esc(site.name)} — home"><img class="brand__logo brand__logo--colour" src="${ASSETS.logo}" alt="${esc(site.name)}" width="220" height="48"><img class="brand__logo brand__logo--white" src="${ASSETS.logoWhite}" alt="" aria-hidden="true" width="220" height="48"></a>
+<a class="brand" href="${url(route)}" aria-label="${esc(site.name)} — home"><img class="brand__logo brand__logo--colour" src="${ASSETS.logo}" alt="${esc(site.name)}" width="220" height="48"><span class="brand__logo--dark" aria-hidden="true"><img class="brand__mark-img" src="${ASSETS.mark}" alt="" width="40" height="40"><span class="brand__text">${esc(site.name)}</span></span></a>
 <div class="nav-menu">
 <a class="nav-link" href="${url(route, 'prayer')}">Prayer</a>
 <div class="nav-group" data-nav-group="programs"><a class="nav-link" href="${url(route, 'programs')}">Programs</a>
@@ -243,7 +243,7 @@ ${bare ? '' : header(route)}
 ${body}
 </main>
 ${bare ? '' : footer(route, { bulletin })}
-${!bare && sticky ? `<nav class="sticky-bar" aria-label="Quick actions"><a href="${url(route,'prayer')}">${ICONS.prayer}<span>Prayer</span></a><a class="sticky-bar__donate" href="${url(route,'donations')}">${ICONS.give}<span>Donate</span></a><a href="https://www.google.com/maps/search/?api=1&query=817+Yonge+St+Toronto+ON+M4W+2G9" rel="noopener">${ICONS.visit}<span>Directions</span></a></nav>` : ''}
+${!bare && sticky ? `<nav class="sticky-bar is-hidden" aria-label="Quick actions"><a href="${url(route,'prayer')}">${ICONS.prayer}<span>Prayer</span></a><a class="sticky-bar__donate" href="${url(route,'donations')}">${ICONS.give}<span>Donate</span></a><a href="https://www.google.com/maps/search/?api=1&query=817+Yonge+St+Toronto+ON+M4W+2G9" rel="noopener">${ICONS.visit}<span>Directions</span></a></nav>` : ''}
 ${JS_FILES.map((f) => `<script src="${fileUrl(route, 'assets/js/' + f)}" defer></script>`).join('\n')}
 </body>
 </html>

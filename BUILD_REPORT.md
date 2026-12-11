@@ -183,3 +183,45 @@ boundaries, Toronto Dec/Jun solar, midnight anchoring, inline-before-CSS,
 override, adhan refinement); checker 69 HTML, 3,751 internal refs, zero
 broken/duplicate/missing/unlabelled; secret scan clean. Real-browser QA
 still needed: night live, day via ?theme=day, star repetition, dawn glow.
+
+## Final polish pass — Dec 10, 2026 (after commit 1538233, QA: clearly beats original on mobile)
+
+Remaining QA defects only; no redesign.
+
+- Sun/moon: whole disc always inside the hero with 14px edge padding (the old
+  centre clamp clipped a 48px disc and let glow bleed off phone edges). The
+  actual rendered Basmala/headline/lead text lines are measured (an h1 box is
+  full width on a phone; its centred lines are not), the prayer strip counts
+  as an obstacle, and if the real arc point is within 10px of any line the
+  nearest clear point in the sky is used. Re-measured after webfonts land and
+  on resize, so it holds at all phases/times and ?theme= overrides. A little
+  more sky above the hero text (64/56px top padding).
+- Day interior heroes are daylight, not dark teal: pale-blue-to-cream sky
+  tinted per section tone (teal / leaf / blue), sun glow, ink H1, deep-green
+  eyebrow, light glass breadcrumbs. Computed worst case (tone 3 sky): ink
+  10.80:1, eyebrow 6.59:1, lead 7.60:1, breadcrumb link 9.68:1. Night, dawn
+  and dusk heroes stay dark with stars; announcements/loan/footer/display
+  stay deep green identity blocks.
+- Night logo: assets do include a standalone mark (Logo-No-Text, already used
+  on branded cards), so dark headers use the real colour mark with a cream
+  wordmark instead of the white mono lockup. The colour lockup's own wordmark
+  is dark, so it still cannot go on dark. Footer/display keep the official
+  white lockup. Real-browser QA should confirm the mark's own legibility on
+  the dark header (no VM screenshots).
+- Stars: hero starfield masked to ~10% behind the Basmala/headline/lead, full
+  at edges/corners; stars smaller (max 2px) and dimmer, dense tiles softened.
+- Dark forms: radios/checkboxes drawn explicitly — empty ring/box unselected,
+  lime only when checked (ink tick), so nothing looks pre-selected.
+- Sticky bar ships hidden and stays hidden until the hero is scrolled past
+  (no covered fold, no third Donate on the first screen); past the hero it
+  still hides on scroll down and returns on scroll up. Deep-link/restored
+  scroll past the hero shows it. Without JS it stays hidden; nav is unaffected.
+- Interior heroes shorter again (38/34px desktop, 28/26 mobile; compact form
+  pages 26/24 and 20/20; tighter breadcrumb/eyebrow/lead spacing) with a
+  per-section accent on the eyebrow rule, on top of the existing tone gradients.
+
+Verification: rebuild 48+404+20; npm test 18/18; checker 69 HTML, 3,751
+internal refs, zero broken/duplicate/missing/unlabelled; JS syntax clean;
+secret scan clean (only prose mentions of webhooks). Still no VM screenshots —
+real-browser QA must confirm disc position at dusk/night on a phone, dark
+header mark legibility, and day interior heroes. Desktop still untested.
