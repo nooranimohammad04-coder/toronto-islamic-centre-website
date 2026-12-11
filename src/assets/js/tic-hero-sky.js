@@ -12,7 +12,7 @@
  *
  * The hero follows the SITE theme (<html data-theme>, decided by
  * tic-theme-core.js + tic-theme.js — this file never re-decides it, so the
- * sky can never contradict the page): night is dark green/ink with stars,
+ * sky can never contradict the page): night is deep blue with stars,
  * dawn and dusk are dark and warm (deep green-plum into an amber horizon
  * glow), and day is a bright sunny sky (pale blue into a warm cream
  * horizon, sun glow, no stars). data-sky is "light" for day, else "dark";
@@ -49,18 +49,18 @@
   /* top, mid, base, horizon glow, star opacity. Disc gradients and glow
      are site.css — this file never repaints them flat. */
   var P = {
-    dawn:  ['#12241b', '#2d2a33', '#3d2c22', 'rgba(238,176,92,.36)',
-            .3],  // deep green-plum, amber horizon; cream text
-    day:   ['#a9d6e8', '#d3ecf2', '#f8ecd0', 'rgba(255,211,130,.50)',
+    dawn:  ['#0a1d31', '#17394a', '#4a3a26', 'rgba(238,176,92,.38)',
+            .3],  // blue into teal, amber horizon; cream text
+    day:   ['#aedfec', '#d8f0ea', '#f8ecd0', 'rgba(255,205,80,.55)',
             0],   // bright sunny sky, warm cream horizon; ink text (CSS)
-    dusk:  ['#0e2016', '#2a2330', '#3a2a20', 'rgba(237,164,94,.38)',
+    dusk:  ['#061626', '#12314a', '#423126', 'rgba(237,164,94,.38)',
             .55], // dark warm, first stars; cream text
-    night: ['#0a1f12', '#0f2a19', '#142f1d', 'rgba(156,201,138,.10)',
-            1]    // dark green/ink, full stars; cream text
+    night: ['#04101d', '#071a2c', '#0a2a33', 'rgba(0,157,168,.16)',
+            1]    // deep blue, teal horizon, full stars
   };
   var shadow = document.createElement('div');
   shadow.style.cssText = 'position:absolute;inset:0;border-radius:50%;' +
-    'background:rgba(13,35,21,.84)'; // .84, not opaque: a new moon still shows
+    'background:rgba(5,20,38,.84)'; // .84, not opaque: a new moon still shows
   moon.style.overflow = 'hidden'; moon.appendChild(shadow);
   if (stars && !stars.children.length) { // static, seeded: same sky every visit
     var seed = 7;

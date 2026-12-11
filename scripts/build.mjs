@@ -555,6 +555,7 @@ const past = sortedEvents.filter((e) => !isFuture(e));
 <p class="basmala arabic" lang="ar" dir="rtl">${esc(COPY.home?.basmala || '')}</p>
 <h1 data-prayer-headline aria-live="polite" aria-atomic="true">${esc(site.tagline)}</h1>
 <p class="hero-headline-source" data-prayer-headline-source></p>
+<div class="hero-divider" aria-hidden="true"></div>
 <p class="lead">${rich(r, COPY.home?.lead)}</p>
 <div class="hero-prayer prayer-card" data-hero-card>
 <div class="skeleton" data-hero-skeleton><p class="loading-text">Loading prayer times…</p><div class="skeleton-line"></div></div>

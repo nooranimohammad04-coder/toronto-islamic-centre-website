@@ -79,12 +79,12 @@ test('nav is water, not plastic: empty centre, rim only, no solid active', () =>
   for (const token of ['--stars-header:', '--stars-capsule:', '--stars-more:',
     'background-image:var(--stars-capsule)', 'background-image:var(--stars-more)',
     // Day: header 14% / 50% scrolled, capsule centre 7%, active 24%,
-    // dropdown 64% frost. Night: 20% / 66%, centre 5%, active 28%, 68%.
+    // dropdown 64% frost. Night blue: 22% / 72%, centre 5%, active 28%, 76%.
     'rgba(253,250,240,.14)', 'rgba(253,250,240,.50)', 'rgba(255,255,255,.07)',
     'rgba(92,171,59,.24)', 'rgba(253,250,240,.64)',
-    '--t-nav-chrome:rgba(6,18,18,.20)', '--t-nav-chrome-scrolled:rgba(6,18,18,.66)',
+    '--t-nav-chrome:rgba(4,18,34,.22)', '--t-nav-chrome-scrolled:rgba(4,20,38,.72)',
     '--t-nav-glass:rgba(183,222,202,.05)', 'rgba(92,171,59,.28)',
-    '--t-nav-panel:rgba(8,23,20,.68)', 'background-color:var(--t-nav-panel)',
+    '--t-nav-panel:rgba(6,26,44,.76)', 'background-color:var(--t-nav-panel)',
     'blur(9px)', 'blur(28px)']) {
     assert.ok(css.includes(token), 'missing water-glass token ' + token);
   }

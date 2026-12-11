@@ -213,6 +213,15 @@ test('forced-dark recolourers are told the site has its own themes', () => {
   // colour logo. Discrete palettes only; no solar-altitude interpolation.
   assert.match(build, /<meta name="color-scheme" content="light dark">\s*<meta name="darkreader-lock">/);
   assert.match(css, /html\[data-theme=day\]\{\s*color-scheme:only light;/);
-  assert.match(heroSky, /day:\s+\['#a9d6e8', '#d3ecf2', '#f8ecd0'/);
+  assert.match(heroSky, /day:\s+\['#aedfec', '#d8f0ea', '#f8ecd0'/);
   assert.match(css, /html\[data-theme=day\] \.hero-sky__content h1\{color:var\(--ink\)\}/);
+});
+
+test('masjid blue/green sun and moon, red only a tiny divider dot', () => {
+  assert.match(heroSky, /night: \['#04101d', '#071a2c', '#0a2a33'/);
+  assert.match(css, /--masjid-blue:#009da8; --masjid-green:#5daa3a/);
+  assert.match(css, /\.hero-divider::after\{[^}]*width:6px;height:6px;[^}]*var\(--masjid-red\)/);
+  assert.match(css, /html\[data-theme=day\] \.basmala,[^}]*color:var\(--teal-ink\)/);
+  assert.match(css, /\.nav-donate,\.button--donate\{\s*background:linear-gradient\(135deg,#00707a,#1f5c35\)/);
+  assert.match(build, /class="hero-divider" aria-hidden="true"/);
 });
