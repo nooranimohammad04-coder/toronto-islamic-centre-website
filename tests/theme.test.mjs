@@ -239,3 +239,13 @@ test('exact original green lattice, green footer, no pattern variants', () => {
   assert.match(css, /linear-gradient\(160deg,#07545e 0%,#0d4f3c 52%,#14532d 100%\)/);
   assert.doesNotMatch(css, /--tic-mark/);
 });
+
+test('footer dark glass veil is a soft gradient, copy above it', () => {
+  assert.match(css, /\.footer::after\{[^}]*z-index:1;[^}]*radial-gradient\(ellipse 78% 42% at 14% -8%,\s*rgba\(184,230,201,\.07\)/);
+  assert.match(css, /linear-gradient\(180deg,rgba\(3,31,34,\.30\) 0,\s*rgba\(3,25,24,\.38\) 44px,rgba\(3,27,23,\.42\) 52%,\s*rgba\(4,30,21,\.48\) 100%\)/);
+  assert.match(css, /box-shadow:inset 0 1px 0 rgba\(255,255,255,\.26\)/);
+  assert.match(css, /-webkit-backdrop-filter:blur\(2px\);backdrop-filter:blur\(2px\)/);
+  assert.match(css, /\.footer>\.container\{position:relative;z-index:2\}/);
+  assert.match(css, /prefers-reduced-transparency:reduce\)\{\s*\.footer::after\{-webkit-backdrop-filter:none;backdrop-filter:none;/);
+  assert.match(css, /\.footer \.footer__heading,[^}]*color:#c9e7bc/);
+});

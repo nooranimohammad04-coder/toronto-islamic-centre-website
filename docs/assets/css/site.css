@@ -2560,6 +2560,58 @@ html[data-theme=day] .page-hero::before{opacity:.32}
 .hero-sky__moon{box-shadow:0 0 16px 6px rgba(170,220,245,.40)}
 }
 
+/* Footer option 1, made elegant: a dark glass veil over the exact
+   lattice, never a flat black box. It is lightest at the very top,
+   reaches the approved .38 before the copy starts, then deepens
+   gradually toward the legal line; faint green/teal light at opposite
+   corners and a hairline top highlight keep the pattern's depth.
+   The 2px backdrop blur softens only the thin lattice (the copy sits
+   in a later layer, unblurred). Even treating a pattern line as
+   unblurred, the lightest text-area stop keeps cream at 5.61:1,
+   muted cream at 4.90:1 and the light-green headings at 4.62:1. */
+@media screen{
+.footer::after{content:"";position:absolute;inset:0;z-index:1;
+  pointer-events:none;
+  background:
+    radial-gradient(ellipse 78% 42% at 14% -8%,
+      rgba(184,230,201,.07),rgba(184,230,201,0) 62%),
+    radial-gradient(ellipse 65% 50% at 92% 108%,
+      rgba(0,157,168,.07),rgba(0,157,168,0) 68%),
+    linear-gradient(180deg,rgba(3,31,34,.30) 0,
+      rgba(3,25,24,.38) 44px,rgba(3,27,23,.42) 52%,
+      rgba(4,30,21,.48) 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.26),
+    inset 0 16px 26px -20px rgba(220,245,226,.42);
+  -webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+.footer>.container{position:relative;z-index:2}
+.footer .footer__brand p,.footer .footer__bottom,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .footer__bottom{
+  color:rgba(247,243,234,.90)}
+.footer .footer__heading,.footer .eyebrow,
+.footer a:not(.button):hover,.footer a.social-chip:hover{color:#c9e7bc}
+.footer .field__error,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .footer .field__error{
+  color:#ffd0ca}
+}
+/* No backdrop blur: the veil itself deepens a little, so the sharper
+   lattice still sits behind the words. Reduced transparency drops
+   the glass effect for a calmer, more opaque version of the same
+   gradient rather than a flat slab. */
+@media screen{
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .footer::after{background:
+    radial-gradient(ellipse 78% 42% at 14% -8%,
+      rgba(184,230,201,.10),rgba(184,230,201,0) 62%),
+    linear-gradient(180deg,rgba(3,31,34,.38) 0,
+      rgba(3,25,24,.45) 44px,rgba(4,30,21,.54) 100%)}
+}
+@media (prefers-reduced-transparency:reduce){
+  .footer::after{-webkit-backdrop-filter:none;backdrop-filter:none;
+    background:linear-gradient(180deg,rgba(3,31,34,.62) 0,
+      rgba(3,25,24,.68) 52%,rgba(4,30,21,.74) 100%)}
+}
+}
+
 @media print{
   .site-header,.top-bar,.contact-strip,.navbar,.footer,.hero-actions,.filter-bar,.sticky-bar,
   .display-controls,.skip-link,.bulletin-form,.carousel-controls{display:none!important}
