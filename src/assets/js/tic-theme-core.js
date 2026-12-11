@@ -7,9 +7,9 @@
  * color-scheme (light for day, dark for dawn/dusk/night) set inline here.
  * PHASES (sr = sunrise, ss = sunset/Maghrib):
  *   night  now < sr-45m  or  now >= ss+45m
- *   dawn   sr-45m <= now < sr+60m
- *   day    sr+60m <= now < ss-60m
- *   dusk   ss-60m <= now < ss+45m
+ *   dawn   sr-45m <= now < sr
+ *   day    sr <= now < ss
+ *   dusk   ss <= now < ss+45m
  * Preview override: ?theme=night|dawn|day|dusk wins over the sun and
  * the prayer data and is kept in sessionStorage, so it follows internal
  * navigation in that tab (still before CSS, so no flash). ?theme=auto
@@ -62,7 +62,7 @@
   function phaseAt(now, sr, ss) { // epoch seconds; null on unusable times
     if (!Number.isFinite(now) || !Number.isFinite(sr) || !Number.isFinite(ss) || ss <= sr) return null;
     return now < sr - 2700 || now >= ss + 2700 ? 'night'
-      : now < sr + 3600 ? 'dawn' : now < ss - 3600 ? 'day' : 'dusk';
+      : now < sr ? 'dawn' : now < ss ? 'day' : 'dusk';
   }
   /* Toronto calendar date (DST-aware) for an instant: {y,m,d,key}. */
   function torontoDate(ms) {

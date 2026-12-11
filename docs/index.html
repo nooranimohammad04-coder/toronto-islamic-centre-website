@@ -12,9 +12,9 @@
  * color-scheme (light for day, dark for dawn/dusk/night) set inline here.
  * PHASES (sr = sunrise, ss = sunset/Maghrib):
  *   night  now < sr-45m  or  now >= ss+45m
- *   dawn   sr-45m <= now < sr+60m
- *   day    sr+60m <= now < ss-60m
- *   dusk   ss-60m <= now < ss+45m
+ *   dawn   sr-45m <= now < sr
+ *   day    sr <= now < ss
+ *   dusk   ss <= now < ss+45m
  * Preview override: ?theme=night|dawn|day|dusk wins over the sun and
  * the prayer data and is kept in sessionStorage, so it follows internal
  * navigation in that tab (still before CSS, so no flash). ?theme=auto
@@ -67,7 +67,7 @@
   function phaseAt(now, sr, ss) { // epoch seconds; null on unusable times
     if (!Number.isFinite(now) || !Number.isFinite(sr) || !Number.isFinite(ss) || ss <= sr) return null;
     return now < sr - 2700 || now >= ss + 2700 ? 'night'
-      : now < sr + 3600 ? 'dawn' : now < ss - 3600 ? 'day' : 'dusk';
+      : now < sr ? 'dawn' : now < ss ? 'day' : 'dusk';
   }
   /* Toronto calendar date (DST-aware) for an instant: {y,m,d,key}. */
   function torontoDate(ms) {
@@ -309,7 +309,7 @@ align-items:center;gap:2px 10px;box-shadow:none}
 <script src="./assets/js/tic-prayer.js?v=ad9098a153" defer></script>
 <script src="./assets/js/tic-headline.js?v=c1393f9601" defer></script>
 <script src="./assets/js/tic-theme.js?v=77148d1147" defer></script>
-<script src="./assets/js/tic-hero-sky.js?v=b533b16bef" defer></script>
+<script src="./assets/js/tic-hero-sky.js?v=f73ec55b9a" defer></script>
 <script src="./assets/js/tic-loan-figures.js?v=c2db2dc7bd" defer></script>
 <script src="./assets/js/tic-nav.js?v=3d68a8dfe1" defer></script>
 <script src="./assets/js/forms.js?v=9786f60af2" defer></script>

@@ -212,11 +212,12 @@
         minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date())
         .forEach(function (x) { p[x.type] = x.value; });
       var hr = (+p.hour % 24) + (+p.minute) / 60;
-      if (hr >= 6 && hr < 18) {
-        paint(siteTheme(hr < 8 ? 'dawn' : hr < 16 ? 'day' : 'dusk'));
+      if (hr >= 6 && hr < 18) { // nominal sunrise/sunset: all of it is day
+        paint(siteTheme('day'));
         place(sun, (hr - 6) / 12, instant); place(moon, null);
       } else {
-        paint(siteTheme('night'));
+        paint(siteTheme(hr >= 5.25 && hr < 6 ? 'dawn'
+          : hr >= 18 && hr < 18.75 ? 'dusk' : 'night'));
         place(sun, null); place(moon, ((hr + 24 - 18) % 24) / 12, instant);
       }
       return;
@@ -224,8 +225,8 @@
     var sr = times.sunrise, ss = times.sunset;
     paint(siteTheme(T ? T.phaseAt(now, sr, ss) :
       now < sr - 2700 || now >= ss + 2700 ? 'night' :
-      now < sr + 3600 ? 'dawn' : now < ss - 3600 ? 'day' : 'dusk'));
-    if (now >= sr && now <= ss) {
+      now < sr ? 'dawn' : now < ss ? 'day' : 'dusk'));
+    if (now >= sr && now < ss) { // sun for exactly the daytime theme
       place(sun, (now - sr) / (ss - sr), instant); place(moon, null);
     } else {
       /* Night progress, sunset -> sunrise, from the neighbouring day's

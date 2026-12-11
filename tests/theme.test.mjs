@@ -5,6 +5,7 @@ import vm from 'node:vm';
 
 const core = readFileSync(new URL('../src/assets/js/tic-theme-core.js', import.meta.url), 'utf8');
 const refine = readFileSync(new URL('../src/assets/js/tic-theme.js', import.meta.url), 'utf8');
+const heroSky = readFileSync(new URL('../src/assets/js/tic-hero-sky.js', import.meta.url), 'utf8');
 
 /* Load the exact files the browser runs: core inline in <head>, then the
    deferred refinement. Fresh context per scenario, like prayer.test.mjs. */
@@ -43,15 +44,32 @@ const torontoMinutes = (s) => {
 test('phase boundaries are exact: night / dawn / day / dusk', () => {
   assert.equal(T.phaseAt(sr - 2701, sr, ss), 'night');
   assert.equal(T.phaseAt(sr - 2700, sr, ss), 'dawn');   // sunrise - 45m
-  assert.equal(T.phaseAt(sr, sr, ss), 'dawn');
-  assert.equal(T.phaseAt(sr + 3599, sr, ss), 'dawn');
-  assert.equal(T.phaseAt(sr + 3600, sr, ss), 'day');    // sunrise + 60m
-  assert.equal(T.phaseAt(ss - 3601, sr, ss), 'day');
-  assert.equal(T.phaseAt(ss - 3600, sr, ss), 'dusk');   // sunset - 60m
+  assert.equal(T.phaseAt(sr - 1, sr, ss), 'dawn');
+  assert.equal(T.phaseAt(sr, sr, ss), 'day');            // sunrise itself
+  assert.equal(T.phaseAt(ss - 1, sr, ss), 'day');
+  assert.equal(T.phaseAt(ss, sr, ss), 'dusk');           // sunset itself
   assert.equal(T.phaseAt(ss + 2699, sr, ss), 'dusk');
   assert.equal(T.phaseAt(ss + 2700, sr, ss), 'night');  // sunset + 45m
   assert.equal(T.phaseAt(sr, ss, sr), null);            // unusable times
   assert.equal(T.phaseAt(sr, null, ss), null);
+});
+
+test('Dec 11, 2026 Toronto: daylight is day from sunrise to sunset', () => {
+  // Reported live that morning: sunrise 7:41 AM EST, Maghrib/sunset 4:41 PM.
+  const sunrise = sec('2026-12-11T12:41:00Z'), sunset = sec('2026-12-11T21:41:00Z');
+  const at = (utc) => T.phaseAt(sec('2026-12-11T' + utc + ':00Z'), sunrise, sunset);
+  assert.equal(at('12:20'), 'dawn');  // 7:20 AM EST
+  assert.equal(at('13:32'), 'day');   // 8:32 AM EST, the reported bug
+  assert.equal(at('17:00'), 'day');   // noon EST
+  assert.equal(at('22:00'), 'dusk');  // 5:00 PM EST
+  assert.equal(at('23:00'), 'night'); // 6:00 PM EST
+  // The hero sun is shown for that same daytime interval, and its
+  // core-absent fallback uses the same boundaries; the deferred theme
+  // file carries no second copy, it delegates to this decision.
+  assert.match(heroSky, /now < sr \? 'dawn' : now < ss \? 'day' : 'dusk'/);
+  assert.match(heroSky, /if \(now >= sr && now < ss\)/);
+  assert.doesNotMatch(heroSky, /sr \+ 3600|ss - 3600/);
+  assert.match(refine, /T\.update\(prayerSun\(ms\), ms\)/);
 });
 
 test('solar calculation: Toronto December vs June, DST included', () => {
@@ -150,7 +168,7 @@ test('adhan sunrise/Maghrib refine the theme; stale or down = solar', () => {
   const state = { status: 'ok', today: '2026-12-10',
     adhan: { '2026-12-10': { sunrise: sr, maghrib: sec('2026-12-10T23:00:00Z') } } };
   const { T: t } = load('', { state, ready: Promise.resolve(state) });
-  const ms = Date.parse('2026-12-10T22:30:00Z'); // 5:30 PM: solar night, adhan dusk
+  const ms = Date.parse('2026-12-10T23:30:00Z'); // 6:30 PM: solar night, adhan dusk (sunset 6 PM)
   assert.equal(t.update(null, ms), 'night');
   assert.equal(t.update(t._test.prayerSun(ms), ms), 'dusk');
   state.today = '2026-12-09';                     // stale day never decides
