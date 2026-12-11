@@ -44,9 +44,8 @@
  * periods mean unpublished.
  *
  * IF A SOURCE IS DOWN: iqamah unpublished or not covering today -> adhan
- * only, the "not been published yet" sentence ONCE in the prayer-table
- * notice (the hero just shows the adhan time), and the countdown counts
- * to that adhan and is labelled Adhan. Adhan down -> skeleton/error
+ * only, with no iqamah notice; the countdown counts to that adhan and
+ * is labelled Adhan. Adhan down -> skeleton/error
  * state, never an old time or date. Invalid adhan -> the
  * table and card times are not rendered and the failed rule is logged.
  * Exposes window.TICPrayer.ready (Promise) and .state for tic-hero-sky.js.
@@ -325,7 +324,7 @@
   /* Pure state classification (unit-tested). No adhan for today ->
      'unavailable'; invalid adhan -> 'error'; adhan fine but today's
      iqamah missing or partial (any of the five null or absent) ->
-     'adhan-only' (unpublished, with its notice); all five finite iqamah
+     'adhan-only' (unpublished); all five finite iqamah
      times covering today are 'ok'. Coverage is the only staleness test:
      the old 31-day approval-age gate is gone, so a month entered in the
      panel well in advance publishes the day it starts covering, and a
@@ -407,7 +406,7 @@
   var monthly = null; // {rows, iqamah, partial} once data resolves; button stays off without it
   /* The PDF is labelled iqamah only for a COMPLETE iqamah month (every
      day, all five). Today published but the month partial falls back
-     to the month's adhan, labelled adhan, with the gap stated. */
+     to the month's adhan, labelled adhan. */
   function monthlyChoice(s) {
     if (s.status !== 'ok' && s.status !== 'adhan-only')
       return { rows: [], iqamah: false, partial: false };
@@ -422,9 +421,7 @@
     monthly = rows.length ? choice : null;
     var msg = !rows.length ? 'Monthly prayer times could not be loaded — please check back.'
       : iqamah ? 'Iqamah times for ' + monthName(state.today) + ', Toronto. One clean PDF page.'
-      : 'Adhan times for ' + monthName(state.today) + ', Toronto — ' +
-        (choice.partial ? 'a complete iqamah schedule for this month has not been published yet.'
-                        : 'this month’s iqamah times have not been published yet.');
+      : 'Adhan times for ' + monthName(state.today) + ', Toronto. One clean PDF page.';
     $$('[data-monthly-download-status]').forEach(function (e) { e.textContent = msg; });
     $$('[data-monthly-download]').forEach(function (b) {
       b.disabled = !monthly;
@@ -438,9 +435,7 @@
             title: kind + ' times - ' + monthName(state.today) + ' - 817 Yonge St, Toronto',
             source: monthly.iqamah
               ? "Source: the centre's published iqamah schedule."
-              : 'Source: calculated adhan (azan.quran.et, NorthAmerica, Toronto). ' +
-                (monthly.partial ? 'A complete iqamah month is not published yet.'
-                                 : 'Iqamah not published yet.'),
+              : 'Source: calculated adhan (azan.quran.et, NorthAmerica, Toronto).',
             footer: 'Toronto Islamic Centre - 817 Yonge St, Toronto - times can change; check the masjid display.' });
           var a = document.createElement('a');
           a.href = URL.createObjectURL(new Blob([pdf], { type: 'application/pdf' }));
@@ -474,7 +469,6 @@
         '[data-hero-countdown],[data-hero-adhan],[data-hero-now],[data-hero-asof],' +
         '[data-prayer-asof],[data-prayer-countdown]', '');
       setText('[data-prayer-state],[data-hero-state]', msg);
-      $$('[data-prayer-state]').forEach(function (e) { e.classList.remove('is-adhan-only'); });
       show('[data-prayer-state],[data-hero-state]', true);
       if (!topbar('Prayer times unavailable')) // legacy shared spans in the bar
         $$('.top-bar [data-hero-next-name]').forEach(function (e) { e.textContent = 'Prayer times unavailable'; });
@@ -494,15 +488,10 @@
         e.textContent = iq ? fmt(iq[k]) : '—';
       });
     });
-    /* Unpublished iqamah is stated ONCE, in the prayer-table notice. The
-       hero strip just shows the adhan time it is counting to. */
-    var unpublished = state.status === 'adhan-only';
-    setText('[data-prayer-state]', unpublished
-      ? 'This month’s iqamah times have not been published yet — please check back.' : '');
-    $$('[data-prayer-state]').forEach(function (e) {
-      e.classList.toggle('is-adhan-only', unpublished); // display page hides only this notice
-    });
-    show('[data-prayer-state]', unpublished);
+    /* No notice when iqamah is absent: dashes in its column and the
+       Adhan label on the countdown already say it. */
+    setText('[data-prayer-state]', '');
+    show('[data-prayer-state]', false);
     setText('[data-hero-state]', ''); show('[data-hero-state]', false);
     /* Panel periods carry no approval date, so the as-of hooks stay
        empty rather than inventing one. */

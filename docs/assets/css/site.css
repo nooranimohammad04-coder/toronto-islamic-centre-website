@@ -1085,10 +1085,6 @@ section.display-page{min-height:100svh}
   color:var(--green-900)}
 .display-page .jumuah-band{background:var(--deep)}
 .display-page .notice{background:var(--cream-100);color:var(--ink)}
-/* On the wall the adhan-only sentence only eats a row: the countdown
-   already says Adhan and the iqamah column is dashes. A real failure
-   notice (no .is-adhan-only) still shows. */
-.display-page [data-prayer-state].is-adhan-only{display:none}
 .display-page a:not(.button){color:var(--green-300)}
 .display-controls{position:fixed;right:20px;bottom:20px;z-index:20;
   display:flex;gap:8px;opacity:.45;transition:opacity 200ms var(--ease-out)}

@@ -38,7 +38,6 @@ test('layout defect guards in source CSS', () => {
   assert.match(css, /\.detail-aside \.steps\{grid-template-columns:minmax\(0,1fr\)/);
   assert.match(css, /\.photo-frame--wide img\{aspect-ratio:16\/9;max-height:480px\}/);
   assert.match(css, /max-height:calc\(100svh - var\(--header-h\) - 48px\);overflow-y:auto/);
-  assert.match(css, /\.display-page \[data-prayer-state\]\.is-adhan-only\{display:none\}/);
   assert.match(css, /\.search-results__list\{/);
   // The 419px prayer block must come after the 479px one or it loses.
   const phone = css.lastIndexOf('@media (max-width:419px)');

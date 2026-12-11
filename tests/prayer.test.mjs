@@ -161,11 +161,11 @@ test('monthly PDF: real one-page PDF, 31 rows, exact xref, no invented fields', 
   const rows = Array.from({ length: 31 }, (_, i) => ({ key: '2026-12-' + String(i + 1).padStart(2, '0'),
     cells: ['Thu, Dec ' + (i + 1), '6:07 a.m.', '12:15 p.m.', '2:30 p.m.', '4:44 p.m.', i ? '6:07 p.m.' : '—'] }));
   const pdf = T.monthlyPdf(rows, { today: day, title: 'Adhan times - December 2026 - 817 Yonge St, Toronto',
-    source: 'Source: calculated adhan (azan.quran.et, NorthAmerica, Toronto). Iqamah not published yet.',
+    source: 'Source: calculated adhan (azan.quran.et, NorthAmerica, Toronto).',
     footer: 'Toronto Islamic Centre' });
   assert.ok(pdf.startsWith('%PDF-1.4\n') && pdf.endsWith('%%EOF\n'));
   assert.ok(/^[\x00-\x7F]*$/.test(pdf), 'ASCII only, so string offsets are byte offsets');
-  assert.match(pdf, /\/Count 1/); assert.match(pdf, /Adhan times/); assert.match(pdf, /Iqamah not published/);
+  assert.match(pdf, /\/Count 1/); assert.match(pdf, /Adhan times/);
   assert.equal((pdf.match(/Thu, Dec /g) || []).length, 31);
   const xref = Number(pdf.match(/startxref\n(\d+)/)[1]);
   assert.equal(pdf.slice(xref, xref + 4), 'xref');
@@ -211,4 +211,30 @@ test('load(): panel periods publish iqamah; empty = adhan-only, Railway never ca
   assert.equal(s1.status, 'ok');
   assert.match(T.fmt(s1.iqamah[s1.today].fajr), /6:30/);
   assert.ok(covered.urls.every((u) => !/railway/i.test(u)));
+});
+
+test('official December 2026 iqamah: exact ranges, Dec 11, complete PDF', () => {
+  const data = JSON.parse(readFileSync(new URL('../src/data/iqamah.json', import.meta.url), 'utf8'));
+  const days = T.expandIqamahPeriods(data.periods);
+  assert.equal(Object.keys(days).length, 31);
+  const hm = (d, k) => T.fmt(days['2026-12-' + String(d).padStart(2, '0')][k]);
+  assert.match(hm(1, 'fajr'), /6:30/); assert.match(hm(2, 'fajr'), /6:40/);
+  assert.match(hm(31, 'fajr'), /6:40/);
+  for (const d of [1, 11, 31]) {
+    assert.match(hm(d, 'dhuhr'), /12:45/);
+    assert.match(hm(d, 'asr'), /3:00/);
+    assert.match(hm(d, 'isha'), /7:00/);
+  }
+  const maghrib = {1:'4:47',2:'4:46',6:'4:46',7:'4:45',9:'4:45',10:'4:46',15:'4:46',
+    16:'4:47',18:'4:47',19:'4:48',20:'4:48',21:'4:49',22:'4:49',23:'4:50',24:'4:50',
+    25:'4:51',26:'4:52',27:'4:53',28:'4:53',29:'4:54',30:'4:55',31:'4:55'};
+  for (const [d, t] of Object.entries(maghrib)) assert.ok(hm(Number(d), 'maghrib').includes(t), d);
+  const today = '2026-12-11';
+  assert.deepEqual(['fajr','dhuhr','asr','maghrib','isha'].map((k) =>
+    T.fmt(days[today][k]).match(/\d+:\d+/)[0]), ['6:40','12:45','3:00','4:46','7:00']);
+  const choice = T.monthlyChoice({ status: 'ok', today, adhan: { [today]: good }, iqamah: days });
+  assert.equal(choice.iqamah, true); assert.equal(choice.rows.length, 31);
+  assert.ok(choice.rows[10].cells.join(' ').includes('6:40'));
+  assert.ok(choice.rows[10].cells.join(' ').includes('4:46'));
+  assert.doesNotMatch(code, /iqamah[^'\n]*(?:not been published|not published yet)/i);
 });
