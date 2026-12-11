@@ -155,7 +155,7 @@ function header(route) {
 </div></div>
 <nav class="navbar" aria-label="Primary"><div class="navbar-content container">
 <a class="brand" href="${url(route)}" aria-label="${esc(site.name)} — home"><img class="brand__logo brand__logo--colour" src="${ASSETS.logo}" alt="${esc(site.name)}" width="220" height="48"><img class="brand__logo brand__logo--white" src="${ASSETS.logoWhite}" alt="" aria-hidden="true" width="220" height="48"></a>
-<div class="nav-quick" data-nav-capsule role="group" aria-label="Main pages"><span class="nav-liquid" data-nav-liquid aria-hidden="true"></span>${navPill(route, 'prayer', 'Prayer')}${navPill(route, 'donations', 'Donate', ' nav-donate')}${navPill(route, 'order-free-quran', `<span class="nav-label--full">Free Qur'an</span><span class="nav-label--short" aria-hidden="true">Qur'an</span>`, '', ` aria-label="Free Qur'an"`)}${navPill(route, 'programs', 'Programs')}${navPill(route, 'events', 'Events')}</div>
+<div class="nav-quick" data-nav-capsule role="group" aria-label="Main pages"><span class="nav-liquid" data-nav-liquid aria-hidden="true"></span>${navPill(route, 'prayer', 'Prayer')}${navPill(route, 'donations', 'Donate', ' nav-donate')}${navPill(route, 'order-free-quran', "Free Qur'an")}${navPill(route, 'programs', 'Programs')}${navPill(route, 'events', 'Events')}</div>
 <div class="nav-more" data-nav-more>
 <button class="nav-more__button${moreCurrent ? ' is-current' : ''}" type="button" data-nav-more-button aria-expanded="false" aria-haspopup="true" aria-controls="nav-more-panel">More<span class="nav-more__chevron" aria-hidden="true"></span></button>
 <div class="nav-panel nav-more__panel" id="nav-more-panel" data-nav-more-panel hidden>

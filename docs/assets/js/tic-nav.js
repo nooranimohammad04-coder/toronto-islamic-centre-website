@@ -21,13 +21,41 @@
     var $$ = function (s, r) { return Array.prototype.slice.call((r || nav).querySelectorAll(s)); };
     var still = matchMedia('(prefers-reduced-motion: reduce)');
 
-    /* ---- Header: glass throughout, deeper shadow once it moves. ---- */
-    function onScroll() { nav.classList.toggle('is-scrolled', window.scrollY > 24); }
+    /* ---- Header: glass throughout, deeper shadow once it moves.
+       Phones: the two-row bar shrinks its logo row while reading down
+       and restores it on scroll up or at the top. Accumulated travel
+       plus separate thresholds (hysteresis), so the height change can
+       never flap or feed back into the scroll position. ---- */
+    var settleLiquid = function () {};
+    var lastY = window.scrollY, travel = 0, compact = false, ticking = false;
+    var phone = matchMedia('(max-width:767px)');
+    function setCompact(on) {
+      if (on === compact) return;
+      compact = on;
+      nav.classList.toggle('is-compact', on);
+      /* Capsule height changes with it: re-place the indicator once
+         the 260ms transition has landed (at once if motion is reduced). */
+      setTimeout(settleLiquid, still.matches ? 0 : 290);
+    }
+    function onScroll() {
+      ticking = false;
+      var y = Math.max(0, window.scrollY);
+      nav.classList.toggle('is-scrolled', y > 24);
+      if (!phone.matches) { setCompact(false); lastY = y; travel = 0; return; }
+      var d = y - lastY; lastY = y;
+      if (y < 80) { travel = 0; setCompact(false); return; }
+      if ((d > 0) !== (travel > 0)) travel = 0; /* direction changed */
+      travel += d;
+      if (!compact && y > 180 && travel > 48) { travel = 0; setCompact(true); }
+      else if (compact && travel < -32) { travel = 0; setCompact(false); }
+    }
     onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('scroll', function () {
+      if (!ticking) { ticking = true; requestAnimationFrame(onScroll); }
+    }, { passive: true });
 
     /* ---- Liquid indicator inside the capsule. All five buttons are
-       pills, Donate included (lime dot + ring, never a solid fill, so
+       pills, Donate included (one small lime dot, never a solid fill, so
        the filled green indicator can only mean current/hovered). No
        active pill (home, More pages) = hidden until hover/focus.
        Reduced motion: CSS kills the transition. ---- */
@@ -63,6 +91,7 @@
         if (!nav.contains(e.relatedTarget)) reset();
       });
       var settle = function () { place(home(), true); };
+      settleLiquid = settle;
       window.addEventListener('resize', settle);
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(settle);
       settle();

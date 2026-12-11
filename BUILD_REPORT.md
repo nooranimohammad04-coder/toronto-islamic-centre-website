@@ -449,3 +449,39 @@ estimate at 13px leaves roughly 13px padding per button at 360px and
 day and night, indicator slide and cream-on-green, Donate dot/ring,
 watermark recognisable but quiet, More panel size/position, 768px
 one-row fit, desktop.
+
+## Phone polish — Dec 10, 2026 (after 2491f5d)
+
+QA: fit passes; More panel too transparent, Free Qur'an shortened,
+two-row sticky bar always tall, Donate ring competing with active,
+glass flat, watermark a muddy smudge.
+
+- More dropdown is near-opaque frosted glass in every theme: 95%
+  surface, 30px blur, sheen and hairline kept. Headlines cannot bleed
+  through the links.
+- Full "Free Qur'an" at every width; the shortened label and its
+  markup are deleted. 360-419px uses 12.5px semibold, 3px pill
+  padding and no capsule gaps (labels about 21em / 263px, about 305px
+  all-in inside a 348px row at 360px by estimate).
+- Phones: scrolling down shrinks the logo row (48px logo to 32px,
+  More 42 to 36px, capsule targets 42 to 40px, about 113px to 93px);
+  scrolling up or reaching the top restores it. Accumulated-travel
+  hysteresis (down past 180px + 48px, up 32px, reset under 80px) so
+  it cannot flap; 260ms transitions, reduced motion instant, liquid
+  indicator re-placed after the transition.
+- Donate is one small lime dot only, no ring or halo; the filled
+  deep-green active indicator is clearly the strongest element.
+- Glass deepened: layered top sheen and diagonal highlight, brighter
+  hairlines, inset top/bottom edges and deeper shadows on navbar,
+  capsule and More, day and night, labels unchanged.
+- Watermark: one crisp whole TIC mark, unmasked and uncropped, in the
+  empty top-right of the hero (140-300px, 13% dark / 9% day) and the
+  footer upper right (180-300px, 10%), away from the prayer card and
+  copyright. Shiny stars untouched.
+
+Verification: rebuild 48+404+20; npm test 20/20; checker 69 HTML,
+2,204 internal refs, zero broken/unversioned/duplicate/missing/
+unlabelled; JS syntax clean; secret scan clean. No VM screenshots —
+real-browser QA must confirm: 360px full-label fit, More panel
+readability day/night, compact/restore scroll feel and indicator
+position, watermark placement against sun/moon, desktop.

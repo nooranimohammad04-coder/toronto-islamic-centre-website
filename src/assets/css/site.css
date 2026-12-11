@@ -222,7 +222,7 @@ ul.fact-list{list-style:none;padding:0}
    real logo and labels always read. Scrolling only deepens the shadow. */
 .navbar{position:sticky;top:0;z-index:100;
   background-color:rgba(251,248,241,.80);
-  background-image:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.08) 58%,rgba(228,240,220,.18));
+  background-image:radial-gradient(ellipse 55% 130% at 18% -40%,rgba(255,255,255,.72),transparent 62%),linear-gradient(180deg,rgba(255,255,255,.62),rgba(255,255,255,.10) 52%,rgba(205,228,192,.26));
   -webkit-backdrop-filter:var(--glass-blur-chrome);backdrop-filter:var(--glass-blur-chrome);
   border-bottom:1px solid rgba(255,255,255,.72);
   box-shadow:0 1px 0 rgba(31,68,41,.07),inset 0 1px 0 rgba(255,255,255,.80);
@@ -247,15 +247,17 @@ ul.fact-list{list-style:none;padding:0}
    logo wherever that honestly fits; on phones the capsule takes its
    own full-width row. It never scrolls sideways and never truncates.
    The filled deep-green indicator means current/hovered and nothing
-   else: Donate is a lime dot and ring, never a solid fill. */
+   else: Donate is one small lime dot, never a solid fill. */
 .nav-quick,.nav-more__button{
-  background-color:rgba(255,255,255,.36);
-  background-image:linear-gradient(135deg,rgba(255,255,255,.82),rgba(255,255,255,.30) 44%,rgba(205,228,192,.42) 100%);
-  -webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
-  border:1px solid rgba(255,255,255,.92);
-  box-shadow:0 0 0 1px rgba(31,68,41,.09),0 10px 28px rgba(15,42,25,.16),
-  inset 0 1px 0 rgba(255,255,255,.98),inset 0 -1px 0 rgba(31,68,41,.10),
-  inset 1px 0 0 rgba(255,255,255,.55)}
+  background-color:rgba(255,255,255,.34);
+  background-image:linear-gradient(180deg,rgba(255,255,255,.86),rgba(255,255,255,.34) 46%,rgba(255,255,255,.10) 54%,rgba(205,228,192,.46)),
+  linear-gradient(115deg,rgba(255,255,255,.70),transparent 38%,transparent 68%,rgba(156,201,138,.24));
+  -webkit-backdrop-filter:blur(24px) saturate(200%);backdrop-filter:blur(24px) saturate(200%);
+  border:1px solid rgba(255,255,255,.96);
+  box-shadow:0 0 0 1px rgba(31,68,41,.12),0 12px 30px rgba(15,42,25,.20),0 3px 8px rgba(15,42,25,.10),
+  inset 0 1px 0 rgba(255,255,255,1),inset 0 2px 6px rgba(255,255,255,.55),
+  inset 0 -1px 0 rgba(31,68,41,.16),inset 1px 0 0 rgba(255,255,255,.70),
+  inset -1px 0 0 rgba(31,68,41,.06)}
 .nav-quick{position:relative;display:flex;align-items:center;gap:1px;margin-left:auto;
   min-width:0;padding:3px;border-radius:var(--radius-pill)}
 .nav-quick>*{flex:none}
@@ -288,14 +290,12 @@ ul.fact-list{list-style:none;padding:0}
   background-image:linear-gradient(140deg,rgba(255,255,255,.30),rgba(255,255,255,.04) 46%),
   linear-gradient(180deg,#326a42,#1f4429);
   box-shadow:0 6px 18px rgba(15,42,25,.28),inset 0 1px 0 rgba(255,255,255,.50)}
-/* Donate: lime dot + ring + deep label. Recognisable at a glance, but
-   it can never be mistaken for the filled current page. */
-.nav-donate{gap:6px;font-weight:600;color:var(--deep);
-  box-shadow:inset 0 0 0 1.5px rgba(92,171,59,.72)}
-.nav-donate::before{content:"";width:7px;height:7px;flex:none;border-radius:50%;
-  background:var(--brand);box-shadow:0 0 0 3px rgba(92,171,59,.22)}
+/* Donate: one small lime dot only — no ring, no halo. The filled
+   deep-green indicator is by far the strongest thing in the capsule. */
+.nav-donate{gap:5px;font-weight:600;color:var(--deep)}
+.nav-donate::before{content:"";width:6px;height:6px;flex:none;border-radius:50%;
+  background:var(--brand)}
 .nav-donate.is-liquid-target{color:var(--cream-100)}
-.nav-label--short{display:none}
 .nav-group{position:static}
 /* Mega menu: light glass panel under the header. Layout only —
    tic-nav.js injects open/close states and timing. */
@@ -339,7 +339,15 @@ ul.fact-list{list-style:none;padding:0}
   transform:rotate(45deg);transition:transform 260ms cubic-bezier(.22,1.18,.36,1)}
 .nav-more__button[aria-expanded="true"] .nav-more__chevron{
   transform:rotate(225deg) translate(-2px,-2px)}
-.nav-more__panel{left:auto;right:0;top:calc(100% + 10px);
+/* A menu you read, not a window: near-opaque frosted surface (94%+)
+   with a strong blur, so headlines never bleed through the links. */
+.nav-more__panel{background-color:rgba(253,249,239,.95);
+  background-image:linear-gradient(160deg,rgba(255,255,255,.72),rgba(255,255,255,.12) 42%,rgba(228,240,220,.34));
+  -webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);
+  border-color:rgba(255,255,255,.96);
+  box-shadow:0 0 0 1px rgba(31,68,41,.10),0 22px 54px rgba(15,42,25,.30),
+  inset 0 1px 0 rgba(255,255,255,1),inset 0 -1px 0 rgba(31,68,41,.08);
+  left:auto;right:0;top:calc(100% + 10px);
   width:min(252px,calc(100vw - 16px));padding:7px;border-radius:20px;
   transform-origin:top right;opacity:0;transform:translateY(-6px) scale(.97);
   transition:opacity 180ms var(--ease-out),
@@ -372,15 +380,13 @@ ul.fact-list{list-style:none;padding:0}
   background:linear-gradient(180deg,#12331f 0%,var(--deep) 52%,#173a23 100%)}
 .hero-sky__gradient--b{z-index:0;opacity:0}
 /* TIC mark watermark (user's call: logo shape, not the star lattice;
-   the shiny night stars are the separate layer below). ONE large faint
-   mark, cropped by the right edge and masked down behind the headline —
-   never a tiled windowpane. */
+   the shiny night stars are the separate layer below). ONE crisp mark
+   in the empty top-right of the hero, whole and unmasked — a mask and
+   an edge crop turned it into a muddy smudge. Quiet, below content. */
 .hero-sky__lattice{z-index:1;background-image:var(--tic-mark);
-  background-size:clamp(340px,52vw,560px) auto;background-repeat:no-repeat;
-  background-position:right -46px top 40%;
-  filter:brightness(0) invert(1);opacity:.10;
-  -webkit-mask-image:radial-gradient(ellipse 74% 60% at 50% 36%,rgba(0,0,0,.45) 0 46%,#000 80%);
-  mask-image:radial-gradient(ellipse 74% 60% at 50% 36%,rgba(0,0,0,.45) 0 46%,#000 80%)}
+  background-size:clamp(140px,22vw,300px) auto;background-repeat:no-repeat;
+  background-position:right 22px top 24px;
+  filter:brightness(0) invert(1);opacity:.13}
 /* Stars fade to almost nothing behind the Basmala/headline/lead, so no
    star speckles a letterform; full starfield at the edges and corners. */
 .hero-sky__stars{z-index:1;opacity:0;transition:opacity 2000ms var(--ease-out);
@@ -895,9 +901,9 @@ fieldset.field>legend+*{clear:both}
   background-color:var(--green-900);color:var(--cream-100);padding:60px 0 30px}
 .footer::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
   background-image:var(--tic-mark);
-  background-size:clamp(320px,40vw,480px) auto;background-repeat:no-repeat;
-  background-position:right -58px bottom -84px;
-  filter:brightness(0) invert(1);opacity:.07}
+  background-size:clamp(180px,24vw,300px) auto;background-repeat:no-repeat;
+  background-position:right 22px top 26px;
+  filter:brightness(0) invert(1);opacity:.10}
 .footer>.container{position:relative;z-index:1}
 .footer__grid{display:grid;
   grid-template-columns:minmax(0,1.6fr) repeat(3,minmax(140px,.7fr));gap:40px}
@@ -1022,7 +1028,9 @@ section.display-page{min-height:100svh}
      48px stacked logo and More; row 2 is the capsule at full width with
      ALL five buttons visible at once. No sideways scroll, no fade, no
      truncation at 360px or 443px: the buttons share the row by their
-     labels, and only Free Qur'an shortens to Qur'an under 420px. */
+     labels, full "Free Qur'an" included (tighter type and padding
+     below 420px, never a shortened label). Scrolling down shrinks
+     the logo row; scrolling up or reaching the top restores it. */
   .top-bar{display:none}
   .navbar-content{width:calc(100% - 16px);min-height:0;
     display:grid;grid-template-columns:minmax(0,1fr) auto;
@@ -1034,7 +1042,22 @@ section.display-page{min-height:100svh}
   .nav-more__button{min-height:42px;padding:8px 15px;gap:6px;font-size:.84375rem}
   .nav-quick{grid-area:nav;width:100%;margin-left:0;gap:1px;padding:3px}
   .nav-quick .nav-link{flex:1 1 auto;min-width:0;min-height:42px;
-    padding:8px 6px;font-size:.8125rem;font-weight:600;letter-spacing:-.01em}
+    padding:8px 5px;font-size:.8125rem;font-weight:600;letter-spacing:-.015em}
+  /* Compact on scroll down (tic-nav.js, with hysteresis so it cannot
+     flap): logo and More shrink, capsule keeps 40px targets, about
+     113px becomes about 93px. Height/padding transitions only;
+     reduced motion turns them off globally above. */
+  .navbar-content{transition:padding 260ms var(--ease-out),row-gap 260ms var(--ease-out)}
+  .brand img.brand__logo,.brand__logo{transition:height 260ms var(--ease-out)}
+  .nav-more__button{transition:min-height 260ms var(--ease-out),padding 260ms var(--ease-out),
+    transform 180ms var(--ease-out),color 150ms var(--ease-out)}
+  .nav-quick .nav-link{transition:min-height 260ms var(--ease-out),
+    color 220ms var(--ease-out),transform 180ms var(--ease-out)}
+  .navbar.is-compact .navbar-content{padding:3px 0 4px;row-gap:2px}
+  .navbar.is-compact .brand img.brand__logo,.navbar.is-compact .brand__logo{height:32px}
+  .navbar.is-compact .brand{min-height:36px}
+  .navbar.is-compact .nav-more__button{min-height:36px;padding:5px 13px}
+  .navbar.is-compact .nav-quick .nav-link{min-height:40px}
   .section--home{padding:32px 0}
   .home-program{gap:14px;padding:10px 12px 10px 10px}
   .home-program__media{width:88px;height:88px}
@@ -1087,10 +1110,14 @@ section.display-page{min-height:100svh}
   .nav-quick .nav-link{font-size:.875rem}
 }
 @media (max-width:419px){
-  /* 360px: Qur'an, not Free Qur'an (aria-label keeps the full name), so
-     all five buttons keep breathing room instead of squeezing. */
-  .nav-label--full{display:none}
-  .nav-label--short{display:inline}
+  /* 360-419px: full "Free Qur'an" stays. 12.5px semibold, 3px pill
+     padding, no gaps: the five labels are about 21em (about 263px),
+     plus dot, padding and capsule about 305px inside a 344px row at
+     360px, so the flex shares real spare room instead of squeezing. */
+  .navbar-content{width:calc(100% - 12px)}
+  .nav-quick{gap:0;padding:2px}
+  .nav-quick .nav-link{padding-inline:3px;font-size:.78125rem;letter-spacing:-.02em}
+  .nav-donate{gap:4px}
 }
 @media (max-width:479px){
   :root{--gutter:16px}
@@ -1400,6 +1427,14 @@ html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-panel-foote
   border-top-color:var(--t-line)}
 html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-panel-footer a{
   color:var(--green-300)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-more__panel{
+  background-color:var(--t-glass-solid);
+  background-color:color-mix(in srgb,var(--t-glass-solid) 95%,transparent);
+  background-image:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.03) 42%,rgba(92,171,59,.08));
+  -webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);
+  border-color:rgba(247,243,234,.30);
+  box-shadow:0 24px 58px rgba(0,0,0,.58),inset 0 1px 0 rgba(255,255,255,.24),
+  inset 0 -1px 0 rgba(0,0,0,.32)}
 html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-more__button{color:var(--t-text)}
 html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-more__button:hover,
 html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-more__button.is-current{color:var(--green-300)}
@@ -1413,13 +1448,15 @@ html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-more__panel
 
 html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-quick,
 html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-more__button{
-  background-color:rgba(247,243,234,.08);
-  background-image:linear-gradient(135deg,rgba(255,255,255,.20),rgba(255,255,255,.05) 44%,rgba(92,171,59,.10) 100%);
-  border-color:rgba(247,243,234,.28);
-  box-shadow:0 10px 28px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.30),
-  inset 0 -1px 0 rgba(0,0,0,.30),inset 1px 0 0 rgba(255,255,255,.12)}
+  background-color:rgba(247,243,234,.09);
+  background-image:linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,.08) 46%,rgba(255,255,255,.02) 54%,rgba(92,171,59,.13)),
+  linear-gradient(115deg,rgba(255,255,255,.20),transparent 38%,transparent 68%,rgba(156,201,138,.10));
+  border-color:rgba(247,243,234,.36);
+  box-shadow:0 12px 32px rgba(0,0,0,.50),0 3px 9px rgba(0,0,0,.30),
+  inset 0 1px 0 rgba(255,255,255,.42),inset 0 2px 7px rgba(255,255,255,.12),
+  inset 0 -1px 0 rgba(0,0,0,.38),inset 1px 0 0 rgba(255,255,255,.18)}
 /* Filled green indicator, brighter than day so it glows on dark glass;
-   cream label on top. Donate stays a lime dot and ring. */
+   cream label on top. Donate stays one small lime dot. */
 html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-liquid,
 html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-more__button.is-current{
   background-color:#245233;
@@ -1436,7 +1473,7 @@ html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .navbar:not(.has
   linear-gradient(180deg,#38754a,#245233);
   box-shadow:0 6px 20px rgba(0,0,0,.44),inset 0 1px 0 rgba(255,255,255,.42)}
 html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-donate{
-  color:var(--green-300);box-shadow:inset 0 0 0 1.5px rgba(92,171,59,.80)}
+  color:var(--green-300)}
 html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-link.is-liquid-target{
   color:var(--cream-100)}
 html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .home-program,
@@ -1783,6 +1820,7 @@ html[data-theme=day] .nav-panel,html[data-theme=day] .nav-mobile,
 html[data-theme=day] [data-nav-mobile],html[data-theme=day] .filter-bar,
 html[data-theme=day] .sticky-bar{
   background-color:rgba(253,248,236,.82)}
+html[data-theme=day] .nav-more__panel{background-color:rgba(253,249,239,.95)}
 html[data-theme=day] .card,html[data-theme=day] .program-card,
 html[data-theme=day] .event-card,html[data-theme=day] .announcement-card,
 html[data-theme=day] .video-card,html[data-theme=day] .intent-tile,
@@ -1859,7 +1897,7 @@ html[data-theme=day] .breadcrumbs [aria-current="page"]{color:var(--ink)}
 html[data-theme=day] .hero-sky{background:#a9d6e8;color:var(--ink)}
 html[data-theme=day] .hero-sky__gradient--a{
   background:linear-gradient(180deg,#a9d6e8 0%,#d3ecf2 52%,#f8ecd0 100%)}
-html[data-theme=day] .hero-sky__lattice{filter:brightness(0);opacity:.075}
+html[data-theme=day] .hero-sky__lattice{filter:brightness(0);opacity:.09}
 html[data-theme=day] .hero-sky__stars{opacity:0}
 html[data-theme=day] .hero-sky__sun{
   box-shadow:0 0 22px 7px rgba(247,220,143,.62),0 0 70px 24px rgba(247,220,143,.30)}
