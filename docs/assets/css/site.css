@@ -1,9 +1,9 @@
 /* Toronto Islamic Centre — visual redesign, Dec 10 2026.
    Original identity first: deep green, cream, lime, real logo and posters,
-   eight-point lattice, dense first screen. Liquid glass at ~40%: chrome,
+   faint TIC mark watermark, dense first screen. Liquid glass at ~40%: chrome,
    overlays and cards on colour/imagery are glass; reading surfaces, prayer
    tables and forms stay solid. No asset URLs (GitHub Pages subpath safe);
-   the only image is the inline lattice data-URI below. */
+   the only image is the official TIC mark below. */
 
 :root{
   --brand:#5cab3b; --brand-hover:#4e9430; /* benchmark #4a8f2e is 4.498:1 with ink */ --deep:#1f4429; --mid:#2f6b3f;
@@ -25,9 +25,10 @@
   --glass-sheen:linear-gradient(135deg, rgba(255,255,255,.28), rgba(255,255,255,0) 42%);
   --glass-sheen-dark:linear-gradient(135deg, rgba(255,255,255,.14), rgba(255,255,255,0) 42%);
   --scrim:rgba(15,42,25,.45);
-  /* True eight-point stars, 144px tile, no connector grid; hero + footer only */
-  --lattice:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27144%27%20height%3D%27144%27%20viewBox%3D%270%200%20144%20144%27%3E%3Cg%20fill%3D%27none%27%20stroke%3D%27%23f7f3ea%27%20stroke-opacity%3D%27.08%27%20stroke-width%3D%271%27%3E%3Cpolygon%20points%3D%2772.0%2C32.0%2079.3%2C54.4%20100.3%2C43.7%2089.6%2C64.7%20112.0%2C72.0%2089.6%2C79.3%20100.3%2C100.3%2079.3%2C89.6%2072.0%2C112.0%2064.7%2C89.6%2043.7%2C100.3%2054.4%2C79.3%2032.0%2C72.0%2054.4%2C64.7%2043.7%2C43.7%2064.7%2C54.4%27%2F%3E%3Ccircle%20cx%3D%2772%27%20cy%3D%2772%27%20r%3D%277%27%2F%3E%3Cpolygon%20points%3D%2772%2C6%2077%2C11%2072%2C16%2067%2C11%27%2F%3E%3Cpolygon%20points%3D%2772%2C128%2077%2C133%2072%2C138%2067%2C133%27%2F%3E%3Cpolygon%20points%3D%276%2C72%2011%2C67%2016%2C72%2011%2C77%27%2F%3E%3Cpolygon%20points%3D%27128%2C72%20133%2C67%20138%2C72%20133%2C77%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
-  --lattice-ink:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27144%27%20height%3D%27144%27%20viewBox%3D%270%200%20144%20144%27%3E%3Cg%20fill%3D%27none%27%20stroke%3D%27%231f4429%27%20stroke-opacity%3D%27.05%27%20stroke-width%3D%271%27%3E%3Cpolygon%20points%3D%2772.0%2C32.0%2079.3%2C54.4%20100.3%2C43.7%2089.6%2C64.7%20112.0%2C72.0%2089.6%2C79.3%20100.3%2C100.3%2079.3%2C89.6%2072.0%2C112.0%2064.7%2C89.6%2043.7%2C100.3%2054.4%2C79.3%2032.0%2C72.0%2054.4%2C64.7%2043.7%2C43.7%2064.7%2C54.4%27%2F%3E%3Ccircle%20cx%3D%2772%27%20cy%3D%2772%27%20r%3D%277%27%2F%3E%3Cpolygon%20points%3D%2772%2C6%2077%2C11%2072%2C16%2067%2C11%27%2F%3E%3Cpolygon%20points%3D%2772%2C128%2077%2C133%2072%2C138%2067%2C133%27%2F%3E%3Cpolygon%20points%3D%276%2C72%2011%2C67%2016%2C72%2011%2C77%27%2F%3E%3Cpolygon%20points%3D%27128%2C72%20133%2C67%20138%2C72%20133%2C77%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+  /* Official TIC mark only (no text), as a faint watermark: the PNG is
+     flattened to one colour by filter where it is used, never recoloured
+     artwork, never distorted (width set, height auto). */
+  --tic-mark:url("https://cdn.prod.website-files.com/6aa2d782632b6a1b74e48617/6ac42531724b479f1791ff12_Logo-No-Text.png");
   --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
   --serif:"Newsreader",Georgia,"Times New Roman",serif;
   --arabic:"Noto Naskh Arabic",serif; --quran:"Amiri Quran","Noto Naskh Arabic",serif;
@@ -235,17 +236,45 @@ ul.fact-list{list-style:none;padding:0}
 .brand img.brand__logo,.brand__logo{height:52px;width:auto;max-width:200px;
   object-fit:contain;flex:none}
 .brand__logo--white{display:none}
-.nav-menu{display:flex;align-items:center;gap:2px;margin-left:auto}
-.nav-link,.nav-menu>a,.nav-group>a{position:relative;display:inline-flex;align-items:center;
-  min-height:44px;padding:10px 11px;color:var(--ink);font-size:.9375rem;font-weight:500;
-  text-decoration:none;white-space:nowrap;border-radius:var(--radius-pill)}
-.nav-link:hover,.nav-menu>a:hover,.nav-group>a:hover{color:var(--deep);background:var(--green-50)}
-.nav-link[aria-current="page"],.nav-menu>a[aria-current="page"],
-.nav-group>a[aria-current="page"]{color:var(--deep);font-weight:600}
-.nav-link[aria-current="page"]::after,.nav-menu>a[aria-current="page"]::after,
-.nav-group>a[aria-current="page"]::after{content:"";position:absolute;left:14px;right:14px;
-  bottom:5px;height:2px;border-radius:2px;background:var(--brand)}
-.nav-menu .button{margin-left:12px;min-height:44px;padding:10px 22px}
+/* Top buttons at logo level: one liquid-glass capsule, a sliding glass
+   indicator (.nav-liquid, moved by tic-nav.js; CSS active pill is the
+   no-JS fallback), Donate solid lime inside it. No backdrop-filter on the
+   desktop capsule itself — it would become the containing block for the
+   mega-menu panels; the scrolled navbar chrome already blurs. */
+.nav-menu,.nav-quick{display:flex;align-items:center;gap:1px;margin-left:auto;
+  padding:3px;border-radius:var(--radius-pill);
+  background-color:rgba(255,255,255,.52);background-image:var(--glass-sheen);
+  border:1px solid rgba(255,255,255,.75);
+  box-shadow:0 6px 22px rgba(15,42,25,.12),inset 0 1px 0 rgba(255,255,255,.85),
+  inset 0 -1px 0 rgba(15,42,25,.06)}
+.nav-quick{display:none;
+  -webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
+.nav-liquid{position:absolute;left:0;top:0;z-index:1;width:0;height:44px;
+  border-radius:var(--radius-pill);pointer-events:none;opacity:0;
+  background-color:rgba(228,240,220,.92);
+  background-image:linear-gradient(135deg,rgba(255,255,255,.75),rgba(255,255,255,0) 48%);
+  border:1px solid rgba(255,255,255,.9);
+  box-shadow:0 4px 14px rgba(15,42,25,.14),inset 0 1px 0 rgba(255,255,255,.95),
+  inset 0 -1px 0 rgba(15,42,25,.08);
+  transition:transform 430ms cubic-bezier(.22,1.18,.36,1),
+  width 430ms cubic-bezier(.22,1.18,.36,1),opacity 180ms var(--ease-out)}
+.nav-liquid.is-on{opacity:1}
+.nav-link,.nav-menu>a,.nav-group>a{position:relative;z-index:2;
+  display:inline-flex;align-items:center;justify-content:center;
+  min-height:44px;padding:10px 13px;color:var(--ink);font-size:.9375rem;font-weight:500;
+  text-decoration:none;white-space:nowrap;border-radius:var(--radius-pill);
+  transition:color 150ms var(--ease-out),transform 180ms var(--ease-out)}
+.nav-link:hover,.nav-menu>a:hover,.nav-group>a:hover{color:var(--deep)}
+.navbar:not(.has-liquid) .nav-link:hover{background:var(--green-50)}
+.nav-link:active{transform:scale(.96);transition-duration:75ms;
+  transition-timing-function:var(--ease-press)}
+.nav-link.is-current{color:var(--deep);font-weight:600}
+.navbar:not(.has-liquid) .nav-link.is-current{background:var(--green-50);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9)}
+.nav-menu .button,.nav-quick .button{position:relative;z-index:2;margin-left:4px;
+  min-height:44px;padding:10px 20px}
+.nav-menu .button.is-current,.nav-quick .button.is-current{
+  box-shadow:0 0 0 2px var(--cream-50),0 0 0 4px var(--mid)}
 .nav-group{position:static}
 /* Mega menu: light glass panel under the header. Layout only —
    tic-nav.js injects open/close states and timing. */
@@ -270,9 +299,12 @@ ul.fact-list{list-style:none;padding:0}
   border-top:1px solid var(--ink-10);display:flex;flex-wrap:wrap;gap:4px 32px}
 .nav-panel-footer a{color:var(--deep);font-weight:600;text-decoration:underline}
 /* Hamburger: three VISIBLE ink bars, morphs to an X */
-.nav-toggle{display:none;margin-left:auto;width:44px;height:44px;padding:0;flex:none;
+.nav-toggle{display:none;margin-left:0;width:44px;height:44px;padding:0;flex:none;
   flex-direction:column;align-items:center;justify-content:center;gap:5px;
-  border:1px solid var(--ink-20);border-radius:var(--radius-pill);background:var(--cream-50);
+  border:1px solid rgba(255,255,255,.75);border-radius:var(--radius-pill);
+  background-color:rgba(255,255,255,.52);background-image:var(--glass-sheen);
+  -webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
+  box-shadow:0 6px 22px rgba(15,42,25,.12),inset 0 1px 0 rgba(255,255,255,.85);
   transition:transform 180ms var(--ease-out),background-color 150ms var(--ease-out)}
 .nav-toggle span{display:block;width:22px;height:2px;border-radius:2px;background:var(--ink);
   transition:transform 200ms var(--ease-out),opacity 150ms var(--ease-out)}
@@ -330,7 +362,14 @@ ul.fact-list{list-style:none;padding:0}
 .hero-sky__gradient--a{z-index:0;
   background:linear-gradient(180deg,#12331f 0%,var(--deep) 52%,#173a23 100%)}
 .hero-sky__gradient--b{z-index:0;opacity:0}
-.hero-sky__lattice{z-index:1;background-image:var(--lattice);opacity:.45}
+/* TIC mark watermark (user's call: logo shape, not the star lattice;
+   the shiny night stars are the separate layer below). Flattened to
+   cream, faint, and masked down behind the headline text. */
+.hero-sky__lattice{z-index:1;background-image:var(--tic-mark);
+  background-size:152px auto;background-repeat:repeat;background-position:center;
+  filter:brightness(0) invert(1);opacity:.07;
+  -webkit-mask-image:radial-gradient(ellipse 74% 60% at 50% 36%,rgba(0,0,0,.25) 0 46%,#000 80%);
+  mask-image:radial-gradient(ellipse 74% 60% at 50% 36%,rgba(0,0,0,.25) 0 46%,#000 80%)}
 /* Stars fade to almost nothing behind the Basmala/headline/lead, so no
    star speckles a letterform; full starfield at the edges and corners. */
 .hero-sky__stars{z-index:1;opacity:0;transition:opacity 2000ms var(--ease-out);
@@ -654,6 +693,65 @@ a.card-media--video{display:block;text-decoration:none;
 .step p{color:var(--muted)}
 .section--green .step p,.section--deep .step p{color:var(--cream-muted)}
 
+
+/* ---------- Home front door: short, buttons do the travelling ---------- */
+.section--home{padding:40px 0}
+.section--home .section-heading{margin-bottom:20px}
+.prayer-overlap{padding-bottom:8px}
+.home-programs{display:grid;gap:12px}
+.home-program{display:flex;align-items:center;gap:18px;padding:12px 18px 12px 12px;
+  background:var(--cream-50);color:var(--ink);border:1px solid var(--ink-10);
+  border-radius:var(--radius-media);box-shadow:var(--shadow-card);text-decoration:none;
+  transition:transform 180ms var(--ease-out),border-color 150ms var(--ease-out)}
+.home-program:hover{border-color:var(--ink-20);color:var(--ink)}
+.home-program:active,.explore-tile:active{transform:scale(.985);
+  transition-duration:75ms;transition-timing-function:var(--ease-press)}
+.home-program__media{width:104px;height:104px;aspect-ratio:auto;
+  border-radius:var(--radius-card)}
+.home-program__media .card-media__poster{inset:4px;
+  width:calc(100% - 8px);height:calc(100% - 8px)}
+.home-program__media.card-media--branded{padding:8px}
+.home-program__media .branded__arabic{font-size:1.5rem}
+.home-program__media .branded__mark{height:22px}
+.home-program__media .branded__day{display:none}
+.home-program__text{display:flex;flex:1;flex-direction:column;gap:3px;min-width:0}
+.home-program__day{font-size:.75rem;font-weight:600;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--mid)}
+.home-program__text strong{font-family:var(--serif);font-size:1.375rem;
+  font-weight:600;line-height:1.2}
+.home-program__meta{color:var(--muted);font-size:.9375rem;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.home-arrow{flex:none;color:var(--mid)}
+.home-more{margin-top:18px}
+.section--loan-strip{padding:36px 0}
+.loan-strip{display:grid;grid-template-columns:minmax(0,1fr) auto;
+  gap:6px 32px;align-items:center}
+.loan-strip__text h2{margin:10px 0 8px}
+.loan-strip__text p:last-child{color:var(--cream-muted)}
+.loan-strip__pct{display:flex;flex-direction:column;align-items:flex-end;
+  font-variant-numeric:tabular-nums}
+.loan-strip__pct>span:first-child{font-family:var(--serif);font-size:2.75rem;
+  font-weight:600;line-height:1;color:var(--cream-100)}
+.loan-strip__pct>span:last-child{font-size:.875rem;color:var(--green-300)}
+.loan-strip .progress{grid-column:1/-1;margin:14px 0 4px}
+.loan-strip__actions{grid-column:1/-1;margin-top:10px}
+.home-visit{position:relative;display:block;overflow:hidden;
+  border-radius:var(--radius-media);border:1px solid var(--ink-10);
+  box-shadow:var(--shadow-card);margin-bottom:12px}
+.home-visit img{width:100%;height:210px;object-fit:cover}
+.explore-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.explore-tile{display:flex;align-items:center;gap:12px;min-height:76px;
+  padding:14px 16px;background:var(--cream-50);color:var(--ink);
+  border:1px solid var(--ink-10);border-radius:var(--radius-media);
+  box-shadow:var(--shadow-card);text-decoration:none;
+  transition:transform 180ms var(--ease-out),border-color 150ms var(--ease-out),
+  background-color 150ms var(--ease-out)}
+.explore-tile:hover{border-color:var(--ink-20);background:var(--green-50);color:var(--deep)}
+.explore-tile>span{display:flex;flex:1;flex-direction:column;gap:2px;min-width:0}
+.explore-tile strong{font-family:var(--serif);font-size:1.1875rem;font-weight:600;line-height:1.2}
+.explore-tile>span span{font-size:.875rem;color:var(--muted);line-height:1.35;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
 /* ---------- Inner page hero + breadcrumbs ---------- */
 .page-hero{background-color:var(--deep);
   background-image:radial-gradient(circle at 82% 12%,rgba(156,201,138,.22),transparent 46%),linear-gradient(160deg,#265433 0%,var(--deep) 46%,var(--green-900) 100%);
@@ -781,9 +879,14 @@ fieldset.field>legend+*{clear:both}
 .search-result a{text-decoration:none}
 .search-result p{color:var(--muted)}
 
-/* ---------- Footer: green-900 lattice, white logo ---------- */
-.footer{background-color:var(--green-900);background-image:var(--lattice);
-  color:var(--cream-100);padding:60px 0 30px}
+/* ---------- Footer: green-900, TIC mark watermark, white logo ---------- */
+.footer{position:relative;isolation:isolate;overflow:hidden;
+  background-color:var(--green-900);color:var(--cream-100);padding:60px 0 30px}
+.footer::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+  background-image:var(--tic-mark);background-size:152px auto;
+  background-repeat:repeat;background-position:center;
+  filter:brightness(0) invert(1);opacity:.05}
+.footer>.container{position:relative;z-index:1}
 .footer__grid{display:grid;
   grid-template-columns:minmax(0,1.6fr) repeat(3,minmax(140px,.7fr));gap:40px}
 .footer__brand{display:grid;gap:16px;align-content:start;max-width:380px}
@@ -879,15 +982,18 @@ section.display-page{min-height:100svh}
 /* Keep the full desktop nav inside 992–1150px instead of overflowing */
 @media (max-width:1150px){
   .navbar-content{gap:14px}
-  .nav-link,.nav-menu>a,.nav-group>a{padding-inline:7px;font-size:.875rem}
+  .nav-link,.nav-menu>a,.nav-group>a{padding-inline:8px;font-size:.875rem}
   .brand img.brand__logo,.brand__logo{height:46px;max-width:170px}
-  .nav-menu .button{margin-left:8px;padding-inline:18px}
+  .nav-menu .button{margin-left:3px;padding-inline:15px}
   .top-bar__contact{font-size:.8125rem}
 }
 @media (max-width:991px){
   :root{--section:52px}
   .nav-menu{display:none}
+  .nav-quick{display:flex}
+  .navbar-content{gap:12px}
   .nav-toggle{display:inline-flex}
+  .explore-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
   .nav-panel{display:none!important}
   .card-grid--3,.steps,.checkbox-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 22px}
@@ -898,9 +1004,24 @@ section.display-page{min-height:100svh}
   .display-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   .display-grid>*:first-child{grid-column:1/-1}
 }
+@media (min-width:680px) and (max-width:991px){.nav-quick__events{display:inline-flex}}
 @media (max-width:767px){
   :root{--gutter:24px;--section:44px;--header-h:64px}
-  .brand img.brand__logo,.brand__logo{height:48px;max-width:180px}
+  /* Logo + Prayer/Programs/Donate capsule + glass menu, one row. Buttons
+     never shrink or wrap; the logo box gives first (object-fit contain),
+     so 360px cannot overflow and 443px keeps the full 48px lockup. */
+  .navbar-content{width:calc(100% - 20px);gap:7px}
+  .brand{flex:0 1 auto}
+  .brand img.brand__logo,.brand__logo{height:48px;max-width:100%}
+  .nav-quick{flex:none}
+  .nav-quick .nav-link{padding:10px 9px;font-size:.84375rem;font-weight:600}
+  .nav-quick .button{padding:10px 13px;font-size:.84375rem}
+  .section--home{padding:32px 0}
+  .home-program{gap:14px;padding:10px 12px 10px 10px}
+  .home-program__media{width:88px;height:88px}
+  .home-program__text strong{font-size:1.1875rem}
+  .home-visit img{height:150px}
+  .loan-strip__pct>span:first-child{font-size:2.125rem}
   .split,.detail-layout,.welcome-grid,.card-grid,.card-grid--2,.card-grid--3,
   .steps,.form-grid{grid-template-columns:minmax(0,1fr)}
   .detail-aside{position:static}
@@ -908,8 +1029,8 @@ section.display-page{min-height:100svh}
   .page-hero{padding:28px 0 26px}
   .page-hero--compact{padding:20px 0 20px}
   .page-hero__media img,img.page-hero__media{aspect-ratio:16/10}
-  .hero-sky{min-height:min(78svh,680px)}
-  .hero-sky__content{padding:56px 0 68px}
+  .hero-sky{min-height:0}
+  .hero-sky__content{padding:42px 0 60px}
   .hero-sky__sun,.hero-sky__moon{width:38px;height:38px}
   .basmala{font-size:1.375rem;margin-bottom:14px}
   .hero-prayer,.prayer-card{padding:16px 18px 14px}
@@ -945,6 +1066,7 @@ section.display-page{min-height:100svh}
   html{scroll-padding-bottom:84px}
   section,article,aside{scroll-margin-bottom:84px}
 }
+@media (max-width:679px){.nav-quick__events{display:none}}
 @media (max-width:479px){
   :root{--gutter:16px}
   .checkbox-grid,.footer__grid{grid-template-columns:minmax(0,1fr)}
@@ -994,7 +1116,8 @@ section.display-page{min-height:100svh}
     animation-iteration-count:1!important;transition-duration:.01ms!important;
     scroll-behavior:auto!important}
   .button:active,.icon-button:active,.filter-chip:active,.nav-toggle:active,
-  .carousel-btn:active,.intent-tile:active,.sticky-bar a:active,
+  .carousel-btn:active,.intent-tile:active,.sticky-bar a:active,.nav-link:active,
+  .home-program:active,.explore-tile:active,
   a.card:active,a.program-card:active,a.event-card:active,
   a.announcement-card:active,a.video-card:active{transform:none}
   .button--donate::after{display:none}
@@ -1222,7 +1345,7 @@ html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-group>a{col
 html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-link:hover,
 html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-menu>a:hover,
 html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-group>a:hover{
-  color:var(--t-text);background:var(--t-surface-2)}
+  color:var(--t-text)}
 html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-link[aria-current="page"],
 html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-menu>a[aria-current="page"],
 html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-group>a[aria-current="page"]{
@@ -1264,6 +1387,38 @@ html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-mobile__sub
   border-color:var(--t-line)}
 html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-mobile__programs summary::after{
   border-color:var(--green-300)}
+
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-menu,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-quick,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-toggle{
+  background-color:rgba(247,243,234,.07);background-image:var(--glass-sheen-dark);
+  border-color:rgba(247,243,234,.16);
+  box-shadow:0 6px 22px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.16),
+  inset 0 -1px 0 rgba(0,0,0,.22)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-liquid{
+  background-color:rgba(92,171,59,.30);
+  background-image:linear-gradient(135deg,rgba(255,255,255,.28),rgba(255,255,255,0) 48%);
+  border-color:rgba(247,243,234,.24);
+  box-shadow:0 4px 16px rgba(0,0,0,.36),inset 0 1px 0 rgba(255,255,255,.30)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .navbar:not(.has-liquid) .nav-link:hover,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .navbar:not(.has-liquid) .nav-link.is-current{
+  background:rgba(92,171,59,.30)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-link.is-current{color:var(--t-text)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-menu .button.is-current,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-quick .button.is-current{
+  box-shadow:0 0 0 2px var(--t-chrome),0 0 0 4px var(--green-300)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .home-program,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .explore-tile{
+  background:var(--t-surface);color:var(--t-text);border-color:var(--t-line);
+  box-shadow:var(--t-shadow)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .home-program:hover,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .explore-tile:hover{
+  background:var(--t-surface-2);border-color:var(--t-line-strong);color:var(--t-text)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .home-program__meta,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .explore-tile>span span{color:var(--t-muted)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .home-program__day,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .home-arrow{color:var(--green-300)}
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .home-visit{border-color:var(--t-line)}
 html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .sticky-bar a{color:var(--t-text)}
 html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .sticky-bar a.sticky-bar__donate,
 html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .sticky-bar a[href*="donat"],
@@ -1536,13 +1691,13 @@ html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) input[type="radi
 html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) input[type="checkbox"]:checked::before{
   transform:scale(1)}
 
-/* Dark footer + display: deepest ground, dense stars, lattice kept */
+/* Dark footer + display: deepest ground, dense stars, mark watermark kept */
 html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .footer{
   background-color:var(--t-deep);color:var(--t-text);
-  background-image:var(--stars-dense),var(--lattice),
+  background-image:var(--stars-dense),
     radial-gradient(ellipse 90% 50% at 50% 112%,var(--t-horizon),transparent 70%);
-  background-size:var(--stars-dense-size),144px 144px,auto;
-  background-position:var(--stars-dense-pos),0 0,0 0;
+  background-size:var(--stars-dense-size),auto;
+  background-position:var(--stars-dense-pos),0 0;
   border-top:1px solid var(--t-line)}
 html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .footer__bottom{
   border-top-color:var(--t-line);color:var(--cream-muted)}
@@ -1597,7 +1752,6 @@ html[data-theme=day] .nav-panel,html[data-theme=day] .nav-mobile,
 html[data-theme=day] [data-nav-mobile],html[data-theme=day] .filter-bar,
 html[data-theme=day] .sticky-bar{
   background-color:rgba(253,248,236,.76)}
-html[data-theme=day] .nav-toggle{background:#fdf8ec}
 html[data-theme=day] .card,html[data-theme=day] .program-card,
 html[data-theme=day] .event-card,html[data-theme=day] .announcement-card,
 html[data-theme=day] .video-card,html[data-theme=day] .intent-tile,
@@ -1618,8 +1772,7 @@ html[data-theme=day] .display-page{
     radial-gradient(ellipse 65% 90% at 88% -10%,rgba(247,220,143,.22),transparent 60%),
     radial-gradient(ellipse 70% 90% at 85% 0%,rgba(92,171,59,.16),transparent 62%)}
 html[data-theme=day] .footer{
-  background-image:var(--lattice),
-    radial-gradient(ellipse 65% 70% at 88% -10%,rgba(247,220,143,.16),transparent 62%)}
+  background-image:radial-gradient(ellipse 65% 70% at 88% -10%,rgba(247,220,143,.16),transparent 62%)}
 /* Interior heroes by day are daylight too, not dark teal blocks: the
    same pale-blue-to-cream sky as the home hero, tinted per section tone,
    ink text, light glass breadcrumbs. Night/dawn/dusk keep dark above. */
@@ -1675,7 +1828,7 @@ html[data-theme=day] .breadcrumbs [aria-current="page"]{color:var(--ink)}
 html[data-theme=day] .hero-sky{background:#a9d6e8;color:var(--ink)}
 html[data-theme=day] .hero-sky__gradient--a{
   background:linear-gradient(180deg,#a9d6e8 0%,#d3ecf2 52%,#f8ecd0 100%)}
-html[data-theme=day] .hero-sky__lattice{background-image:var(--lattice-ink);opacity:.8}
+html[data-theme=day] .hero-sky__lattice{filter:brightness(0);opacity:.06}
 html[data-theme=day] .hero-sky__stars{opacity:0}
 html[data-theme=day] .hero-sky__sun{
   box-shadow:0 0 22px 7px rgba(247,220,143,.62),0 0 70px 24px rgba(247,220,143,.30)}

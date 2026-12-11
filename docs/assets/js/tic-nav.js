@@ -68,6 +68,53 @@
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
 
+
+    /* ---- Liquid indicator: one glass blob slides between the visible
+       top buttons (desktop capsule or phone quick capsule). It lives on
+       the navbar, not the capsule, so the desktop mega-menu panels keep
+       the navbar as their containing block. Donate is solid lime and is
+       not a pill. No active pill (home, about…) = hidden until hover.
+       Reduced motion: CSS kills the transition, it simply appears. ---- */
+    var liquid = nav.querySelector('[data-nav-liquid]');
+    var pills = $$('[data-nav-pill]');
+    if (liquid && pills.length) {
+      nav.classList.add('has-liquid');
+      var shown = function (e) { return e.getClientRects().length > 0; };
+      var home = function () {
+        return pills.filter(function (e) {
+          return e.classList.contains('is-current') && shown(e);
+        })[0] || null;
+      };
+      var place = function (el, instant) {
+        if (!el || !shown(el)) { liquid.classList.remove('is-on'); return; }
+        var n = nav.getBoundingClientRect(), r = el.getBoundingClientRect();
+        if (instant) liquid.style.transition = 'none';
+        liquid.style.width = r.width + 'px';
+        liquid.style.height = r.height + 'px';
+        liquid.style.transform = 'translate(' + (r.left - n.left) + 'px,' +
+          (r.top - n.top) + 'px)';
+        liquid.classList.add('is-on');
+        if (instant) requestAnimationFrame(function () { liquid.style.transition = ''; });
+      };
+      var reset = function () { place(home(), false); };
+      pills.forEach(function (e) {
+        e.addEventListener('mouseenter', function () { place(e, false); });
+        e.addEventListener('focus', function () { place(e, false); });
+        e.addEventListener('click', function () { place(e, false); });
+      });
+      $$('.nav-menu .button,.nav-quick .button,[data-nav-toggle]').forEach(function (e) {
+        e.addEventListener('mouseenter', reset); e.addEventListener('focus', reset);
+      });
+      nav.addEventListener('mouseleave', reset);
+      nav.addEventListener('focusout', function (e) {
+        if (!nav.contains(e.relatedTarget)) reset();
+      });
+      var settle = function () { place(home(), true); };
+      window.addEventListener('resize', settle);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(settle);
+      settle();
+    }
+
     /* ---- Desktop mega-menu: hover and keyboard focus, same state. ---- */
     var groups = $$('[data-nav-group]'), timer = null, lastTrigger = null;
     function closePanels() {

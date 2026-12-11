@@ -294,3 +294,67 @@ secret scan clean; zero references to the removed lockup classes in
 src/scripts/docs. No VM screenshots — real-browser QA should confirm the
 stacked lines' legibility at 48px on a phone and the white lockup at
 night. Desktop still untested.
+
+## Top buttons, short homepage, logo watermark — Dec 10, 2026 (user's call)
+
+User loves the look but not the endless single page: buttons at the top on
+the same level as the logo, clean, ~40% liquid glass, premium animation;
+and the large faint eight-point-star background shape replaced with the
+TIC logo shape (not the shiny night stars).
+
+### Header buttons, same row as the logo, site-wide
+- One liquid-glass capsule: sheen, hairline border, inset highlight,
+  soft shadow; Donate solid lime inside it; glass menu circle.
+- Sliding liquid indicator: one glass blob (tic-nav.js) glides between
+  the visible buttons on hover/focus with a slight overshoot, rests on
+  the current section, hidden when no button is current (home/about).
+  It lives on the navbar, not the capsule, so desktop mega-menu panels
+  keep their containing block. CSS active pill is the no-JS fallback;
+  reduced motion kills the slide; press scale .96.
+- Active state is now real (it never was set before): route-derived
+  is-current + aria-current, detail pages light their section, in the
+  capsule, phone capsule and menu sheet.
+- Desktop: Prayer, Programs, Events, Announcements, Volunteer,
+  Free Qur'an (shortened from Order Free Qur'an so 992px stays clean),
+  Donate; mega menus unchanged.
+- Phone (360-443px): logo + Prayer / Programs / Donate capsule + glass
+  menu in one row (Events joins at 680px+). 44px targets, 13.5px
+  semibold labels. Buttons never shrink or wrap; the logo box gives
+  first (flex shrink + object-fit contain), so 360px cannot overflow
+  and 443px keeps the full 48px stacked lockup. Header gutters 10px
+  on mobile only.
+- Bottom sticky bar removed: the sticky top capsule is always there,
+  a second Prayer/Donate bar was clutter covering content.
+
+### Homepage before / after
+Before (9 blocks): hero, prayer table, announcements carousel, welcome
+photo + intent tiles, 3 full program cards, full loan block (4 stats),
+events cards, 3 video cards, bulletin section.
+After (5): sky hero + next prayer (mobile hero no longer forced to
+78svh), today's prayer table + Jumu'ah, Programs this season as 3
+compact real-poster rows + All programs button, compact community-loan
+strip (percent, progress, due, Donate / How the loan works), Explore
+(visit photo strip + Events, Announcements, Khutbahs & videos,
+Volunteer, Free Qur'an, About tiles). Bulletin form now in the footer.
+Estimated mobile main length roughly half or less; nothing removed from
+the site — announcements, events, videos and full loan figures stay on
+their own pages, reachable from top buttons, menu, tiles and footer.
+Programs index not gutted.
+
+### Logo watermark instead of the star lattice
+- The eight-point-star data-URIs are deleted. Hero and footer (the only
+  places it was used; branded artwork already carried the real mark)
+  now repeat the official TIC mark only, no text, 152px tile, flattened
+  to one colour by filter (cream at 7% hero / 5% footer on dark, ink at
+  6% in the day hero), width set and height auto so it is never
+  distorted. Hero watermark is masked down behind the headline.
+- Shiny night stars untouched, exactly as asked.
+
+Verification: rebuild 48+404+20; npm test 20/20; checker 69 HTML, 3,836
+internal refs, zero broken/unversioned/duplicate/missing/unlabelled;
+JS syntax clean; secret scan clean; no sticky bar or lattice references
+in output. No VM screenshots — real-browser QA must confirm: 360px and
+443px header fit and logo legibility, indicator slide and resting
+position, watermark strength (solid silhouette at 5-7% may read
+stronger than the old thin stroke), day hero ink mark, homepage length,
+and desktop capsule/mega-menu (desktop still untested).

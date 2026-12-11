@@ -134,6 +134,16 @@ function programNav(route, slug, desc) {
   return p ? { href: url(route, 'programs/' + p.slug), label: p.name, desc } : null;
 }
 
+/* Active nav state from the route itself: exact page, or the section a
+   detail page belongs to (programs/x lights Programs). */
+const navState = (route, target) => {
+  const r = cleanRoute(route), t = cleanRoute(target);
+  if (r === t) return ' is-current" aria-current="page';
+  return t && r.startsWith(t + '/') ? ' is-current" aria-current="true' : '';
+};
+const navPill = (route, target, label, cls = '') =>
+  `<a class="nav-link${cls}${navState(route, target)}" data-nav-pill href="${url(route, target)}">${label}</a>`;
+
 function header(route) {
   const progSections = [
     ['Every week', [programNav(route, 'youth-night', 'Fridays after Isha, ages 13–18'), programNav(route, 'sisters-circle', 'Second Friday, 6:00 pm'), programNav(route, 'tafsir-halaqa', 'Wednesdays, 7:30 pm'), programNav(route, 'quran-circle', 'Daily after Fajr')]],
@@ -146,34 +156,35 @@ function header(route) {
 <a class="top-bar__prayer" href="${url(route, 'prayer')}"><span class="top-bar__dot" aria-hidden="true"></span><span data-prayer-loading>Loading prayer times…</span><span data-hero-next-name></span> <span data-hero-next-time></span> <span data-hero-countdown></span></a>
 <p class="top-bar__contact">${esc(site.address.street)}, ${esc(site.address.city)} · <a href="${esc(site.phoneHref)}">${esc(site.phoneDisplay)}</a> · <a href="mailto:${esc(site.email)}">${esc(site.email)}</a> · <a href="${url(route, 'search')}">Search</a></p>
 </div></div>
-<nav class="navbar" aria-label="Primary"><div class="navbar-content container">
+<nav class="navbar" aria-label="Primary"><span class="nav-liquid" data-nav-liquid aria-hidden="true"></span><div class="navbar-content container">
 <a class="brand" href="${url(route)}" aria-label="${esc(site.name)} — home"><img class="brand__logo brand__logo--colour" src="${ASSETS.logo}" alt="${esc(site.name)}" width="220" height="48"><img class="brand__logo brand__logo--white" src="${ASSETS.logoWhite}" alt="" aria-hidden="true" width="220" height="48"></a>
 <div class="nav-menu">
-<a class="nav-link" href="${url(route, 'prayer')}">Prayer</a>
-<div class="nav-group" data-nav-group="programs"><a class="nav-link" href="${url(route, 'programs')}">Programs</a>
+${navPill(route, 'prayer', 'Prayer')}
+<div class="nav-group" data-nav-group="programs">${navPill(route, 'programs', 'Programs')}
 <div class="nav-panel"><div class="nav-panel-grid">
 ${progSections.map(([t, items]) => `<section class="nav-panel-section"><p class="nav-panel-title">${esc(t)}</p>${navPanelLinks(route, items)}</section>`).join('\n')}
 </div><div class="nav-panel-footer"><a href="${url(route, 'programs')}">All programs</a> <a href="${url(route, 'events')}">Program calendar</a> <a href="${url(route, 'volunteer')}">Volunteer with a program</a></div></div></div>
-<div class="nav-group" data-nav-group="events"><a class="nav-link" href="${url(route, 'events')}">Events</a>
+<div class="nav-group" data-nav-group="events">${navPill(route, 'events', 'Events')}
 <div class="nav-panel"><div class="nav-panel-grid"><section class="nav-panel-section"><p class="nav-panel-title">By kind</p>
 ${kinds.map((k) => `<a href="${url(route, 'events', '?kind=' + k)}" data-description="${esc(k[0].toUpperCase() + k.slice(1))} events">${esc(k[0].toUpperCase() + k.slice(1))}</a>`).join('')}
 </section></div><div class="nav-panel-footer"><a href="${url(route, 'events')}">All events</a> <a href="${url(route, 'contact')}">Host an event at the centre</a></div></div></div>
-<a class="nav-link" href="${url(route, 'announcements')}">Announcements</a>
-<a class="nav-link" href="${url(route, 'volunteer')}">Volunteer</a>
-<a class="nav-link" href="${url(route, 'order-free-quran')}">Order Free Qur'an</a>
-<a class="button button--donate" href="${url(route, 'donations')}">Donate</a>
+${navPill(route, 'announcements', 'Announcements')}
+${navPill(route, 'volunteer', 'Volunteer')}
+${navPill(route, 'order-free-quran', "Free Qur'an")}
+<a class="button button--donate${navState(route, 'donations')}" href="${url(route, 'donations')}">Donate</a>
 </div>
+<div class="nav-quick" role="group" aria-label="Quick navigation">${navPill(route, 'prayer', 'Prayer')}${navPill(route, 'programs', 'Programs')}${navPill(route, 'events', 'Events', ' nav-quick__events')}<a class="button button--donate${navState(route, 'donations')}" href="${url(route, 'donations')}">Donate</a></div>
 <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-label="Menu"><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span></button>
 </div>
 <div class="nav-mobile" data-nav-mobile hidden>
 <nav class="nav-mobile__links" aria-label="Mobile">
-<a href="${url(route, 'prayer')}">Prayer</a>
-<a href="${url(route, 'programs')}">Programs</a>
-<a href="${url(route, 'events')}">Events</a>
-<a href="${url(route, 'announcements')}">Announcements</a>
-<a href="${url(route, 'order-free-quran')}">Free Qur'an</a>
-<a href="${url(route, 'about')}">About</a>
-<a href="${url(route, 'contact')}">Contact</a>
+<a class="${navState(route, 'prayer').trim()}" href="${url(route, 'prayer')}">Prayer</a>
+<a class="${navState(route, 'programs').trim()}" href="${url(route, 'programs')}">Programs</a>
+<a class="${navState(route, 'events').trim()}" href="${url(route, 'events')}">Events</a>
+<a class="${navState(route, 'announcements').trim()}" href="${url(route, 'announcements')}">Announcements</a>
+<a class="${navState(route, 'order-free-quran').trim()}" href="${url(route, 'order-free-quran')}">Free Qur'an</a>
+<a class="${navState(route, 'about').trim()}" href="${url(route, 'about')}">About</a>
+<a class="${navState(route, 'contact').trim()}" href="${url(route, 'contact')}">Contact</a>
 </nav>
 <details class="nav-mobile__programs"><summary>Program groups</summary>
 <div class="nav-mobile__sub">${['Classes','Weekly','Services'].map((g)=>`<a href="${url(route,'programs','?group='+slugify(g))}">${g}</a>`).join('')}<a href="${url(route,'khutbahs')}">Khutbahs and videos</a><a href="${url(route,'search')}">Search</a></div></details>
@@ -219,7 +230,9 @@ ${bulletinForm('footer-bulletin-email', 'Email address')}</div>` : `<div><p clas
 </div></footer>`;
 }
 
-function layout(route, { title, description, body, bare = false, notFound = false, bodyClass = '', bulletin = true, sticky = true }) {
+/* No bottom sticky bar any more: the sticky top capsule (Prayer /
+   Programs / Donate + menu) is always there, so a second bar was clutter. */
+function layout(route, { title, description, body, bare = false, notFound = false, bodyClass = '', bulletin = true, sticky = false }) {
   const canonical = LAUNCH ? SITE_URL + '/' + (cleanRoute(route) ? cleanRoute(route) + '/' : '') : '';
   const org = { '@context': 'https://schema.org', '@type': 'Organization', name: site.name, description: site.description,
     email: site.email, telephone: site.phoneDisplay,
@@ -363,6 +376,29 @@ ${values.map((v) => `<button type="button" class="filter-chip" data-filter-value
 </div>`;
 }
 
+
+/* Home front door: compact rows and tiles, not full card stacks. The full
+   content lives on its own page, one tap away in the top buttons. */
+const arrow = '<svg class="home-arrow" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 5l7 7-7 7"/></svg>';
+const homeProgram = (route, p) => `<a class="home-program" href="${url(route, 'programs/' + p.slug)}">
+${programMedia(p, 'home-program__media', { eager: true })}
+<span class="home-program__text">${has(p.days) ? `<span class="home-program__day">${esc(pub(p.days))}</span>` : ''}
+<strong>${esc(p.name)}</strong>${has(p.details) ? `<span class="home-program__meta">${esc(pub(p.details))}</span>` : ''}</span>${arrow}</a>`;
+const exploreTile = (route, target, label, sub) => `<a class="explore-tile" href="${url(route, target)}">
+<span><strong>${esc(label)}</strong><span>${esc(sub)}</span></span>${arrow}</a>`;
+function loanStrip(route) {
+  const L = site.loan || {};
+  const lent = Number(L.lent) || 0, repaid = Number(L.repaid) || 0, due = Number(L.due) || 0;
+  const pct = lent ? (repaid / lent * 100).toFixed(1) : '0.0';
+  return `<div class="loan-strip"><div data-loan-src="1" data-lent="${lent}" data-repaid="${repaid}" data-due="${due}" data-due-label="${esc(L.dueLabel || '')}" data-due-month="${esc(L.dueMonth || '')}" data-asof="${esc(L.asOf || '')}" hidden></div>
+<div class="loan-strip__text"><p class="eyebrow">The community loan</p>
+<h2>400 families. No bank, no interest.</h2>
+<p><span data-loan="repaid-long">${moneyLong(repaid)}</span> of <span data-loan="lent-long">${moneyLong(lent)}</span> repaid · <span data-loan="due">${moneyLong(due)}</span> due <span data-loan="due-month">${esc(L.dueMonth || '')}</span></p></div>
+<p class="loan-strip__pct"><span data-loan="percent">${pct}%</span><span>repaid</span></p>
+<div class="progress"><div class="progress__bar" id="repaid-progress" data-loan-bar style="width:${pct}%"></div></div>
+<p class="cluster loan-strip__actions"><a class="button button--donate" href="${url(route, 'donations')}">Donate</a> <a class="button button--glass" href="${url(route, 'community-loan')}">How the loan works</a></p></div>`;
+}
+
 /* ---------------- loan ---------------- */
 function loanBlock(route, full = false) {
   const L = site.loan || {};
@@ -434,37 +470,19 @@ ${heading('Prayer', "Today's prayer times")}${prayerTable()}
 <div class="jumuah-band"><strong>Jumu'ah, every Friday</strong>${(site.jumuah||[]).map((j)=>`<span>${esc(j.name)}: khutbah ${esc(j.khutbah)} · iqamah ${esc(j.iqamah)}</span>`).join('')}</div>
 <p class="card__cta"><a class="button button--card" href="${url(r, 'prayer')}">Full prayer timetable</a></p>
 </div></div></section>
-${homeAnn.length ? `<section class="announcement-strip" aria-label="Current announcements"><div class="container">
-<p class="eyebrow">Announcements</p>
-<div class="announcement-carousel" data-carousel>
-${homeAnn.map((a,i) => `<article class="announcement-slide" data-carousel-slide ${i?'hidden':''}>
-<p><span class="ann-pill${/urgent/i.test(a.category||'')?' ann-pill--urgent':''}">${esc(a.homepageTag||a.category||'Announcement')}</span></p>
-<h2>${esc(a.name)}</h2><p>${esc(pub(a.excerpt))}</p>
-<p class="card__cta"><a class="button button--card" href="${url(r, a.ctaPath||('announcements/'+a.slug))}">${esc(a.ctaLabel||'Read more')}</a></p></article>`).join('')}
-${homeAnn.length>1?`<div class="carousel-controls"><button class="carousel-btn" type="button" data-carousel-prev aria-label="Previous announcement"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 5l-7 7 7 7"/></svg></button><span class="carousel-counter" data-carousel-counter>1 / ${homeAnn.length}</span><button class="carousel-btn" type="button" data-carousel-next aria-label="Next announcement"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 5l7 7-7 7"/></svg></button></div>`:''}
-</div><p><a class="text-link" href="${url(r, 'announcements')}">All announcements</a></p></div></section>` : ''}
-${section(`<div class="welcome-grid">
-${photoFrame(ASSETS.masjid, '817 Yonge Street, bought outright in 2019', '817 Yonge St · Yonge & Bloor')}
-<div class="stack">${heading('Welcome', 'Come and pray with us', 'A permanent masjid in the heart of downtown Toronto — five daily prayers, classes for every age, and open doors for the neighbourhood.')}
-<div class="intent-tiles">
-<a class="intent-tile" href="${url(r,'prayer')}">${ICONS.prayer}<strong>Pray</strong><span>Times &amp; Jumu'ah</span></a>
-<a class="intent-tile" href="${url(r,'contact')}">${ICONS.visit}<strong>Visit</strong><span>817 Yonge St</span></a>
-<a class="intent-tile" href="${url(r,'programs')}">${ICONS.learn}<strong>Learn</strong><span>Classes &amp; circles</span></a>
-<a class="intent-tile" href="${url(r,'donations')}">${ICONS.give}<strong>Give</strong><span>Keep doors open</span></a>
-</div>
-<p class="muted">Office: ${esc(site.officeHours)} · <a href="${esc(site.phoneHref)}">${esc(site.phoneDisplay)}</a></p>
-</div></div>`)}
-${section(`${heading('Programs', 'Programs this season')}<div class="card-grid card-grid--3">${featured.map((p) => programCard(r, p, { eager: true })).join('')}</div><p><a class="text-link" href="${url(r, 'programs')}">All programs</a></p>`)}
-${section(`${heading('The community loan', `400 families lent ${moneyLong(Number(site.loan?.lent) || 0)} so this masjid would never carry interest`, 'No bank, no interest, no fixed return. Every dollar repaid goes back to a neighbour who trusted the community with it.')}${loanBlock(r)}`, 'section--deep')}
-${section(`${heading('Events', upcoming.length ? 'Coming up' : 'Recent events')}
-${upcoming.length ? `<div class="card-grid card-grid--3">${upcoming.slice(0, 3).map((e) => eventCard(r, e)).join('')}</div>`
-  : `<p class="muted">No upcoming events are listed right now. These are the most recent past events.</p><div class="card-grid card-grid--3">${past.slice(0, 3).map((e) => eventCard(r, e)).join('')}</div>`}
-<p><a class="text-link" href="${url(r, 'events')}">All events</a></p>`)}
-${videos.length ? section(`${heading('Watch', 'Videos from the centre', "Talks and recitations from the centre's YouTube channel.")}
-<div class="card-grid card-grid--3">${videos.slice(0, 3).map((v) => videoCard(r, v)).join('')}</div>
-<p><a class="text-link" href="${url(r, 'khutbahs')}">Khutbahs and videos</a></p>`, 'section--cream') : ''}
-${section(`<div class="container--narrow">${heading('Stay in touch', 'The weekly bulletin', 'Prayer changes, programs and announcements. One email, Thursday evening.')}${bulletinForm('home-bulletin-email', 'Your best email')}</div>`)}`,
-    { type: 'Home', bulletin: false });
+${section(`${heading('Programs', 'Programs this season')}<div class="home-programs">${featured.map((p) => homeProgram(r, p)).join('')}</div><p class="home-more"><a class="button button--card" href="${url(r, 'programs')}">All programs</a></p>`, 'section--home')}
+<section class="section section--deep section--loan-strip"><div class="container">${loanStrip(r)}</div></section>
+${section(`${heading('Explore', 'Everything else, one tap away')}
+<a class="home-visit" href="${url(r, 'contact')}"><img src="${ASSETS.masjid}" alt="817 Yonge Street, bought outright in 2019" width="1200" height="900" loading="lazy"><span class="photo-caption">Visit · 817 Yonge St, Yonge &amp; Bloor</span></a>
+<div class="explore-tiles">
+${exploreTile(r, 'events', 'Events', upcoming.length ? 'Coming up at the centre' : 'Recent events and open houses')}
+${exploreTile(r, 'announcements', 'Announcements', homeAnn[0] ? homeAnn[0].name : 'News from the centre')}
+${exploreTile(r, 'khutbahs', 'Khutbahs & videos', 'Talks and recitations')}
+${exploreTile(r, 'volunteer', 'Volunteer', 'Show up for the masjid')}
+${exploreTile(r, 'order-free-quran', "Free Qur'an", 'Order a copy, no cost')}
+${exploreTile(r, 'about', 'About', 'The centre and its story')}
+</div>`, 'section--home')}`,
+    { type: 'Home' });
 }
 
 /* ---- Programs ---- */
