@@ -225,3 +225,17 @@ test('masjid blue/green sun and moon, red only a tiny divider dot', () => {
   assert.match(css, /\.nav-donate,\.button--donate\{\s*background:linear-gradient\(135deg,#00707a,#1f5c35\)/);
   assert.match(build, /class="hero-divider" aria-hidden="true"/);
 });
+
+test('exact original green lattice, green footer, no pattern variants', () => {
+  const svg = readFileSync(new URL('../src/assets/images/pattern-lattice-original.svg', import.meta.url), 'utf8');
+  // Decoded unchanged from the centre stylesheet's .pattern-lattice.
+  assert.match(svg, /width='96' height='96'/);
+  assert.match(svg, /M 1503\.88,451\.762 1371\.56,584\.059/);
+  assert.match(svg, /transform='matrix\(0\.1062241,0,0,-0\.1062241,-63\.7344,96\.0053\)'/);
+  assert.match(svg, /stroke='#9CC98A' stroke-width='7'/);
+  assert.match(css, /--tic-pattern:url\("\.\.\/images\/pattern-lattice-original\.svg"\)/);
+  assert.match(css, /\.hero-sky__lattice\{[^}]*background-size:96px 96px;[^}]*opacity:\.24;/);
+  assert.match(css, /\.footer::before\{[^}]*background-size:96px 96px;[^}]*opacity:\.48\}/);
+  assert.match(css, /linear-gradient\(160deg,#07545e 0%,#0d4f3c 52%,#14532d 100%\)/);
+  assert.doesNotMatch(css, /--tic-mark/);
+});

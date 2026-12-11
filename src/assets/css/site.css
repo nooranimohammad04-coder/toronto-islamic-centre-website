@@ -1,9 +1,9 @@
 /* Toronto Islamic Centre — visual redesign, Dec 10 2026.
    Original identity first: deep green, cream, lime, real logo and posters,
-   faint TIC mark watermark, dense first screen. Liquid glass at ~40%: chrome,
+   exact original green lattice, dense first screen. Liquid glass at ~40%: chrome,
    overlays and cards on colour/imagery are glass; reading surfaces, prayer
    tables and forms stay solid. Asset URLs relative to this file (GitHub Pages subpath safe);
-   the only image is the official TIC mark below. */
+   the only image is the centre's original lattice below. */
 
 :root{
   --brand:#5cab3b; --brand-hover:#4e9430; /* benchmark #4a8f2e is 4.498:1 with ink */ --deep:#1f4429; --mid:#2f6b3f;
@@ -28,10 +28,11 @@
   --glass-sheen:linear-gradient(135deg, rgba(255,255,255,.28), rgba(255,255,255,0) 42%);
   --glass-sheen-dark:linear-gradient(135deg, rgba(255,255,255,.14), rgba(255,255,255,0) 42%);
   --scrim:rgba(15,42,25,.45);
-  /* Official TIC mark only (no text), as a faint watermark: the PNG is
-     flattened to one colour by filter where it is used, never recoloured
-     artwork, never distorted (width set, height auto). */
-  --tic-mark:url("../images/tic-mark.png");
+  /* The centre's exact original .pattern-lattice SVG, decoded unchanged
+     from its stylesheet: 96x96 tile, original path/transform, stroke
+     #9CC98A at width 7. Never redraw, recolour or filter this geometry;
+     layers below change opacity only. */
+  --tic-pattern:url("../images/pattern-lattice-original.svg");
   --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
   --serif:"Newsreader",Georgia,"Times New Roman",serif;
   --arabic:"Noto Naskh Arabic",serif; --quran:"Amiri Quran","Noto Naskh Arabic",serif;
@@ -423,18 +424,14 @@ ul.fact-list{list-style:none;padding:0}
 .hero-sky__gradient--a{z-index:0;
   background:linear-gradient(180deg,#12331f 0%,var(--deep) 52%,#173a23 100%)}
 .hero-sky__gradient--b{z-index:0;opacity:0}
-/* TIC mark watermark (user's call: logo shape, not the star lattice;
-   the shiny night stars are the separate layer below). ONE crisp mark
-   in the empty top-right of the hero, whole and unmasked. The only
-   mark asset is a soft-edged PNG (no local or vector mark exists; the
-   SVG lockups carry the full wordmark), and live QA still saw a mushy
-   halo at 200px, so it is capped at 128 CSS px: downscaled, its alpha
-   fringe collapses under a pixel instead of smearing. No blur, mask,
-   drop-shadow or halo filter — brightness/invert only flatten colour. */
-.hero-sky__lattice{z-index:1;background-image:var(--tic-mark);
-  background-size:clamp(96px,12vw,128px) auto;background-repeat:no-repeat;
-  background-position:right 22px top 24px;
-  filter:brightness(0) invert(1);opacity:.15}
+/* Exact green lattice, quiet in the sky and faded behind the words so
+   the sun, moon, stars and headline stay first. No logo watermark on
+   top of it: one background language, no clutter. */
+.hero-sky__lattice{z-index:1;background-image:var(--tic-pattern);
+  background-size:96px 96px;background-repeat:repeat;background-position:0 0;
+  opacity:.24;
+  -webkit-mask-image:radial-gradient(ellipse 78% 68% at 50% 38%,rgba(0,0,0,.16) 0 42%,#000 82%);
+  mask-image:radial-gradient(ellipse 78% 68% at 50% 38%,rgba(0,0,0,.16) 0 42%,#000 82%)}
 /* Stars fade to almost nothing behind the Basmala/headline/lead, so no
    star speckles a letterform; full starfield at the edges and corners. */
 .hero-sky__stars{z-index:1;opacity:0;transition:opacity 2000ms var(--ease-out);
@@ -994,14 +991,13 @@ html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .search-results_
 html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .search-results__list p{
   color:var(--t-muted)}
 
-/* ---------- Footer: green-900, TIC mark watermark, white logo ---------- */
+/* ---------- Footer: blue-teal into masjid green, exact lattice ---------- */
 .footer{position:relative;isolation:isolate;overflow:hidden;
   background-color:var(--green-900);color:var(--cream-100);padding:60px 0 30px}
 .footer::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
-  background-image:var(--tic-mark);
-  background-size:clamp(104px,12vw,128px) auto;background-repeat:no-repeat;
-  background-position:right 22px top 26px;
-  filter:brightness(0) invert(1);opacity:.12}
+  background-image:var(--tic-pattern);
+  background-size:96px 96px;background-repeat:repeat;background-position:0 0;
+  opacity:.48}
 .footer>.container{position:relative;z-index:1}
 .footer__grid{display:grid;
   grid-template-columns:minmax(0,1.6fr) repeat(3,minmax(140px,.7fr));gap:40px}
@@ -1952,7 +1948,7 @@ html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) input[type="radi
 html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) input[type="checkbox"]:checked::before{
   transform:scale(1)}
 
-/* Dark footer + display: deepest ground, dense stars, mark watermark kept */
+/* Dark footer + display: theme grounds; approved footer identity is final below */
 html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .footer{
   background-color:var(--t-deep);color:var(--t-text);
   background-image:var(--stars-dense),
@@ -2088,8 +2084,7 @@ html[data-theme=day] .breadcrumbs [aria-current="page"]{color:var(--ink)}
 html[data-theme=day] .hero-sky{background:#aedfec;color:var(--ink)}
 html[data-theme=day] .hero-sky__gradient--a{
   background:linear-gradient(180deg,#aedfec 0%,#d8f0ea 52%,#f8ecd0 100%)}
-html[data-theme=day] .hero-sky__lattice{filter:brightness(0);opacity:.06;
-  background-size:88px auto;background-position:right 8px top 8px} /* clear of the Basmala */
+html[data-theme=day] .hero-sky__lattice{opacity:.42} /* pale green needs more on daylight; mask keeps words clear */
 html[data-theme=day] .hero-sky__stars{opacity:0}
 html[data-theme=day] .hero-sky__sun{
   box-shadow:0 0 22px 7px rgba(247,220,143,.62),0 0 70px 24px rgba(247,220,143,.30)}
@@ -2518,6 +2513,29 @@ html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .contact-strip__
 @media (max-width:479px){
   .navbar.is-compact .nav-more__button{padding-inline:clamp(3px,1.2vw,6px)}
 }
+}
+
+/* ---------- Approved Dec 11: exact original green pattern ----------
+   The green preview the user chose. One unchanged #9CC98A tile at its
+   original 96px size everywhere: clear in the footer, quiet in heroes
+   and dark identity blocks. No teal/blue pattern variants, no extra
+   logo watermark. Footer stops stay AA for cream and #9cc98a text
+   (weakest: #9cc98a on #07545e is 4.57:1). */
+@media screen{
+.footer,html[data-theme=day] .footer,
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .footer{
+  background-color:#0d4f3c;
+  background-image:linear-gradient(160deg,#07545e 0%,#0d4f3c 52%,#14532d 100%);
+  background-size:auto;background-position:0 0}
+.page-hero,.section--deep,.section--green,.announcement-strip{
+  position:relative;isolation:isolate}
+.page-hero::before,.section--deep::before,.section--green::before,
+.announcement-strip::before{content:"";position:absolute;inset:0;z-index:-1;
+  pointer-events:none;background-image:var(--tic-pattern);
+  background-size:96px 96px;background-repeat:repeat;background-position:0 0;
+  opacity:.15}
+.page-hero::before{opacity:.17}
+html[data-theme=day] .page-hero::before{opacity:.32}
 }
 
 @media print{
