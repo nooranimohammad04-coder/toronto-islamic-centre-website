@@ -2464,7 +2464,7 @@ html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .prayer-card{
    below, and it scrolls away while the glass menu stays sticky. In
    flow, so the hero and its menu overlap need no new offsets. */
 @media screen{
-.contact-strip{background:#aedfec;color:var(--ink);font-size:.8125rem}
+.contact-strip{display:block;visibility:visible;background:#aedfec;color:var(--ink);font-size:.8125rem}
 .contact-strip__inner{min-height:40px;display:flex;align-items:center;
   justify-content:space-between;gap:8px 24px;padding:4px 2px}
 .contact-strip__right{display:flex;align-items:center;gap:8px 20px}
@@ -2500,6 +2500,23 @@ html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .contact-strip__
   .contact-strip__inner{width:calc(100% - 16px);min-height:42px;padding:4px 6px}
   .contact-strip__right{flex:1;justify-content:space-between;gap:12px}
   .contact-strip__contact{min-height:34px;padding-inline:16px}
+  /* Explicit, so no older utility-strip breakpoint can ever hide these */
+  .contact-strip,.contact-strip__inner,.contact-strip__right{display:flex}
+  .contact-strip{flex-direction:column}
+  .contact-strip__phone,.contact-strip__contact{display:inline-flex;flex:none}
+}
+/* More sits exactly level with the links: one height in every state
+   (compact-on-scroll was 36px for More against 38px links). */
+.nav-more{display:flex;align-items:center}
+.nav-quick .nav-link,.nav-more__button{min-height:44px}
+@media (max-width:767px){
+  .nav-quick .nav-link,.nav-more__button{min-height:42px}
+  .navbar.is-compact .nav-quick .nav-link,
+  .navbar.is-compact .nav-more__button{min-height:38px}
+  .navbar.is-compact .nav-more__button{padding:5px 8px}
+}
+@media (max-width:479px){
+  .navbar.is-compact .nav-more__button{padding-inline:clamp(3px,1.2vw,6px)}
 }
 }
 

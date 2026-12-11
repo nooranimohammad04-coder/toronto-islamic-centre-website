@@ -228,7 +228,7 @@ function header(route) {
 <div class="contact-strip"><div class="contact-strip__inner container">
 <a class="contact-strip__item contact-strip__address" href="${esc(DIRECTIONS_URL)}" rel="noopener">${ICONS.visit}<span>${esc(site.address.full)}</span></a>
 <div class="contact-strip__right">
-<a class="contact-strip__item" href="${esc(site.phoneHref)}">${ICONS.phone}<span>${esc(site.phoneDisplay)}</span></a>
+<a class="contact-strip__item contact-strip__phone" href="${esc(site.phoneHref)}">${ICONS.phone}<span>${esc(site.phoneDisplay)}</span></a>
 <a class="contact-strip__item contact-strip__email" href="mailto:${esc(site.email)}">${ICONS.mail}<span>${esc(site.email)}</span></a>
 <a class="contact-strip__contact" href="${url(route, 'contact')}">Contact</a>
 </div></div></div>

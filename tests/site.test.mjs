@@ -72,8 +72,18 @@ test('slim contact strip above the menu, not a dark band', () => {
   assert.match(build, /contact-strip__email" href="mailto:\$\{esc\(site\.email\)\}"/);
   assert.match(build, /contact-strip__contact" href="\$\{url\(route, 'contact'\)\}">Contact</);
   // Sky-matched day/night, gradient Contact, phone = phone + Contact.
-  assert.match(css, /\.contact-strip\{background:#aedfec/);
+  assert.match(css, /\.contact-strip\{[^}]*background:#aedfec/);
   assert.match(css, /html\[data-theme=night\] \.contact-strip\{background:#04101d\}/);
   assert.match(css, /\.contact-strip__contact\{[^}]*linear-gradient\(135deg,#00707a,#1f5c35\)/);
   assert.match(css, /@media \(max-width:767px\)\{\s*\.contact-strip__address\{display:none\}/);
+});
+
+test('contact strip visible at phone width and More level with links', () => {
+  const build = readFileSync(new URL('../scripts/build.mjs', import.meta.url), 'utf8');
+  assert.match(build, /contact-strip__phone/);
+  assert.match(css, /\.contact-strip\{display:block;visibility:visible/);
+  assert.match(css, /\.contact-strip__phone,\.contact-strip__contact\{display:inline-flex;flex:none\}/);
+  assert.doesNotMatch(css, /\.contact-strip__phone\{display:none/);
+  assert.match(css, /\.nav-quick \.nav-link,\.nav-more__button\{min-height:44px\}/);
+  assert.match(css, /\.navbar\.is-compact \.nav-quick \.nav-link,\s*\.navbar\.is-compact \.nav-more__button\{min-height:38px\}/);
 });
