@@ -32,8 +32,15 @@
   --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
   --serif:"Newsreader",Georgia,"Times New Roman",serif;
   --arabic:"Noto Naskh Arabic",serif; --quran:"Amiri Quran","Noto Naskh Arabic",serif;
-  --radius-control:10px; --radius-card:12px; --radius-media:18px;
-  --radius-glass:18px; --radius-pill:9999px;
+  /* S25 Ultra edges (user's call, site-wide): mostly squared, small
+     tight precise corners, no pill rectangles anywhere. Chips 8,
+     inputs/small controls 10, buttons 12, nav capsule 15 with a 12
+     inner (15 minus its 3px padding: concentric), cards/media 14,
+     large glass panels 16. True circles stay circles: sun/moon,
+     stars, dots, radios, round icon/play/step/social buttons. */
+  --radius-chip:8px; --radius-control:10px; --radius-button:12px;
+  --radius-nav:15px; --radius-nav-inner:12px;
+  --radius-card:14px; --radius-media:14px; --radius-glass:16px;
   --shadow-card:0 2px 10px rgba(15,42,25,.07),0 10px 28px rgba(15,42,25,.06);
   --ease-out:cubic-bezier(.2,0,0,1); --ease-enter:cubic-bezier(.16,1,.3,1);
   --ease-press:cubic-bezier(.4,0,1,1);
@@ -64,14 +71,14 @@ strong,b{font-weight:600}
 a{color:var(--mid);text-underline-offset:3px;overflow-wrap:break-word;
   transition:color 150ms var(--ease-out)}
 a:hover{color:var(--deep)}
-:focus-visible{outline:2px solid var(--mid);outline-offset:2px;border-radius:6px}
+:focus-visible{outline:2px solid var(--mid);outline-offset:2px} /* outline follows each element's own radius */
 .section--green :focus-visible,.section--deep :focus-visible,.footer :focus-visible,
 .top-bar :focus-visible,.display-page :focus-visible,.hero-sky :focus-visible,
 .page-hero :focus-visible,.announcement-strip :focus-visible{outline-color:var(--cream-100)}
 .visually-hidden{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;
   overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}
 .skip-link{position:fixed;z-index:300;top:12px;left:12px;padding:12px 18px;
-  border-radius:var(--radius-pill);background:var(--green-900);color:var(--cream-100);
+  border-radius:var(--radius-button);background:var(--green-900);color:var(--cream-100);
   font-weight:600;text-decoration:none;transform:translateY(-220%);
   transition:transform 150ms var(--ease-out)}
 .skip-link:focus{transform:none;color:var(--cream-100)}
@@ -100,7 +107,7 @@ a:hover{color:var(--deep)}
 .quote footer,.quote cite{display:block;margin-top:10px;
   font:400 .9375rem/1.5 var(--sans);color:var(--muted);font-style:normal}
 .tag{display:inline-flex;align-items:center;min-height:28px;padding:4px 12px;
-  border-radius:var(--radius-pill);background:var(--green-50);color:var(--deep);
+  border-radius:var(--radius-chip);background:var(--green-50);color:var(--deep);
   font-size:.8125rem;font-weight:600}
 
 /* ---------- Layout ---------- */
@@ -142,10 +149,10 @@ ul.fact-list{list-style:none;padding:0}
 .photo-slot{min-height:260px;border:1px solid var(--ink-10);border-radius:var(--radius-media);
   background:linear-gradient(160deg,var(--green-50),var(--cream-100) 62%,var(--cream-200))}
 
-/* ---------- Buttons: lime pills, colour hover, physical press ---------- */
+/* ---------- Buttons: tight S25 edges, colour hover, physical press ---------- */
 .button{position:relative;display:inline-flex;align-items:center;justify-content:center;
   gap:8px;min-height:48px;padding:12px 26px;border:1px solid transparent;
-  border-radius:var(--radius-pill);background:transparent;color:var(--ink);
+  border-radius:var(--radius-button);background:transparent;color:var(--ink);
   font-size:.9375rem;font-weight:600;line-height:1.2;text-align:center;
   text-decoration:none!important;
   transition:transform 180ms var(--ease-out),background-color 150ms var(--ease-out),
@@ -173,7 +180,7 @@ ul.fact-list{list-style:none;padding:0}
 .section--green .button--ghost:hover,.section--deep .button--ghost:hover,
 .footer .button--ghost:hover,.hero-sky .button--ghost:hover,
 .page-hero .button--ghost:hover{background:var(--white-20);color:var(--cream-100)}
-/* Glass pill — for use on dark green / imagery only */
+/* Glass button — for use on dark green / imagery only */
 .button--glass{background-color:var(--glass-dark);background-image:var(--glass-sheen-dark);
   -webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
   border-color:var(--glass-border-d);color:var(--cream-100);
@@ -195,7 +202,7 @@ ul.fact-list{list-style:none;padding:0}
 .section--green .text-link,.section--deep .text-link,.hero-sky .text-link{color:var(--green-300)}
 .icon-button{display:inline-flex;align-items:center;justify-content:center;width:44px;
   height:44px;padding:0;flex:none;border:1px solid var(--ink-20);
-  border-radius:var(--radius-pill);background:transparent;
+  border-radius:50%;background:transparent;
   transition:transform 180ms var(--ease-out),background-color 150ms var(--ease-out)}
 .icon-button:hover{background:var(--ink-10)}
 .icon-button svg{width:20px;height:20px}
@@ -259,11 +266,11 @@ ul.fact-list{list-style:none;padding:0}
   inset 0 -1px 0 rgba(31,68,41,.16),inset 1px 0 0 rgba(255,255,255,.70),
   inset -1px 0 0 rgba(31,68,41,.06)}
 .nav-quick{position:relative;display:flex;align-items:center;gap:1px;margin-left:auto;
-  min-width:0;padding:3px;border-radius:var(--radius-pill)}
+  min-width:0;padding:3px;border-radius:var(--radius-nav)}
 .nav-quick>*{flex:none}
 .nav-quick :focus-visible{outline-offset:-2px}
 .nav-liquid{position:absolute;left:0;top:0;z-index:1;width:0;height:44px;
-  border-radius:var(--radius-pill);pointer-events:none;opacity:0;
+  border-radius:var(--radius-nav-inner);pointer-events:none;opacity:0;
   background-color:var(--deep);
   background-image:linear-gradient(140deg,rgba(255,255,255,.24),rgba(255,255,255,.04) 46%,rgba(0,0,0,.10)),
   linear-gradient(180deg,#326a42,#1f4429);
@@ -276,7 +283,7 @@ ul.fact-list{list-style:none;padding:0}
 .nav-link{position:relative;z-index:2;
   display:inline-flex;align-items:center;justify-content:center;
   min-height:44px;padding:10px 13px;color:var(--ink);font-size:.9375rem;font-weight:500;
-  text-decoration:none;white-space:nowrap;border-radius:var(--radius-pill);
+  text-decoration:none;white-space:nowrap;border-radius:var(--radius-nav-inner);
   transition:color 220ms var(--ease-out),transform 180ms var(--ease-out)}
 .nav-link:hover{color:var(--deep)}
 .navbar:not(.has-liquid) .nav-link:hover{background:rgba(228,240,220,.85)}
@@ -323,7 +330,7 @@ ul.fact-list{list-style:none;padding:0}
    first, the rest below). Glass panel, springy open, chevron turns. */
 .nav-more{position:relative;flex:none}
 .nav-more__button{display:inline-flex;align-items:center;justify-content:center;gap:7px;
-  min-height:46px;padding:10px 17px;border-radius:var(--radius-pill);
+  min-height:46px;padding:10px 17px;border-radius:var(--radius-nav);
   color:var(--ink);font-size:.9375rem;font-weight:600;white-space:nowrap;
   transition:transform 180ms var(--ease-out),color 150ms var(--ease-out)}
 .nav-more__button:hover{color:var(--deep)}
@@ -339,23 +346,26 @@ ul.fact-list{list-style:none;padding:0}
   transform:rotate(45deg);transition:transform 260ms cubic-bezier(.22,1.18,.36,1)}
 .nav-more__button[aria-expanded="true"] .nav-more__chevron{
   transform:rotate(225deg) translate(-2px,-2px)}
-/* A menu you read, not a window: near-opaque frosted surface (94%+)
-   with a strong blur, so headlines never bleed through the links. */
-.nav-more__panel{background-color:rgba(253,249,239,.95);
+/* A menu you read, not a window: 100% opaque solid, glass sheen over
+   it. 95% failed in real QA: the navbar's own backdrop-filter makes
+   it a backdrop root, so this panel's blur can never sample the hero
+   behind it and the last 5% ghosted the headline through unblurred.
+   Extra specificity so .nav-panel glass fallbacks cannot re-alpha it. */
+.navbar .nav-more .nav-more__panel{background-color:#fdf9ef;
   background-image:linear-gradient(160deg,rgba(255,255,255,.72),rgba(255,255,255,.12) 42%,rgba(228,240,220,.34));
   -webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);
   border-color:rgba(255,255,255,.96);
   box-shadow:0 0 0 1px rgba(31,68,41,.10),0 22px 54px rgba(15,42,25,.30),
   inset 0 1px 0 rgba(255,255,255,1),inset 0 -1px 0 rgba(31,68,41,.08);
   left:auto;right:0;top:calc(100% + 10px);
-  width:min(252px,calc(100vw - 16px));padding:7px;border-radius:20px;
+  width:min(252px,calc(100vw - 16px));padding:7px;border-radius:var(--radius-glass);
   transform-origin:top right;opacity:0;transform:translateY(-6px) scale(.97);
   transition:opacity 180ms var(--ease-out),
   transform 320ms cubic-bezier(.22,1.18,.36,1)}
 .nav-more__panel.is-open{opacity:1;transform:none}
 .nav-more__main,.nav-more__rest{display:flex;flex-direction:column}
 .nav-more__panel .nav-more__link{display:flex;align-items:center;
-  padding:6px 12px;border-radius:13px;text-decoration:none;
+  padding:6px 12px;border-radius:9px;text-decoration:none; /* 16 - 7 padding */
   transition:background-color 150ms var(--ease-out),color 150ms var(--ease-out)}
 .nav-more__main .nav-more__link{min-height:44px;font-size:1rem;font-weight:600;
   letter-spacing:-.01em}
@@ -381,12 +391,14 @@ ul.fact-list{list-style:none;padding:0}
 .hero-sky__gradient--b{z-index:0;opacity:0}
 /* TIC mark watermark (user's call: logo shape, not the star lattice;
    the shiny night stars are the separate layer below). ONE crisp mark
-   in the empty top-right of the hero, whole and unmasked — a mask and
-   an edge crop turned it into a muddy smudge. Quiet, below content. */
+   in the empty top-right of the hero, whole and unmasked. Sized at
+   most 200 CSS px (400 at 2x, inside the 512px mark the spec lists;
+   300 CSS px upscaled past it on retina) and a touch stronger, so
+   the edges read sharp instead of feathered. Quiet, below content. */
 .hero-sky__lattice{z-index:1;background-image:var(--tic-mark);
-  background-size:clamp(140px,22vw,300px) auto;background-repeat:no-repeat;
+  background-size:clamp(120px,18vw,200px) auto;background-repeat:no-repeat;
   background-position:right 22px top 24px;
-  filter:brightness(0) invert(1);opacity:.13}
+  filter:brightness(0) invert(1);opacity:.17}
 /* Stars fade to almost nothing behind the Basmala/headline/lead, so no
    star speckles a letterform; full starfield at the edges and corners. */
 .hero-sky__stars{z-index:1;opacity:0;transition:opacity 2000ms var(--ease-out);
@@ -413,7 +425,7 @@ ul.fact-list{list-style:none;padding:0}
   padding:18px 24px 16px;text-align:center;color:var(--cream-100);
   background-color:var(--glass-dark);background-image:var(--glass-sheen-dark);
   -webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
-  border:1px solid var(--glass-border-d);border-radius:24px;box-shadow:var(--glass-shadow)}
+  border:1px solid var(--glass-border-d);border-radius:var(--radius-glass);box-shadow:var(--glass-shadow)}
 .hero-prayer__main{display:flex;flex-wrap:wrap;align-items:baseline;
   justify-content:center;gap:4px 14px}
 .hero-prayer__main p{margin-top:0}
@@ -514,12 +526,12 @@ ul.fact-list{list-style:none;padding:0}
 .announcement-slide p{color:var(--cream-muted)}
 .announcement-slide .muted{color:var(--cream-muted)}
 .ann-pill{display:inline-flex;align-items:center;min-height:28px;padding:4px 13px;
-  border-radius:var(--radius-pill);background:var(--brand);color:var(--ink);
+  border-radius:var(--radius-chip);background:var(--brand);color:var(--ink);
   font-size:.8125rem;font-weight:600;letter-spacing:.02em}
 .ann-pill--urgent{background:var(--red);color:#fff}
 .carousel-controls{display:flex;align-items:center;gap:12px;margin-top:16px}
 .carousel-btn{display:inline-flex;align-items:center;justify-content:center;
-  width:44px;height:44px;padding:0;flex:none;border-radius:var(--radius-pill);
+  width:44px;height:44px;padding:0;flex:none;border-radius:50%;
   background-color:var(--glass-dark);background-image:var(--glass-sheen-dark);
   -webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
   border:1px solid var(--glass-border-d);color:var(--cream-100);
@@ -536,7 +548,7 @@ ul.fact-list{list-style:none;padding:0}
   border:1px solid var(--ink-10);box-shadow:var(--shadow-card);background:var(--cream-200)}
 .photo-frame img{width:100%;height:100%;aspect-ratio:4/3;object-fit:cover}
 .photo-caption{position:absolute;left:14px;bottom:14px;max-width:calc(100% - 28px);
-  padding:8px 16px;border-radius:var(--radius-pill);color:var(--cream-100);
+  padding:8px 16px;border-radius:var(--radius-control);color:var(--cream-100);
   font-size:.875rem;font-weight:500;
   background-color:var(--glass-dark);background-image:var(--glass-sheen-dark);
   -webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
@@ -559,7 +571,7 @@ ul.fact-list{list-style:none;padding:0}
 .stack .section-heading{margin-bottom:0}
 .stack .intent-tiles{margin-top:6px}
 
-/* ---------- Cards: solid, real artwork, lime pill ---------- */
+/* ---------- Cards: solid, real artwork, lime chip ---------- */
 .card-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
 .card-grid--3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .card-grid--2{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -576,7 +588,7 @@ a.card:active,a.program-card:active,a.event-card:active,
 a.announcement-card:active,a.video-card:active{
   transform:scale(.985);transition-duration:75ms;transition-timing-function:var(--ease-press)}
 .card>img,.program-card>img,.event-card>img,.video-card>img{width:100%;
-  aspect-ratio:16/10;object-fit:cover;border-radius:var(--radius-card);
+  aspect-ratio:16/10;object-fit:cover;border-radius:var(--radius-control);
   background:var(--cream-200)}
 .video-card iframe{width:100%;aspect-ratio:16/9}
 .card-media{position:relative;overflow:hidden;flex:none;width:100%;
@@ -589,7 +601,7 @@ a.announcement-card:active,a.video-card:active{
    cropped blurred copy behind it and read as a vertical crop). */
 .card-media .card-media__poster{position:absolute;inset:8px;z-index:2;
   width:calc(100% - 16px);height:calc(100% - 16px);max-width:none;
-  object-fit:contain;filter:drop-shadow(0 4px 14px rgba(15,42,25,.35))}
+  object-fit:contain;border-radius:6px;filter:drop-shadow(0 4px 14px rgba(15,42,25,.35))}
 /* No poster? A rich branded panel, never a blank card */
 .card-media--branded{display:flex;flex-direction:column;align-items:center;
   justify-content:center;gap:4px;padding:14px 18px;text-align:center;color:var(--cream-100);
@@ -624,7 +636,7 @@ a.card-media--video{display:block;text-decoration:none;
   padding:18px 20px 20px;min-width:0}
 .card__body-wrap p{margin-top:0}
 .card__pill{display:inline-flex;align-items:center;align-self:flex-start;
-  min-height:28px;padding:4px 13px;border-radius:var(--radius-pill);
+  min-height:28px;padding:4px 13px;border-radius:var(--radius-chip);
   background:var(--brand);color:var(--ink);font-size:.8125rem;font-weight:600}
 .card-media .card__pill{position:absolute;left:12px;bottom:12px;z-index:3}
 .card__eyebrow{font-size:.75rem;font-weight:600;letter-spacing:.16em;
@@ -646,7 +658,7 @@ a.card-media--video{display:block;text-decoration:none;
 /* Event date chip + video play chip: glass on imagery, scrimmed */
 .date-chip{position:absolute;top:8px;left:8px;z-index:3;
   display:flex;flex-direction:column;align-items:center;min-width:46px;
-  padding:4px 8px;border-radius:var(--radius-card);text-align:center;
+  padding:4px 8px;border-radius:var(--radius-control);text-align:center;
   color:var(--ink);line-height:1.15;
   background-color:var(--glass-light);background-image:var(--glass-sheen);
   -webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
@@ -662,7 +674,7 @@ a.card-media--video{display:block;text-decoration:none;
   border:1px solid var(--glass-border-d);box-shadow:var(--glass-shadow)}
 .play-chip svg{width:20px;height:20px;margin-left:3px;fill:currentColor}
 .video-badge{position:absolute;right:12px;bottom:12px;z-index:3;
-  padding:4px 11px;border-radius:var(--radius-pill);font-size:.8125rem;
+  padding:4px 11px;border-radius:var(--radius-chip);font-size:.8125rem;
   font-weight:600;color:var(--cream-100);background:var(--scrim);
   font-variant-numeric:tabular-nums}
 
@@ -685,7 +697,7 @@ a.card-media--video{display:block;text-decoration:none;
 .stat__label{display:block;margin-top:6px;font-size:.9375rem;color:var(--muted)}
 .section--green .stat__label,.section--deep .stat__label,
 .loan-inner .stat__label{color:var(--green-300)}
-.progress{height:10px;margin:24px 0 12px;border-radius:var(--radius-pill);
+.progress{height:10px;margin:24px 0 12px;border-radius:3px;
   background:var(--cream-200);overflow:hidden}
 .section--green .progress,.section--deep .progress,.loan-inner .progress{
   background:rgba(247,243,234,.18)}
@@ -724,7 +736,7 @@ a.card-media--video{display:block;text-decoration:none;
 .home-program:active,.explore-tile:active{transform:scale(.985);
   transition-duration:75ms;transition-timing-function:var(--ease-press)}
 .home-program__media{width:104px;height:104px;aspect-ratio:auto;
-  border-radius:var(--radius-card)}
+  border-radius:var(--radius-control)}
 .home-program__media .card-media__poster{inset:4px;
   width:calc(100% - 8px);height:calc(100% - 8px)}
 .home-program__media.card-media--branded{padding:8px}
@@ -793,7 +805,7 @@ a.card-media--video{display:block;text-decoration:none;
   border:1px solid var(--glass-border-d);box-shadow:var(--glass-shadow)}
 /* Plain "Home / Programs": a glass chip, no numbers, clean wrap */
 .breadcrumbs{display:inline-flex;max-width:100%;margin:0 0 14px;padding:7px 16px;
-  border-radius:var(--radius-pill);font-size:.875rem;color:var(--cream-100);
+  border-radius:var(--radius-control);font-size:.875rem;color:var(--cream-100);
   background-color:var(--glass-dark);background-image:var(--glass-sheen-dark);
   -webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
   border:1px solid var(--glass-border-d)}
@@ -809,12 +821,12 @@ a.card-media--video{display:block;text-decoration:none;
 /* ---------- Filter bar: light glass ---------- */
 .filter-bar{position:sticky;top:calc(var(--header-h) + 10px);z-index:40;
   display:flex;flex-wrap:wrap;align-items:center;gap:8px;
-  margin-bottom:28px;padding:10px;border-radius:var(--radius-glass);
+  margin-bottom:28px;padding:6px;border-radius:var(--radius-glass); /* 16 = 10 chips + 6 */
   background-color:var(--glass-light);background-image:var(--glass-sheen);
   -webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
   border:1px solid var(--glass-border-l);box-shadow:var(--glass-shadow)}
 .filter-chip{display:inline-flex;align-items:center;min-height:44px;padding:9px 18px;
-  border:1px solid var(--ink-20);border-radius:var(--radius-pill);
+  border:1px solid var(--ink-20);border-radius:var(--radius-control);
   background:rgba(251,248,241,.65);color:var(--ink);font-size:.9375rem;
   font-weight:500;text-decoration:none;
   transition:transform 180ms var(--ease-out),background-color 150ms var(--ease-out),
@@ -824,7 +836,7 @@ a.card-media--video{display:block;text-decoration:none;
 .filter-chip.is-active{background:var(--deep);border-color:var(--deep);
   color:var(--cream-100);font-weight:600}
 .filter-bar input[type="search"],.filter-bar .search-form input{
-  min-height:44px;border-radius:var(--radius-pill)}
+  min-height:44px;border-radius:var(--radius-control)}
 
 /* ---------- Forms: solid, grouped, 48px inputs ---------- */
 .form{display:grid;gap:22px}
@@ -866,7 +878,7 @@ fieldset.field>legend+*{clear:both}
 .checkbox-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .choice{display:flex;align-items:center;gap:12px;min-height:52px;padding:12px 16px;
   cursor:pointer;background:var(--white);color:var(--ink);
-  border:1px solid var(--ink-20);border-radius:var(--radius-card);
+  border:1px solid var(--ink-20);border-radius:var(--radius-control);
   font-size:.9375rem;font-weight:500;
   transition:background-color 100ms var(--ease-out),border-color 100ms var(--ease-out)}
 .choice:hover{border-color:var(--ink-40)}
@@ -901,9 +913,9 @@ fieldset.field>legend+*{clear:both}
   background-color:var(--green-900);color:var(--cream-100);padding:60px 0 30px}
 .footer::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
   background-image:var(--tic-mark);
-  background-size:clamp(180px,24vw,300px) auto;background-repeat:no-repeat;
+  background-size:clamp(140px,20vw,220px) auto;background-repeat:no-repeat;
   background-position:right 22px top 26px;
-  filter:brightness(0) invert(1);opacity:.10}
+  filter:brightness(0) invert(1);opacity:.14}
 .footer>.container{position:relative;z-index:1}
 .footer__grid{display:grid;
   grid-template-columns:minmax(0,1.6fr) repeat(3,minmax(140px,.7fr));gap:40px}
@@ -947,7 +959,7 @@ section.display-page{min-height:100svh}
 .display-shell p{margin-top:0}
 .display-logo{height:clamp(40px,6vmin,64px);width:auto;max-width:300px;object-fit:contain}
 .display-qr{width:clamp(120px,18vmin,180px);height:auto;padding:10px;
-  background:#fff;border-radius:var(--radius-card)}
+  background:#fff;border-radius:var(--radius-button)}
 .display-clock{font-family:var(--serif);font-size:clamp(3.5rem,10vmin,8rem);
   font-weight:600;line-height:1;letter-spacing:-.02em;color:var(--cream-100);
   font-variant-numeric:tabular-nums}
@@ -1094,7 +1106,7 @@ section.display-page{min-height:100svh}
     -webkit-backdrop-filter:var(--glass-blur-chrome);backdrop-filter:var(--glass-blur-chrome);
     border:1px solid var(--glass-border-l);box-shadow:var(--glass-shadow)}
   .sticky-bar a{flex:1 1 0;display:inline-flex;align-items:center;justify-content:center;
-    gap:5px;min-height:44px;padding:7px 6px;border-radius:var(--radius-pill);
+    gap:5px;min-height:44px;padding:7px 6px;border-radius:11px;
     color:var(--ink);font-size:.875rem;font-weight:600;text-decoration:none;
     white-space:nowrap}
   .sticky-bar a svg{width:18px;height:18px;flex:none}
@@ -1115,7 +1127,7 @@ section.display-page{min-height:100svh}
      plus dot, padding and capsule about 305px inside a 344px row at
      360px, so the flex shares real spare room instead of squeezing. */
   .navbar-content{width:calc(100% - 12px)}
-  .nav-quick{gap:0;padding:2px}
+  .nav-quick{gap:0;padding:2px;--radius-nav-inner:13px} /* 15 - 2 */
   .nav-quick .nav-link{padding-inline:3px;font-size:.78125rem;letter-spacing:-.02em}
   .nav-donate{gap:4px}
 }
@@ -1427,9 +1439,8 @@ html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-panel-foote
   border-top-color:var(--t-line)}
 html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-panel-footer a{
   color:var(--green-300)}
-html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .nav-more__panel{
-  background-color:var(--t-glass-solid);
-  background-color:color-mix(in srgb,var(--t-glass-solid) 95%,transparent);
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .navbar .nav-more .nav-more__panel{
+  background-color:var(--t-glass-solid); /* solid token, no alpha */
   background-image:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.03) 42%,rgba(92,171,59,.08));
   -webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);
   border-color:rgba(247,243,234,.30);
@@ -1820,7 +1831,7 @@ html[data-theme=day] .nav-panel,html[data-theme=day] .nav-mobile,
 html[data-theme=day] [data-nav-mobile],html[data-theme=day] .filter-bar,
 html[data-theme=day] .sticky-bar{
   background-color:rgba(253,248,236,.82)}
-html[data-theme=day] .nav-more__panel{background-color:rgba(253,249,239,.95)}
+html[data-theme=day] .navbar .nav-more .nav-more__panel{background-color:#fdf9ef}
 html[data-theme=day] .card,html[data-theme=day] .program-card,
 html[data-theme=day] .event-card,html[data-theme=day] .announcement-card,
 html[data-theme=day] .video-card,html[data-theme=day] .intent-tile,
@@ -1897,7 +1908,7 @@ html[data-theme=day] .breadcrumbs [aria-current="page"]{color:var(--ink)}
 html[data-theme=day] .hero-sky{background:#a9d6e8;color:var(--ink)}
 html[data-theme=day] .hero-sky__gradient--a{
   background:linear-gradient(180deg,#a9d6e8 0%,#d3ecf2 52%,#f8ecd0 100%)}
-html[data-theme=day] .hero-sky__lattice{filter:brightness(0);opacity:.09}
+html[data-theme=day] .hero-sky__lattice{filter:brightness(0);opacity:.12}
 html[data-theme=day] .hero-sky__stars{opacity:0}
 html[data-theme=day] .hero-sky__sun{
   box-shadow:0 0 22px 7px rgba(247,220,143,.62),0 0 70px 24px rgba(247,220,143,.30)}

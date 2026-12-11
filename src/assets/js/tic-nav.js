@@ -22,12 +22,16 @@
     var still = matchMedia('(prefers-reduced-motion: reduce)');
 
     /* ---- Header: glass throughout, deeper shadow once it moves.
-       Phones: the two-row bar shrinks its logo row while reading down
-       and restores it on scroll up or at the top. Accumulated travel
-       plus separate thresholds (hysteresis), so the height change can
-       never flap or feed back into the scroll position. ---- */
+       Phones: the two-row bar shrinks past 160px of scroll and
+       restores under 80px. Position only, no direction or travel
+       state: the old accumulated-travel machine reset on every
+       direction change (scroll anchoring, a small scroll up, a
+       restored position), so in a real browser it could sit deep
+       in the page never having compacted. The 80px gap between
+       thresholds is wider than the ~20px the bar shrinks, so the
+       height change can never flap or feed back. ---- */
     var settleLiquid = function () {};
-    var lastY = window.scrollY, travel = 0, compact = false, ticking = false;
+    var compact = false, ticking = false;
     var phone = matchMedia('(max-width:767px)');
     function setCompact(on) {
       if (on === compact) return;
@@ -41,18 +45,16 @@
       ticking = false;
       var y = Math.max(0, window.scrollY);
       nav.classList.toggle('is-scrolled', y > 24);
-      if (!phone.matches) { setCompact(false); lastY = y; travel = 0; return; }
-      var d = y - lastY; lastY = y;
-      if (y < 80) { travel = 0; setCompact(false); return; }
-      if ((d > 0) !== (travel > 0)) travel = 0; /* direction changed */
-      travel += d;
-      if (!compact && y > 180 && travel > 48) { travel = 0; setCompact(true); }
-      else if (compact && travel < -32) { travel = 0; setCompact(false); }
+      if (!phone.matches) { setCompact(false); return; }
+      if (y > 160) setCompact(true);
+      else if (y < 80) setCompact(false);
+      /* 80-160: keep whatever state we are in (the hysteresis gap) */
     }
     onScroll();
     window.addEventListener('scroll', function () {
       if (!ticking) { ticking = true; requestAnimationFrame(onScroll); }
     }, { passive: true });
+    window.addEventListener('resize', onScroll);
 
     /* ---- Liquid indicator inside the capsule. All five buttons are
        pills, Donate included (one small lime dot, never a solid fill, so

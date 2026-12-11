@@ -485,3 +485,54 @@ unlabelled; JS syntax clean; secret scan clean. No VM screenshots —
 real-browser QA must confirm: 360px full-label fit, More panel
 readability day/night, compact/restore scroll feel and indicator
 position, watermark placement against sun/moon, desktop.
+
+## Opaque dropdown, compact fix, S25 Ultra edges — Dec 10, 2026 (after fe0adc0)
+
+QA fail (More ghosts hero, watermark soft, header never compacts), then
+the user: nav capsule a little too rounded, "something like s25 ultra
+edge", expanded site-wide — every element with rounding.
+
+Root causes found:
+
+- Dropdown: the navbar's own backdrop-filter makes it a backdrop
+  root, so the panel's 30px blur could never sample the hero behind
+  it; the remaining 5% alpha ghosted the headline through unblurred.
+  Panel is now 100% opaque solid in every theme (#fdf9ef day/base,
+  --t-glass-solid dark, sheen gradient over it), with extra
+  specificity so .nav-panel glass fallbacks cannot re-alpha it.
+  Generated CSS verified: no alpha base.
+- Compact: accumulated-travel state machine reset on every direction
+  change (scroll anchoring, small scroll up, restored position), so
+  it could sit deep in the page uncompacted. Replaced with position
+  only: compact past 160px, restore under 80px, 80-160 keeps state
+  (gap wider than the ~20px shrink, cannot flap), rAF passive
+  scroll + resize, indicator re-placed after the transition.
+  Threshold logic unit-checked in Node, including jump-to-footer.
+- Watermark: 300 CSS px upscaled the mark (spec lists it to 512px)
+  past native on retina, at an opacity where edges feather. Now
+  hero 120-200px at 17% dark / 12% day, footer 140-220px at 14%,
+  no mask, no blur. Native pixel size could not be re-fetched this
+  pass (CDN image returned no readable content), so sizing is
+  inside the documented 512px at 2x; QA must confirm sharpness.
+
+S25 Ultra edge system, site-wide (every border-radius audited in
+source and generated CSS; no 999px pills, nothing rectangular over
+16px): chips/tags/badges 8, inputs/small controls/captions/
+breadcrumbs/filter chips 10, buttons 12, nav capsule and More 15,
+nav inner indicator/buttons 12 (15 - 3 padding; 13 under 420px
+where padding is 2), cards/media/posters/tables/forms 14, large
+glass (prayer card was 24, dropdown 20, loan, display, filter bar,
+announcements) 16. Concentric: dropdown rows 9 (16-7), filter bar
+16 = 10 + 6 padding, sticky bar 16/11, inner images and date chip
+10, poster 6, progress 3, skeleton 6, checkbox 5, eyebrow 2,
+favicon rx 8. Focus outlines follow each element's own radius.
+True circles kept: sun/moon, stars, status/Donate dots, radios,
+round icon/carousel/play/step/social buttons; Instagram/YouTube
+glyphs unchanged. No toasts/modals exist.
+
+Verification: rebuild 48+404+20; npm test 20/20; checker 69 HTML,
+2,204 refs, zero broken/unversioned/duplicate/missing/unlabelled;
+JS syntax clean; secret scan clean; generated radius audit clean.
+Real-browser QA must confirm: dropdown fully opaque day/night,
+header compacts past 160px and restores at top, watermark sharp,
+S25 edges satisfying not boxy, indicator nesting, desktop.

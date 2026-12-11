@@ -855,7 +855,7 @@ if (existsSync(extraAssets)) cpSync(extraAssets, join(OUT, 'assets/images'), { r
 
 // Simple geometric mark generated for the preview — not the centre's logo.
 writeFileSync(join(OUT, 'favicon.svg'),
-`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#1f4429"/><path d="M32 10c7 8 12 12 12 21v23H20V31c0-9 5-13 12-21z" fill="none" stroke="#e4f0dc" stroke-width="3"/><circle cx="32" cy="8" r="2.5" fill="#5cab3b"/></svg>\n`);
+`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="8" fill="#1f4429"/><path d="M32 10c7 8 12 12 12 21v23H20V31c0-9 5-13 12-21z" fill="none" stroke="#e4f0dc" stroke-width="3"/><circle cx="32" cy="8" r="2.5" fill="#5cab3b"/></svg>\n`);
 
 writeFileSync(join(OUT, 'robots.txt'), LAUNCH
   ? `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}/sitemap.xml\n`
