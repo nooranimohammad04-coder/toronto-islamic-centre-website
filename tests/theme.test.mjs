@@ -6,6 +6,8 @@ import vm from 'node:vm';
 const core = readFileSync(new URL('../src/assets/js/tic-theme-core.js', import.meta.url), 'utf8');
 const refine = readFileSync(new URL('../src/assets/js/tic-theme.js', import.meta.url), 'utf8');
 const heroSky = readFileSync(new URL('../src/assets/js/tic-hero-sky.js', import.meta.url), 'utf8');
+const build = readFileSync(new URL('../scripts/build.mjs', import.meta.url), 'utf8');
+const css = readFileSync(new URL('../src/assets/css/site.css', import.meta.url), 'utf8');
 
 /* Load the exact files the browser runs: core inline in <head>, then the
    deferred refinement. Fresh context per scenario, like prayer.test.mjs. */
@@ -60,6 +62,7 @@ test('Dec 11, 2026 Toronto: daylight is day from sunrise to sunset', () => {
   const at = (utc) => T.phaseAt(sec('2026-12-11T' + utc + ':00Z'), sunrise, sunset);
   assert.equal(at('12:20'), 'dawn');  // 7:20 AM EST
   assert.equal(at('13:32'), 'day');   // 8:32 AM EST, the reported bug
+  assert.equal(at('14:08'), 'day');   // 9:08 AM EST laptop screenshot
   assert.equal(at('17:00'), 'day');   // noon EST
   assert.equal(at('22:00'), 'dusk');  // 5:00 PM EST
   assert.equal(at('23:00'), 'night'); // 6:00 PM EST
@@ -100,10 +103,10 @@ test('inline core paints a theme + color-scheme before any stylesheet', () => {
   const { T: t, document } = load();
   assert.ok(['night', 'dawn', 'day', 'dusk'].includes(document.documentElement.dataset.theme));
   assert.equal(t.update(null, Date.parse('2026-12-10T08:00:00Z')), 'night'); // 3 AM EST
-  assert.equal(document.documentElement.style.colorScheme, 'dark');
+  assert.equal(document.documentElement.style.colorScheme, 'only dark');
   assert.equal(t.update(null, Date.parse('2026-12-10T17:00:00Z')), 'day');   // noon EST
   assert.equal(document.documentElement.dataset.theme, 'day');
-  assert.equal(document.documentElement.style.colorScheme, 'light');
+  assert.equal(document.documentElement.style.colorScheme, 'only light');
 });
 
 test('?theme= override parsing: valid only, anywhere in the query', () => {
@@ -135,7 +138,7 @@ test('preview persists across pages in the tab; ?theme=auto clears it', () => {
   const next = load('', prayer, store);
   assert.equal(next.T.override, 'day'); // hero disc reads this same override
   assert.equal(next.document.documentElement.dataset.theme, 'day');
-  assert.equal(next.document.documentElement.style.colorScheme, 'light');
+  assert.equal(next.document.documentElement.style.colorScheme, 'only light');
   assert.equal(next.T.update({ sunrise: sr, sunset: ss }, (ss + 7200) * 1000), 'day');
   // A new valid preview replaces it; an invalid one changes nothing.
   assert.equal(load('?theme=dusk', null, store).T.override, 'dusk');
@@ -189,9 +192,9 @@ test('shipped FORCE_THEME is null: normal Toronto real time everywhere', () => {
   assert.equal(t.forceTheme, null);
   assert.equal(t.override, null);
   assert.equal(t.update(null, Date.parse('2026-12-10T08:00:00Z')), 'night'); // 3 AM EST
-  assert.equal(document.documentElement.style.colorScheme, 'dark');
+  assert.equal(document.documentElement.style.colorScheme, 'only dark');
   assert.equal(t.update(null, Date.parse('2026-12-10T17:00:00Z')), 'day');   // noon EST
-  assert.equal(document.documentElement.style.colorScheme, 'light');
+  assert.equal(document.documentElement.style.colorScheme, 'only light');
   assert.equal(t.update({ sunrise: sr, sunset: ss }, (ss + 7200) * 1000), 'night');
   // Only an explicit ?theme= preview (or one stored in this tab) overrides,
   // and ?theme=auto hands the site straight back to real time.
@@ -201,4 +204,15 @@ test('shipped FORCE_THEME is null: normal Toronto real time everywhere', () => {
   const auto = load('?theme=auto', null, store, core);
   assert.equal(auto.T.override, null);
   assert.equal(auto.T.update(null, Date.parse('2026-12-10T08:00:00Z')), 'night');
+});
+
+test('forced-dark recolourers are told the site has its own themes', () => {
+  // Dec 11, 2026 laptop screenshot: real-time day (colour logo, sun at
+  // the 9:08 AM arc position) recoloured brown/black with white text —
+  // impossible from this CSS, where day is ink text and dark hides the
+  // colour logo. Discrete palettes only; no solar-altitude interpolation.
+  assert.match(build, /<meta name="color-scheme" content="light dark">\s*<meta name="darkreader-lock">/);
+  assert.match(css, /html\[data-theme=day\]\{\s*color-scheme:only light;/);
+  assert.match(heroSky, /day:\s+\['#a9d6e8', '#d3ecf2', '#f8ecd0'/);
+  assert.match(css, /html\[data-theme=day\] \.hero-sky__content h1\{color:var\(--ink\)\}/);
 });

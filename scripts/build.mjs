@@ -342,6 +342,8 @@ function layout(route, { title, description, body, bare = false, notFound = fals
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="darkreader-lock">
 <script>${THEME_CORE}</script>
 ${notFoundScript}
 <title>${esc(title)}</title>

@@ -3,13 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="darkreader-lock">
 <script>/* TIC theme decision — the whole site follows Toronto's real sun.
  * scripts/build.mjs inlines this file verbatim in <head>, BEFORE the
  * stylesheet, so the first paint is already the right theme (no flash);
  * tests load this same file. Deferred tic-theme.js then refines the
  * decision from the real adhan sunrise/Maghrib and re-checks each minute.
  * CONTRACT for CSS: <html data-theme="night|dawn|day|dusk">, plus
- * color-scheme (light for day, dark for dawn/dusk/night) set inline here.
+ * color-scheme (only light for day, only dark for dawn/dusk/night) set
+ * inline here. "only" plus the head's color-scheme + darkreader-lock
+ * metas tell forced-dark browsers/extensions this site already has its
+ * own day and night: without them a laptop recolourer turned the sunny
+ * day theme brown/black (cream inverted, black sun, white text) while
+ * the colour logo and dark top bar stayed exact (Dec 11, 2026).
  * PHASES (sr = sunrise, ss = sunset/Maghrib):
  *   night  now < sr-45m  or  now >= ss+45m
  *   dawn   sr-45m <= now < sr
@@ -111,7 +118,7 @@
     current = theme;
     if (typeof document !== 'undefined' && document.documentElement) {
       document.documentElement.dataset.theme = theme;
-      document.documentElement.style.colorScheme = theme === 'day' ? 'light' : 'dark';
+      document.documentElement.style.colorScheme = theme === 'day' ? 'only light' : 'only dark';
     }
     return current;
   }
@@ -150,7 +157,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri+Quran&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&amp;family=Noto+Naskh+Arabic:wght@400;500;600&amp;display=swap">
-<link rel="stylesheet" href="../../assets/css/site.css?v=a8dc7deb2c">
+<link rel="stylesheet" href="../../assets/css/site.css?v=0a1c66b1d2">
 <noscript><style>
 [data-prayer-loading],[data-prayer-skeleton],[data-hero-skeleton],[data-prayer-table],
 [data-monthly-download],[data-monthly-download-status],.filter-bar,.nav-more__button{display:none!important}

@@ -4,7 +4,12 @@
  * tests load this same file. Deferred tic-theme.js then refines the
  * decision from the real adhan sunrise/Maghrib and re-checks each minute.
  * CONTRACT for CSS: <html data-theme="night|dawn|day|dusk">, plus
- * color-scheme (light for day, dark for dawn/dusk/night) set inline here.
+ * color-scheme (only light for day, only dark for dawn/dusk/night) set
+ * inline here. "only" plus the head's color-scheme + darkreader-lock
+ * metas tell forced-dark browsers/extensions this site already has its
+ * own day and night: without them a laptop recolourer turned the sunny
+ * day theme brown/black (cream inverted, black sun, white text) while
+ * the colour logo and dark top bar stayed exact (Dec 11, 2026).
  * PHASES (sr = sunrise, ss = sunset/Maghrib):
  *   night  now < sr-45m  or  now >= ss+45m
  *   dawn   sr-45m <= now < sr
@@ -106,7 +111,7 @@
     current = theme;
     if (typeof document !== 'undefined' && document.documentElement) {
       document.documentElement.dataset.theme = theme;
-      document.documentElement.style.colorScheme = theme === 'day' ? 'light' : 'dark';
+      document.documentElement.style.colorScheme = theme === 'day' ? 'only light' : 'only dark';
     }
     return current;
   }
