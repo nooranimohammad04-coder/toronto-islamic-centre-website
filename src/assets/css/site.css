@@ -2,7 +2,7 @@
    Original identity first: deep green, cream, lime, real logo and posters,
    faint TIC mark watermark, dense first screen. Liquid glass at ~40%: chrome,
    overlays and cards on colour/imagery are glass; reading surfaces, prayer
-   tables and forms stay solid. No asset URLs (GitHub Pages subpath safe);
+   tables and forms stay solid. Asset URLs relative to this file (GitHub Pages subpath safe);
    the only image is the official TIC mark below. */
 
 :root{
@@ -28,7 +28,7 @@
   /* Official TIC mark only (no text), as a faint watermark: the PNG is
      flattened to one colour by filter where it is used, never recoloured
      artwork, never distorted (width set, height auto). */
-  --tic-mark:url("https://cdn.prod.website-files.com/6aa2d782632b6a1b74e48617/6ac42531724b479f1791ff12_Logo-No-Text.png");
+  --tic-mark:url("../images/tic-mark.png");
   --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
   --serif:"Newsreader",Georgia,"Times New Roman",serif;
   --arabic:"Noto Naskh Arabic",serif; --quran:"Amiri Quran","Noto Naskh Arabic",serif;

@@ -143,20 +143,19 @@ const assetUrl = (route, target) => fileUrl(route, target) + '?v=' + ASSET_VERSI
 const SEARCH_INDEX_TOKEN = '__TIC_SEARCH_INDEX_VERSION__';
 const pages = []; // {route,title,description,type,text}
 
-/* Centre's own original-site assets (preview hotlinks to the current Webflow
-   CDN; re-host before official launch if needed). Exact URLs from the rebuild
-   spec / original pages only. Real program/event poster URLs, captured from
-   the original /programs, live in src/data (`poster`); items with no poster
-   keep the designed branded artwork below. */
-const CDN = 'https://cdn.prod.website-files.com/6aa2d782632b6a1b74e48617/';
+/* Centre's own assets, re-hosted in src/assets/images (copied to docs/ by
+   the build) so the site no longer depends on the old Webflow CDN.
+   Real program/event posters are local too, in src/data (`posterUpload`);
+   items with no poster keep the designed branded artwork below.
+   YouTube thumbnails stay remote (they belong to the videos). */
 const ASSETS = {
-  logo: CDN + '6aa7425b7c6fd66c86bbb9d5_logo-horizontal-colorful.svg',
-  logoWhite: CDN + '6aa7425b2125ef805b40cc51_logo-horizontal-white.svg',
-  mark: CDN + '6ac42531724b479f1791ff12_Logo-No-Text.png',
-  masjid: CDN + '6abc18fb2a491762818c4051_masjid.avif',
-  volunteers: CDN + '6aa9d6dc12840dc536a70390_de4a9d7d-2b14-4e23-8e6f-efe47df370fe.webp',
-  quran: CDN + '6b1877291ce429736665c291_DSC05740%20(1).jpg',
-  qr: CDN + '6abce1a21793fd86ae4a8c68_tic-website-qr.svg',
+  logo: 'assets/images/logo-colour.svg',
+  logoWhite: 'assets/images/logo-white.svg',
+  mark: 'assets/images/tic-mark.png',
+  masjid: 'assets/images/masjid.avif',
+  volunteers: 'assets/images/volunteers.webp',
+  quran: 'assets/images/free-quran.jpg',
+  qr: 'assets/images/tic-website-qr.svg',
 };
 /* Known maxres ids keep their sharper thumb; any NEW video still gets one:
    watch/youtu.be/shorts/live/embed parsed, hqdefault (always exists),
@@ -180,7 +179,7 @@ const posterMedia = (route, item, cls='', { eager=false, overlay='' }={}) => `<d
 <img class="card-media__poster" src="${esc(mediaUrl(route, posterOf(item)))}" alt="Poster for ${esc(item.name)}" width="960" height="600" loading="${eager ? 'eager' : 'lazy'}" decoding="async">${overlay}</div>`;
 const programMedia = (route, p, cls='', opts={}) => posterOf(p) ? posterMedia(route, p, cls, opts)
   : `<div class="card-media card-media--branded ${cls}" data-tone="${tone(p.slug)}" role="img" aria-label="${esc(p.name)} program artwork">
-<img class="branded__mark" src="${ASSETS.mark}" alt="" width="48" height="48" loading="lazy">
+<img class="branded__mark" src="${mediaUrl(route, ASSETS.mark)}" alt="" width="48" height="48" loading="lazy">
 <p class="branded__arabic" lang="ar" dir="rtl" aria-hidden="true">${esc(p.arabicWord || 'علم')}</p>
 ${has(p.days) ? `<p class="branded__day" aria-hidden="true">${esc(pub(p.days))}</p>` : ''}</div>`;
 const photoFrame = (route, src, alt, caption='', cls='') => `<figure class="photo-frame ${cls}"><img src="${esc(mediaUrl(route, src))}" alt="${esc(alt)}" width="1200" height="900" loading="lazy">${caption ? `<figcaption class="photo-caption">${esc(caption)}</figcaption>` : ''}</figure>`;
@@ -229,7 +228,7 @@ function header(route) {
 <p class="top-bar__contact">${esc(site.address.street)}, ${esc(site.address.city)} · <a href="${esc(site.phoneHref)}">${esc(site.phoneDisplay)}</a> · <a href="mailto:${esc(site.email)}">${esc(site.email)}</a> · <a href="${url(route, 'search')}">Search</a></p>
 </div></div>
 <nav class="navbar" aria-label="Primary"><div class="navbar-content container">
-<a class="brand" href="${url(route)}" aria-label="${esc(site.name)} — home"><img class="brand__logo brand__logo--colour" src="${ASSETS.logo}" alt="${esc(site.name)}" width="220" height="48"><img class="brand__logo brand__logo--white" src="${ASSETS.logoWhite}" alt="" aria-hidden="true" width="220" height="48"></a>
+<a class="brand" href="${url(route)}" aria-label="${esc(site.name)} — home"><img class="brand__logo brand__logo--colour" src="${mediaUrl(route, ASSETS.logo)}" alt="${esc(site.name)}" width="220" height="48"><img class="brand__logo brand__logo--white" src="${mediaUrl(route, ASSETS.logoWhite)}" alt="" aria-hidden="true" width="220" height="48"></a>
 <div class="nav-quick" data-nav-capsule role="group" aria-label="Main pages"><span class="nav-liquid" data-nav-liquid aria-hidden="true"></span>${navPill(route, 'prayer', 'Prayer')}${navPill(route, 'donations', 'Donate', ' nav-donate')}${navPill(route, 'order-free-quran', "Free Qur'an")}${navPill(route, ['programs','events'], 'Programs &amp; Events')}</div>
 <div class="nav-more" data-nav-more>
 <button class="nav-more__button${moreCurrent ? ' is-current' : ''}" type="button" data-nav-more-button aria-expanded="false" aria-haspopup="true" aria-controls="nav-more-panel">More<span class="nav-more__chevron" aria-hidden="true"></span></button>
@@ -280,7 +279,7 @@ ${honeypot()}${submitButton('Subscribe', id + '-notice')}${formStatus()}</form>`
 function footer(route, { bulletin = true } = {}) {
   const s = site.social || {};
   return `<footer class="footer"><div class="container footer__grid">
-<div class="footer__brand"><img class="footer__logo" src="${ASSETS.logoWhite}" alt="${esc(site.name)}" width="240" height="52" loading="lazy"><p class="footer__heading">${esc(COPY.chrome?.footerHeading || '')}</p>
+<div class="footer__brand"><img class="footer__logo" src="${mediaUrl(route, ASSETS.logoWhite)}" alt="${esc(site.name)}" width="240" height="52" loading="lazy"><p class="footer__heading">${esc(COPY.chrome?.footerHeading || '')}</p>
 <p>${esc(site.address.full)}<br>Office: ${esc(site.officeHours)}<br><a href="${esc(site.phoneHref)}">${esc(site.phoneDisplay)}</a><br><a href="mailto:${esc(site.email)}">${esc(site.email)}</a></p>
 <p class="cluster"><a class="button button--donate" href="${url(route, 'donations')}">Donate</a> <a class="button button--secondary" href="${url(route, 'volunteer')}">Volunteer</a></p></div>
 <nav aria-label="Take part"><p class="footer__heading">${esc(COPY.chrome?.takePartHeading || 'Take part')}</p><ul class="footer__links">
@@ -360,7 +359,7 @@ ${LAUNCH && !notFound ? `<link rel="canonical" href="${esc(canonical)}">` : '<me
 <meta name="twitter:image" content="${esc(absoluteMedia(COPY.home?.visitPhotoUpload || ASSETS.masjid))}">
 <meta name="theme-color" content="#1f4429">
 ${canonical && !notFound ? `<meta property="og:url" content="${esc(canonical)}">` : ''}
-<link rel="icon" href="${ASSETS.mark}" type="image/png">
+<link rel="icon" href="${mediaUrl(route, ASSETS.mark)}" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri+Quran&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&amp;family=Noto+Naskh+Arabic:wght@400;500;600&amp;display=swap">
@@ -441,7 +440,7 @@ const eventCard = (route, e) => { const d = isoDay(e.date); const [y,m,day] = d.
   const chip = `<p class="date-chip" aria-hidden="true"><strong>${day}</strong><span>${esc(mon)} ${y}</span></p>`;
   const media = posterOf(e) ? posterMedia(route, e, '', { overlay: chip })
     : `<div class="card-media card-media--branded" data-tone="${tone(e.slug)}" role="img" aria-label="${esc(e.name)} event artwork">
-<img class="branded__mark" src="${ASSETS.mark}" alt="" width="48" height="48" loading="lazy">
+<img class="branded__mark" src="${mediaUrl(route, ASSETS.mark)}" alt="" width="48" height="48" loading="lazy">
 <p class="branded__arabic" lang="ar" dir="rtl" aria-hidden="true">أهلاً</p>
 ${chip}</div>`;
   return `<article class="card event-card" data-filter-item="${esc(slugify(e.kind))}" data-filter-category="${esc(slugify(e.kind))}" data-date="${esc(d)}">
@@ -777,7 +776,7 @@ ${honeypot()}${submitButton('Notify me', 'prayer-notification-notice')}${formSta
   const r = 'display';
   const pinned = announcements.find((a) => a.slug === COPY.display?.announcementSlug) || sortedAnn[0];
   addPage(r, 'Masjid Display | Toronto Islamic Centre', 'Live prayer display for the musallah.',
-`<section class="display-page"><div class="display-shell"><h1 class="visually-hidden">Masjid display</h1><img class="display-logo" src="${ASSETS.logoWhite}" alt="${esc(site.name)}" width="260" height="56">
+`<section class="display-page"><div class="display-shell"><h1 class="visually-hidden">Masjid display</h1><img class="display-logo" src="${mediaUrl(r, ASSETS.logoWhite)}" alt="${esc(site.name)}" width="260" height="56">
 <p class="display-clock" data-display-clock></p>
 <p data-display-date></p>
 <p class="display-next" data-prayer-countdown></p>
@@ -785,7 +784,7 @@ ${honeypot()}${submitButton('Notify me', 'prayer-notification-notice')}${formSta
 <aside><h2>Jumu'ah</h2>${(site.jumuah || []).map((j) => `<p>${esc(j.name)}<br>Khutbah ${esc(j.khutbah)} · Iqamah ${esc(j.iqamah)}</p>`).join('')}</aside>
 <aside><h2>${esc(COPY.display?.comingUpHeading || '')}</h2>
 ${pinned ? `<p class="lead">${esc(pinned.name)}</p><p>${esc(pub(pinned.excerpt))}</p>` : `<p>${rich(r, COPY.display?.fallbackText)}</p>`}
-<p><img class="display-qr" src="${ASSETS.qr}" alt="QR code for torontoislamiccentre.com" width="160" height="160"></p><p>${esc(COPY.display?.qrCaption || '')}<br><strong>${esc(COPY.display?.domain || '')}</strong></p>
+<p><img class="display-qr" src="${mediaUrl(r, ASSETS.qr)}" alt="QR code for torontoislamiccentre.com" width="160" height="160"></p><p>${esc(COPY.display?.qrCaption || '')}<br><strong>${esc(COPY.display?.domain || '')}</strong></p>
 </aside></div>
 <div class="display-controls"><button class="icon-button" type="button" data-fullscreen aria-label="Full screen"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 7V2h5M13 2h5v5M18 13v5h-5M7 18H2v-5"/></svg></button></div>
 </div></section>`, { bare: true, bodyClass: 'display-page', type: 'Display', search: false, sitemap: false });
