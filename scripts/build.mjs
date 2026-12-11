@@ -125,15 +125,6 @@ const ICONS = {
 const jumuahHooks = () => (site.jumuah || []).map((j) =>
   `<div data-jumuah-sitting data-order="${esc(j.order)}" data-khutbah="${esc(j.khutbah)}" data-iqamah="${esc(j.iqamah)}" hidden></div>`).join('');
 
-function navPanelLinks(route, items) {
-  return items.filter(Boolean).map((i) =>
-    `<a href="${esc(i.href)}"${i.desc ? ` data-description="${esc(i.desc)}"` : ''}>${esc(i.label)}</a>`).join('');
-}
-function programNav(route, slug, desc) {
-  const p = programs.find((x) => x.slug === slug);
-  return p ? { href: url(route, 'programs/' + p.slug), label: p.name, desc } : null;
-}
-
 /* Active nav state from the route itself: exact page, or the section a
    detail page belongs to (programs/x lights Programs). */
 const navState = (route, target) => {
@@ -144,52 +135,43 @@ const navState = (route, target) => {
 const navPill = (route, target, label, cls = '') =>
   `<a class="nav-link${cls}${navState(route, target)}" data-nav-pill href="${url(route, target)}">${label}</a>`;
 
+/* Exact top bar (user, Dec 10 2026): Prayer, Donate, Free Qur'an,
+   Programs and Events as buttons at logo level, plus ONE dropdown
+   category, More, holding About / Announcements / Volunteer first and
+   the rest below so nothing is lost. No hamburger, no mega-menus.
+   On phones the capsule itself scrolls sideways; no named button is
+   ever hidden and the logo never gives up its size. */
+const MORE_ROUTES = ['about','announcements','volunteer','contact','khutbahs','live-stream','search'];
+const moreLink = (route, target, label, cls = '') =>
+  `<a class="nav-more__link${cls}${navState(route, target)}" href="${url(route, target)}">${label}</a>`;
+
 function header(route) {
-  const progSections = [
-    ['Every week', [programNav(route, 'youth-night', 'Fridays after Isha, ages 13–18'), programNav(route, 'sisters-circle', 'Second Friday, 6:00 pm'), programNav(route, 'tafsir-halaqa', 'Wednesdays, 7:30 pm'), programNav(route, 'quran-circle', 'Daily after Fajr')]],
-    ['Learning', [programNav(route, 'weekend-school', 'Grades 1–8, Sundays'), programNav(route, 'hifz-program', 'Weekday mornings'), programNav(route, 'new-muslim-foundations', 'Six weeks, free'), programNav(route, 'arabic-for-adults', 'Two levels')]],
-    ['Services', [programNav(route, 'nikah-and-marriage', 'Booking and counselling'), programNav(route, 'janazah', 'Same-day arrangements'), programNav(route, 'zakat-clinic', 'Ramadan weekends'), programNav(route, 'family-counselling', 'By appointment')]],
-  ].filter(([, items]) => items.some(Boolean));
-  const kinds = ['community', 'youth', 'fundraising', 'interfaith'];
+  const r = cleanRoute(route);
+  const moreCurrent = MORE_ROUTES.some((t) => r === t || r.startsWith(t + '/'));
   return `<header class="site-header">
 <div class="top-bar"><div class="top-bar__inner container">
 <a class="top-bar__prayer" href="${url(route, 'prayer')}"><span class="top-bar__dot" aria-hidden="true"></span><span data-prayer-loading>Loading prayer times…</span><span data-hero-next-name></span> <span data-hero-next-time></span> <span data-hero-countdown></span></a>
 <p class="top-bar__contact">${esc(site.address.street)}, ${esc(site.address.city)} · <a href="${esc(site.phoneHref)}">${esc(site.phoneDisplay)}</a> · <a href="mailto:${esc(site.email)}">${esc(site.email)}</a> · <a href="${url(route, 'search')}">Search</a></p>
 </div></div>
-<nav class="navbar" aria-label="Primary"><span class="nav-liquid" data-nav-liquid aria-hidden="true"></span><div class="navbar-content container">
+<nav class="navbar" aria-label="Primary"><div class="navbar-content container">
 <a class="brand" href="${url(route)}" aria-label="${esc(site.name)} — home"><img class="brand__logo brand__logo--colour" src="${ASSETS.logo}" alt="${esc(site.name)}" width="220" height="48"><img class="brand__logo brand__logo--white" src="${ASSETS.logoWhite}" alt="" aria-hidden="true" width="220" height="48"></a>
-<div class="nav-menu">
-${navPill(route, 'prayer', 'Prayer')}
-<div class="nav-group" data-nav-group="programs">${navPill(route, 'programs', 'Programs')}
-<div class="nav-panel"><div class="nav-panel-grid">
-${progSections.map(([t, items]) => `<section class="nav-panel-section"><p class="nav-panel-title">${esc(t)}</p>${navPanelLinks(route, items)}</section>`).join('\n')}
-</div><div class="nav-panel-footer"><a href="${url(route, 'programs')}">All programs</a> <a href="${url(route, 'events')}">Program calendar</a> <a href="${url(route, 'volunteer')}">Volunteer with a program</a></div></div></div>
-<div class="nav-group" data-nav-group="events">${navPill(route, 'events', 'Events')}
-<div class="nav-panel"><div class="nav-panel-grid"><section class="nav-panel-section"><p class="nav-panel-title">By kind</p>
-${kinds.map((k) => `<a href="${url(route, 'events', '?kind=' + k)}" data-description="${esc(k[0].toUpperCase() + k.slice(1))} events">${esc(k[0].toUpperCase() + k.slice(1))}</a>`).join('')}
-</section></div><div class="nav-panel-footer"><a href="${url(route, 'events')}">All events</a> <a href="${url(route, 'contact')}">Host an event at the centre</a></div></div></div>
-${navPill(route, 'announcements', 'Announcements')}
-${navPill(route, 'volunteer', 'Volunteer')}
-${navPill(route, 'order-free-quran', "Free Qur'an")}
-<a class="button button--donate${navState(route, 'donations')}" href="${url(route, 'donations')}">Donate</a>
-</div>
-<div class="nav-quick" role="group" aria-label="Quick navigation">${navPill(route, 'prayer', 'Prayer')}${navPill(route, 'programs', 'Programs')}${navPill(route, 'events', 'Events', ' nav-quick__events')}<a class="button button--donate${navState(route, 'donations')}" href="${url(route, 'donations')}">Donate</a></div>
-<button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-label="Menu"><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span></button>
-</div>
-<div class="nav-mobile" data-nav-mobile hidden>
-<nav class="nav-mobile__links" aria-label="Mobile">
-<a class="${navState(route, 'prayer').trim()}" href="${url(route, 'prayer')}">Prayer</a>
-<a class="${navState(route, 'programs').trim()}" href="${url(route, 'programs')}">Programs</a>
-<a class="${navState(route, 'events').trim()}" href="${url(route, 'events')}">Events</a>
-<a class="${navState(route, 'announcements').trim()}" href="${url(route, 'announcements')}">Announcements</a>
-<a class="${navState(route, 'order-free-quran').trim()}" href="${url(route, 'order-free-quran')}">Free Qur'an</a>
-<a class="${navState(route, 'about').trim()}" href="${url(route, 'about')}">About</a>
-<a class="${navState(route, 'contact').trim()}" href="${url(route, 'contact')}">Contact</a>
+<div class="nav-quick" data-nav-capsule role="group" aria-label="Main pages"><span class="nav-liquid" data-nav-liquid aria-hidden="true"></span>${navPill(route, 'prayer', 'Prayer')}<a class="button button--donate${navState(route, 'donations')}" data-nav-item href="${url(route, 'donations')}">Donate</a>${navPill(route, 'order-free-quran', "Free Qur'an")}${navPill(route, 'programs', 'Programs')}${navPill(route, 'events', 'Events')}</div>
+<div class="nav-more" data-nav-more>
+<button class="nav-more__button${moreCurrent ? ' is-current' : ''}" type="button" data-nav-more-button aria-expanded="false" aria-haspopup="true" aria-controls="nav-more-panel">More<span class="nav-more__chevron" aria-hidden="true"></span></button>
+<div class="nav-panel nav-more__panel" id="nav-more-panel" data-nav-more-panel hidden>
+<nav class="nav-more__main" aria-label="More pages">
+${moreLink(route, 'about', 'About')}
+${moreLink(route, 'announcements', 'Announcements')}
+${moreLink(route, 'volunteer', 'Volunteer')}
 </nav>
-<details class="nav-mobile__programs"><summary>Program groups</summary>
-<div class="nav-mobile__sub">${['Classes','Weekly','Services'].map((g)=>`<a href="${url(route,'programs','?group='+slugify(g))}">${g}</a>`).join('')}<a href="${url(route,'khutbahs')}">Khutbahs and videos</a><a href="${url(route,'search')}">Search</a></div></details>
-<p class="nav-mobile__phone"><a href="${esc(site.phoneHref)}">${esc(site.phoneDisplay)}</a></p>
-<p class="nav-mobile__actions"><a class="button button--donate" href="${url(route, 'donations')}">Donate</a> <a class="button button--ghost" href="${url(route, 'volunteer')}">Volunteer</a></p>
+<nav class="nav-more__rest" aria-label="Also at the centre">
+${moreLink(route, 'contact', 'Contact')}
+${moreLink(route, 'khutbahs', 'Khutbahs and videos')}
+${moreLink(route, 'live-stream', 'Live stream')}
+${moreLink(route, 'search', 'Search')}
+</nav>
+<p class="nav-more__phone"><a href="${esc(site.phoneHref)}">${esc(site.phoneDisplay)}</a></p>
+</div></div>
 </div></nav></header>`;
 }
 
@@ -463,7 +445,7 @@ const past = sortedEvents.filter((e) => !isFuture(e));
 <p class="hero-prayer__jumuah">Jumu'ah khutbah ${(site.jumuah || []).map((j) => esc(j.khutbah)).join(' &amp; ')} · <span data-hero-date></span></p>
 <p class="prayer-card__meta" data-hero-adhan hidden></p><p class="prayer-card__meta" data-hero-asof hidden></p>
 </div>
-<p class="hero-actions cluster"><a class="button button--donate" href="${url(r, 'donations')}">Donate</a> <a class="button button--glass" href="${url(r, 'prayer')}">Prayer times</a></p>
+<p class="hero-actions cluster"><a class="button button--glass" href="${url(r, 'prayer')}">Prayer times</a> <a class="button button--glass" href="${url(r, 'programs')}">Programs</a></p>
 </div></section>
 <section class="prayer-overlap"><div class="container"><div class="prayer-panel">
 ${heading('Prayer', "Today's prayer times")}${prayerTable()}

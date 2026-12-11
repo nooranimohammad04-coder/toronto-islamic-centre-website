@@ -358,3 +358,47 @@ in output. No VM screenshots — real-browser QA must confirm: 360px and
 position, watermark strength (solid silhouette at 5-7% may read
 stronger than the old thin stroke), day hero ink mark, homepage length,
 and desktop capsule/mega-menu (desktop still untested).
+
+## Exact top bar + QA fixes — Dec 10, 2026 (after c77a65e)
+
+QA: homepage half the scroll works, capsule works, but header cramped
+(tiny stacked logo), footer watermark camouflage, menu duplicated the
+capsule, Donate three times on the first screen. User then gave the exact
+spec, superseding the capsule choices: Prayer, Donate, Free Qur'an,
+Programs and Events in the top bar, About / Announcements / Volunteer in
+one dropdown category.
+
+- One bar everywhere, no hamburger, no mega-menus: the five named buttons
+  in the liquid-glass capsule at logo level (that order, Donate solid
+  lime, sliding liquid indicator now inside the capsule so it scrolls
+  and clips with its buttons), plus More, fixed at the right. More is a
+  glass dropdown: About, Announcements, Volunteer large first, then
+  Contact, Khutbahs and videos, Live stream, Search and the phone, so
+  nothing is lost. Touch/click everywhere, hover only where hover is
+  real, aria-expanded/haspopup/controls, chevron turns, springy open,
+  closes on outside tap, Escape (focus back), link click, focus leaving
+  or scrolling well away. Active states in capsule, on More itself when
+  a More page is current, and in the panel; detail pages light their
+  section.
+- Phone 360-443px: logo first and never tiny — 58px stacked lockup in a
+  68px header (was 48px and shrinking), More always visible, and the
+  capsule between them scrolls sideways with snap, a fade edge and an
+  end spacer so the fade never eats Events. No named button hidden at
+  any width, page cannot overflow, current button scrolled into view on
+  load without scrolling the page. Honest cost: on a phone only the
+  first buttons are in view at rest; the rest are one swipe inside the
+  capsule, which the fade signals.
+- Watermark: ONE large faint TIC mark, never tiled. Hero right edge,
+  clamp(380px,58vw,600px), 4.5% dark / 3.5% day, masked down behind the
+  headline; footer bottom right, clamp(340px,42vw,520px), 2.5% (half
+  the tiled strength). Shiny night stars untouched.
+- Hero Donate removed (capsule has it); quiet Prayer times + Programs
+  glass CTAs side by side, not stacked slabs.
+
+Verification: rebuild 48+404+20; npm test 20/20; checker 69 HTML, 2,204
+internal refs (mega-menu links gone), zero broken/unversioned/duplicate/
+missing/unlabelled; JS syntax clean; secret scan clean; no hamburger,
+mega-menu or mobile-sheet markup in output. No VM screenshots —
+real-browser QA must confirm: 360/443px logo size and capsule scroll,
+fade and snap, current-button reveal, More panel position and touch
+close behaviour, watermark recognisable but quiet, desktop bar.
