@@ -30,12 +30,10 @@
  * Jumu'ah, from the site data, rendered by the generator (one hidden item per jama'ah; no times
  *   are hardcoded here): <div data-jumuah-sitting data-order="1"
  *   data-khutbah="12:30 PM" data-iqamah="1:00 PM" hidden></div>
- * Monthly table (optional): <table data-monthly-iqamah><tbody></tbody></table>
- *   plus [data-monthly-iqamah-status]; rows are Date, Fajr, Dhuhr, Asr,
- *   Maghrib, Isha for the current Toronto month. Iqamah published -> iqamah
- *   rows; iqamah unpublished -> ADHAN rows (never an empty promised
- *   timetable while adhan exists), and the status line says which it is,
- *   once. Today's row gets .is-today.
+ * Monthly download (optional): [data-monthly-download] button plus
+ *   [data-monthly-download-status]. No monthly table on the page: the
+ *   button downloads a one-page PDF (iqamah if published, else adhan
+ *   labelled as adhan), and stays disabled if the source is down.
  * CSS expected in the site stylesheet: .is-next highlight, skeleton blocks.
  * Config: window.TIC_CONFIG.prayer {adhanUrl, iqamahBaseUrl}, injected by
  * the generator from src/config/site.config.json; safe public defaults below.
@@ -292,38 +290,99 @@
   function monthlyRows(days, today) {
     return monthlyData(days, today).map(function (r) { return r.cells; });
   }
-  /* Iqamah published -> iqamah rows. Unpublished -> the month's ADHAN rows,
-     labelled as adhan: a promised timetable is never left empty while the
-     adhan source is up. Only a dead/invalid adhan source empties it, and
-     then the status line says so. */
+  /* Monthly DOWNLOAD, never a table on the page (user, Dec 10 2026:
+     the entire monthly timetable "makes it look ugly"). Same pipeline,
+     same honesty as the old table: iqamah published -> iqamah rows;
+     unpublished -> the month's ADHAN rows, labelled adhan in the status
+     line AND inside the PDF. Nothing is invented; a dead/invalid source
+     leaves the button disabled with an honest sentence, no fake file.
+     The PDF is built by hand (one page, Helvetica, no dependency). */
+  function pdfText(v) { // PDF literal string, plain ASCII only
+    return String(v == null ? '' : v).replace(/—/g, '-').replace(/[’‘]/g, "'")
+      .replace(/[^\x20-\x7E]/g, '').replace(/([\\()])/g, '\\$1');
+  }
+  function monthlyPdf(rows, meta) {
+    var cols = [54, 168, 252, 336, 420, 500], y = 690, c = [];
+    var text = function (x, yy, size, bold, v, rgb) {
+      c.push((rgb || '0.08 0.09 0.06') + ' rg BT /' + (bold ? 'F2' : 'F1') + ' ' + size +
+        ' Tf ' + x + ' ' + yy + ' Td (' + pdfText(v) + ') Tj ET');
+    };
+    c.push('0.12 0.27 0.16 rg 0 716 612 76 re f');            // deep-green header
+    c.push('0.36 0.67 0.23 rg 0 712 612 4 re f');              // lime hairline
+    text(54, 758, 20, true, 'Toronto Islamic Centre', '0.97 0.95 0.92');
+    text(54, 736, 11, false, meta.title, '0.85 0.90 0.82');
+    text(54, 696, 9, false, meta.source, '0.35 0.38 0.32');
+    y = 672;
+    ['Date', 'Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'].forEach(function (h, i) {
+      text(cols[i], y, 9, true, h.toUpperCase(), '0.12 0.27 0.16');
+    });
+    c.push('0.12 0.27 0.16 RG 0.8 w 54 ' + (y - 6) + ' m 558 ' + (y - 6) + ' l S');
+    rows.forEach(function (r, n) {
+      y -= 17;
+      if (r.key === meta.today) c.push('0.89 0.94 0.86 rg 48 ' + (y - 4) + ' 516 16 re f');
+      else if (n % 2) c.push('0.97 0.96 0.93 rg 48 ' + (y - 4) + ' 516 16 re f');
+      r.cells.forEach(function (v, i) { text(cols[i], y, 10, i === 0 || r.key === meta.today, v); });
+    });
+    text(54, Math.max(36, y - 34), 8.5, false, meta.footer, '0.35 0.38 0.32');
+    var stream = c.join('\n');
+    var objs = [
+      '<< /Type /Catalog /Pages 2 0 R >>',
+      '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+      '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R ' +
+        '/Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> >>',
+      '<< /Length ' + stream.length + ' >>\nstream\n' + stream + '\nendstream',
+      '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+      '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>'];
+    var out = '%PDF-1.4\n', offsets = [];
+    objs.forEach(function (o, i) {
+      offsets.push(out.length);
+      out += (i + 1) + ' 0 obj\n' + o + '\nendobj\n';
+    });
+    var xref = out.length;
+    out += 'xref\n0 ' + (objs.length + 1) + '\n0000000000 65535 f \n' +
+      offsets.map(function (o) { return String(o).padStart(10, '0') + ' 00000 n \n'; }).join('') +
+      'trailer\n<< /Size ' + (objs.length + 1) + ' /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF\n';
+    return out;
+  }
+  var monthly = null; // {rows, iqamah} once data resolves; button stays off without it
   function renderMonthly() {
     if (state.status === 'loading') return; // static loading markup stands
     var iqamah = state.status === 'ok';
     var rows = iqamah ? monthlyData(state.iqamah, state.today)
       : state.status === 'adhan-only' ? monthlyData(state.adhan, state.today) : [];
-    $$('[data-monthly-iqamah]').forEach(function (wrap) {
-      var body = wrap.tagName === 'TBODY' ? wrap : wrap.querySelector('tbody');
-      if (body) {
-        body.textContent = '';
-        rows.forEach(function (r) {
-          var tr = document.createElement('tr');
-          if (r.key === state.today) tr.className = 'is-today';
-          r.cells.forEach(function (c, i) {
-            var td = document.createElement(i === 0 ? 'th' : 'td');
-            if (i === 0) td.setAttribute('scope', 'row');
-            td.textContent = c; tr.appendChild(td);
-          });
-          body.appendChild(tr);
-        });
-      }
-      wrap.hidden = !rows.length;
-    });
+    monthly = rows.length ? { rows: rows, iqamah: iqamah } : null;
     var msg = !rows.length ? 'Monthly prayer times could not be loaded — please check back.'
-      : iqamah ? 'Iqamah times for ' + monthName(state.today) + '.'
+      : iqamah ? 'Iqamah times for ' + monthName(state.today) + ', Toronto. One clean PDF page.'
       : 'Adhan times for ' + monthName(state.today) +
-        ' — this month’s iqamah times have not been published yet.';
-    $$('[data-monthly-iqamah-status]').forEach(function (e) {
-      e.textContent = msg; e.hidden = false; e.style.removeProperty('display');
+        ', Toronto — this month’s iqamah times have not been published yet.';
+    $$('[data-monthly-download-status]').forEach(function (e) { e.textContent = msg; });
+    $$('[data-monthly-download]').forEach(function (b) {
+      b.disabled = !monthly;
+      if (b.getAttribute('data-wired')) return;
+      b.setAttribute('data-wired', '1');
+      b.addEventListener('click', function () {
+        if (!monthly) return;
+        try {
+          var kind = monthly.iqamah ? 'Iqamah' : 'Adhan';
+          var pdf = monthlyPdf(monthly.rows, { today: state.today,
+            title: kind + ' times - ' + monthName(state.today) + ' - 817 Yonge St, Toronto',
+            source: monthly.iqamah
+              ? "Source: the centre's approved iqamah schedule" +
+                (state.approvedAt ? ', approved ' + String(state.approvedAt).slice(0, 10) : '') + '.'
+              : 'Source: calculated adhan (azan.quran.et, NorthAmerica, Toronto). Iqamah not published yet.',
+            footer: 'Toronto Islamic Centre - 817 Yonge St, Toronto - times can change; check the masjid display.' });
+          var a = document.createElement('a');
+          a.href = URL.createObjectURL(new Blob([pdf], { type: 'application/pdf' }));
+          a.download = 'TIC-prayer-times-' + state.today.slice(0, 7) + '-' + kind.toLowerCase() + '.pdf';
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+        } catch (e) {
+          console.warn('[TIC prayer] monthly PDF failed:', e);
+          $$('[data-monthly-download-status]').forEach(function (x) {
+            x.textContent = 'The PDF could not be made — please check back.';
+          });
+        }
+      });
     });
   }
 
@@ -331,7 +390,7 @@
     var today = state.today, ad = state.adhan[today];
     setText('[data-prayer-date],[data-hero-date]', longDate(today)); // known locally, never blank
     if (state.status === 'loading') { // skeletons stand, empty tables do not
-      show('[data-prayer-table],[data-monthly-iqamah]', false); return;
+      show('[data-prayer-table]', false); return;
     }
     hideLoading();
     renderMonthly();
@@ -455,7 +514,7 @@
   }
   window.TICPrayer._test = { validate: validate, classify: classify, fmt: fmt,
     parseTime: parseTime, zonedEpoch: zonedEpoch, dayKey: dayKey,
-    addDays: addDays, monthlyRows: monthlyRows, longDate: longDate };
+    addDays: addDays, monthlyRows: monthlyRows, monthlyPdf: monthlyPdf, longDate: longDate };
   window.TICPrayer.ready = document.readyState === 'loading'
     ? new Promise(function (res) { document.addEventListener('DOMContentLoaded', function () { res(start()); }); })
     : start();

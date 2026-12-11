@@ -33,14 +33,14 @@
   --serif:"Newsreader",Georgia,"Times New Roman",serif;
   --arabic:"Noto Naskh Arabic",serif; --quran:"Amiri Quran","Noto Naskh Arabic",serif;
   /* S25 Ultra edges (user's call, site-wide): mostly squared, small
-     tight precise corners, no pill rectangles anywhere. Chips 8,
-     inputs/small controls 10, buttons 12, nav capsule 15 with a 12
-     inner (15 minus its 3px padding: concentric), cards/media 14,
-     large glass panels 16. True circles stay circles: sun/moon,
+     tight precise corners, no pill rectangles anywhere. Chips 7,
+     inputs/small controls 8, buttons 10, nav capsule 12 with a 9
+     inner (12 minus its 3px padding: concentric), cards/media 10,
+     large glass panels 12. True circles stay circles: sun/moon,
      stars, dots, radios, round icon/play/step/social buttons. */
-  --radius-chip:8px; --radius-control:10px; --radius-button:12px;
-  --radius-nav:15px; --radius-nav-inner:12px;
-  --radius-card:14px; --radius-media:14px; --radius-glass:16px;
+  --radius-chip:7px; --radius-control:8px; --radius-button:10px;
+  --radius-nav:12px; --radius-nav-inner:9px;
+  --radius-card:10px; --radius-media:10px; --radius-glass:12px;
   --shadow-card:0 2px 10px rgba(15,42,25,.07),0 10px 28px rgba(15,42,25,.06);
   --ease-out:cubic-bezier(.2,0,0,1); --ease-enter:cubic-bezier(.16,1,.3,1);
   --ease-press:cubic-bezier(.4,0,1,1);
@@ -359,13 +359,18 @@ ul.fact-list{list-style:none;padding:0}
   inset 0 1px 0 rgba(255,255,255,1),inset 0 -1px 0 rgba(31,68,41,.08);
   left:auto;right:0;top:calc(100% + 10px);
   width:min(252px,calc(100vw - 16px));padding:7px;border-radius:var(--radius-glass);
-  transform-origin:top right;opacity:0;transform:translateY(-6px) scale(.97);
+  transform-origin:top right;opacity:0;visibility:hidden;pointer-events:none;
+  transform:translateY(-6px) scale(.97);
   transition:opacity 180ms var(--ease-out),
-  transform 320ms cubic-bezier(.22,1.18,.36,1)}
-.nav-more__panel.is-open{opacity:1;transform:none}
+  transform 320ms cubic-bezier(.22,1.18,.36,1),visibility 0s linear 200ms}
+/* REGRESSION GUARD: this selector MUST outrank the three-class opaque
+   base above. Plain .nav-more__panel.is-open (two classes) lost to it,
+   so aria-expanded flipped while opacity stayed 0 and no panel showed. */
+.navbar .nav-more .nav-more__panel.is-open{opacity:1;visibility:visible;
+  pointer-events:auto;transform:none;transition-delay:0s}
 .nav-more__main,.nav-more__rest{display:flex;flex-direction:column}
 .nav-more__panel .nav-more__link{display:flex;align-items:center;
-  padding:6px 12px;border-radius:9px;text-decoration:none; /* 16 - 7 padding */
+  padding:6px 12px;border-radius:5px;text-decoration:none; /* 12 - 7 padding */
   transition:background-color 150ms var(--ease-out),color 150ms var(--ease-out)}
 .nav-more__main .nav-more__link{min-height:44px;font-size:1rem;font-weight:600;
   letter-spacing:-.01em}
@@ -391,14 +396,16 @@ ul.fact-list{list-style:none;padding:0}
 .hero-sky__gradient--b{z-index:0;opacity:0}
 /* TIC mark watermark (user's call: logo shape, not the star lattice;
    the shiny night stars are the separate layer below). ONE crisp mark
-   in the empty top-right of the hero, whole and unmasked. Sized at
-   most 200 CSS px (400 at 2x, inside the 512px mark the spec lists;
-   300 CSS px upscaled past it on retina) and a touch stronger, so
-   the edges read sharp instead of feathered. Quiet, below content. */
+   in the empty top-right of the hero, whole and unmasked. The only
+   mark asset is a soft-edged PNG (no local or vector mark exists; the
+   SVG lockups carry the full wordmark), and live QA still saw a mushy
+   halo at 200px, so it is capped at 128 CSS px: downscaled, its alpha
+   fringe collapses under a pixel instead of smearing. No blur, mask,
+   drop-shadow or halo filter — brightness/invert only flatten colour. */
 .hero-sky__lattice{z-index:1;background-image:var(--tic-mark);
-  background-size:clamp(120px,18vw,200px) auto;background-repeat:no-repeat;
+  background-size:clamp(96px,12vw,128px) auto;background-repeat:no-repeat;
   background-position:right 22px top 24px;
-  filter:brightness(0) invert(1);opacity:.17}
+  filter:brightness(0) invert(1);opacity:.15}
 /* Stars fade to almost nothing behind the Basmala/headline/lead, so no
    star speckles a letterform; full starfield at the edges and corners. */
 .hero-sky__stars{z-index:1;opacity:0;transition:opacity 2000ms var(--ease-out);
@@ -818,10 +825,18 @@ a.card-media--video{display:block;text-decoration:none;
 .breadcrumbs a:hover{color:var(--cream-100);text-decoration:underline}
 .breadcrumbs [aria-current="page"]{color:var(--cream-100);font-weight:600}
 
+/* Monthly prayer download: one quiet card, never the whole table */
+.monthly-download{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;
+  gap:16px 28px;padding:22px 24px;background:var(--cream-50);color:var(--ink);
+  border:1px solid var(--ink-10);border-radius:var(--radius-card);box-shadow:var(--shadow-card)}
+.monthly-download h2{margin:2px 0 6px}
+.monthly-download__button{flex:none}
+.monthly-download__button svg{flex:none}
+
 /* ---------- Filter bar: light glass ---------- */
 .filter-bar{position:sticky;top:calc(var(--header-h) + 10px);z-index:40;
   display:flex;flex-wrap:wrap;align-items:center;gap:8px;
-  margin-bottom:28px;padding:6px;border-radius:var(--radius-glass); /* 16 = 10 chips + 6 */
+  margin-bottom:28px;padding:4px;border-radius:var(--radius-glass); /* 12 = 8 chips + 4 */
   background-color:var(--glass-light);background-image:var(--glass-sheen);
   -webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
   border:1px solid var(--glass-border-l);box-shadow:var(--glass-shadow)}
@@ -913,9 +928,9 @@ fieldset.field>legend+*{clear:both}
   background-color:var(--green-900);color:var(--cream-100);padding:60px 0 30px}
 .footer::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
   background-image:var(--tic-mark);
-  background-size:clamp(140px,20vw,220px) auto;background-repeat:no-repeat;
+  background-size:clamp(104px,12vw,128px) auto;background-repeat:no-repeat;
   background-position:right 22px top 26px;
-  filter:brightness(0) invert(1);opacity:.14}
+  filter:brightness(0) invert(1);opacity:.12}
 .footer>.container{position:relative;z-index:1}
 .footer__grid{display:grid;
   grid-template-columns:minmax(0,1.6fr) repeat(3,minmax(140px,.7fr));gap:40px}
@@ -1009,7 +1024,7 @@ section.display-page{min-height:100svh}
   border-color:var(--glass-border-d)}
 
 /* ---------- Responsive ---------- */
-/* The five buttons + More fit desktop easily; just tighten the top bar */
+/* The four buttons + More fit desktop easily; just tighten the top bar */
 @media (max-width:1150px){
   .navbar-content{gap:10px}
   .nav-link{padding-inline:11px;font-size:.875rem}
@@ -1018,7 +1033,7 @@ section.display-page{min-height:100svh}
 @media (max-width:991px){
   :root{--section:52px}
   /* Tablet: still one row, compacted to fit 768px with room to spare
-     (50px logo + five buttons + More), nothing scrolled or hidden. */
+     (50px logo + four buttons + More), nothing scrolled or hidden. */
   .navbar-content{width:calc(100% - 32px);gap:8px}
   .brand img.brand__logo,.brand__logo{height:50px;max-width:148px}
   .nav-link{padding:8px 9px;font-size:.8125rem;font-weight:600}
@@ -1038,7 +1053,7 @@ section.display-page{min-height:100svh}
   /* Phone: one integrated glass bar, two rows, utility strip gone (its
      countdown is in the hero and one tap away in Prayer). Row 1 is the
      48px stacked logo and More; row 2 is the capsule at full width with
-     ALL five buttons visible at once. No sideways scroll, no fade, no
+     ALL four buttons visible at once. No sideways scroll, no fade, no
      truncation at 360px or 443px: the buttons share the row by their
      labels, full "Free Qur'an" included (tighter type and padding
      below 420px, never a shortened label). Scrolling down shrinks
@@ -1056,8 +1071,8 @@ section.display-page{min-height:100svh}
   .nav-quick .nav-link{flex:1 1 auto;min-width:0;min-height:42px;
     padding:8px 5px;font-size:.8125rem;font-weight:600;letter-spacing:-.015em}
   /* Compact on scroll down (tic-nav.js, with hysteresis so it cannot
-     flap): logo and More shrink, capsule keeps 40px targets, about
-     113px becomes about 93px. Height/padding transitions only;
+     flap): logo shrinks, capsule keeps 38px targets, about 113px
+     becomes about 88px. Height/padding transitions only;
      reduced motion turns them off globally above. */
   .navbar-content{transition:padding 260ms var(--ease-out),row-gap 260ms var(--ease-out)}
   .brand img.brand__logo,.brand__logo{transition:height 260ms var(--ease-out)}
@@ -1065,11 +1080,11 @@ section.display-page{min-height:100svh}
     transform 180ms var(--ease-out),color 150ms var(--ease-out)}
   .nav-quick .nav-link{transition:min-height 260ms var(--ease-out),
     color 220ms var(--ease-out),transform 180ms var(--ease-out)}
-  .navbar.is-compact .navbar-content{padding:3px 0 4px;row-gap:2px}
-  .navbar.is-compact .brand img.brand__logo,.navbar.is-compact .brand__logo{height:32px}
+  .navbar.is-compact .navbar-content{padding:2px 0 3px;row-gap:1px}
+  .navbar.is-compact .brand img.brand__logo,.navbar.is-compact .brand__logo{height:30px}
   .navbar.is-compact .brand{min-height:36px}
   .navbar.is-compact .nav-more__button{min-height:36px;padding:5px 13px}
-  .navbar.is-compact .nav-quick .nav-link{min-height:40px}
+  .navbar.is-compact .nav-quick .nav-link{min-height:38px}
   .section--home{padding:32px 0}
   .home-program{gap:14px;padding:10px 12px 10px 10px}
   .home-program__media{width:88px;height:88px}
@@ -1106,7 +1121,7 @@ section.display-page{min-height:100svh}
     -webkit-backdrop-filter:var(--glass-blur-chrome);backdrop-filter:var(--glass-blur-chrome);
     border:1px solid var(--glass-border-l);box-shadow:var(--glass-shadow)}
   .sticky-bar a{flex:1 1 0;display:inline-flex;align-items:center;justify-content:center;
-    gap:5px;min-height:44px;padding:7px 6px;border-radius:11px;
+    gap:5px;min-height:44px;padding:7px 6px;border-radius:7px; /* 12 - 5 */
     color:var(--ink);font-size:.875rem;font-weight:600;text-decoration:none;
     white-space:nowrap}
   .sticky-bar a svg{width:18px;height:18px;flex:none}
@@ -1122,12 +1137,12 @@ section.display-page{min-height:100svh}
   .nav-quick .nav-link{font-size:.875rem}
 }
 @media (max-width:419px){
-  /* 360-419px: full "Free Qur'an" stays. 12.5px semibold, 3px pill
-     padding, no gaps: the five labels are about 21em (about 263px),
-     plus dot, padding and capsule about 305px inside a 344px row at
-     360px, so the flex shares real spare room instead of squeezing. */
+  /* 360-419px: full "Free Qur'an" and "Programs & Events" stay.
+     12.5px semibold, 3px padding, no gaps: the four labels run about
+     265px, plus dot, padding and capsule about 305px inside a 348px
+     row at 360px, so the flex shares spare room instead of squeezing. */
   .navbar-content{width:calc(100% - 12px)}
-  .nav-quick{gap:0;padding:2px;--radius-nav-inner:13px} /* 15 - 2 */
+  .nav-quick{gap:0;padding:2px;--radius-nav-inner:10px} /* 12 - 2 */
   .nav-quick .nav-link{padding-inline:3px;font-size:.78125rem;letter-spacing:-.02em}
   .nav-donate{gap:4px}
 }
@@ -1679,6 +1694,9 @@ html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .section--deep .
 html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .loan-inner .stat__label{
   color:var(--green-300)}
 
+html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .monthly-download{
+  background:var(--t-surface);border-color:var(--t-line);color:var(--t-text)}
+
 /* Dark filters: active chip is lime with ink, unmistakable */
 html:is([data-theme=night],[data-theme=dawn],[data-theme=dusk]) .filter-chip{
   background:var(--t-surface-2);border-color:var(--t-line-strong);color:var(--t-text)}
@@ -1908,7 +1926,7 @@ html[data-theme=day] .breadcrumbs [aria-current="page"]{color:var(--ink)}
 html[data-theme=day] .hero-sky{background:#a9d6e8;color:var(--ink)}
 html[data-theme=day] .hero-sky__gradient--a{
   background:linear-gradient(180deg,#a9d6e8 0%,#d3ecf2 52%,#f8ecd0 100%)}
-html[data-theme=day] .hero-sky__lattice{filter:brightness(0);opacity:.12}
+html[data-theme=day] .hero-sky__lattice{filter:brightness(0);opacity:.10}
 html[data-theme=day] .hero-sky__stars{opacity:0}
 html[data-theme=day] .hero-sky__sun{
   box-shadow:0 0 22px 7px rgba(247,220,143,.62),0 0 70px 24px rgba(247,220,143,.30)}

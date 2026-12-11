@@ -536,3 +536,49 @@ JS syntax clean; secret scan clean; generated radius audit clean.
 Real-browser QA must confirm: dropdown fully opaque day/night,
 header compacts past 160px and restores at top, watermark sharp,
 S25 edges satisfying not boxy, indicator nesting, desktop.
+
+## Dropdown regression, one feed, prayer PDF — Dec 10, 2026 (after 2aaa185)
+
+- More dropdown HARD FAIL root cause: pure CSS specificity. The opaque
+  base `.navbar .nav-more .nav-more__panel` (three classes, opacity 0)
+  outranked `.nav-more__panel.is-open` (two classes, opacity 1), so JS
+  flipped aria-expanded and added is-open while opacity stayed 0.
+  Not clipping, z-index or JS. Open rule is now
+  `.navbar .nav-more .nav-more__panel.is-open` (four classes) with
+  opacity 1 / visibility visible / pointer-events auto; base gains
+  visibility hidden + pointer-events none with delayed visibility on
+  close; JS uses a guarded double rAF. A generated-CSS cascade test
+  now proves the open state wins opacity/visibility/pointer-events.
+- Corners tightened again: chips 7, controls/inputs 8, buttons 10,
+  nav 12 with 9 inner (10 under 420px where padding is 2), cards/
+  images/forms 10, large glass panels 12 maximum. Concentric: dropdown
+  rows 5, filter 12 = 8 + 4, sticky 12/7, favicon rx 6. True circles
+  kept. Header compacts a little more (about 88px, 38px targets).
+- Watermark: no local logo and no vector mark exist (SVG lockups carry
+  the full wordmark); the only mark is a soft-edged PNG. Capped at
+  128 CSS px hero and footer, slightly quieter, no blur/mask/shadow,
+  so its alpha fringe collapses instead of smearing. QA must confirm.
+- Programs & Events is ONE (user: "Programs and event is one", "Not
+  separate"): capsule is Prayer, Donate, Free Qur'an, Programs &
+  Events. No tabs, no sections — one feed, upcoming events first when
+  real, then all 24 programs, past events last, Program/Event label
+  on every card, one All/Classes/Weekly/Services/Community filter.
+  /programs/ and /events/ ship the same page; details unchanged;
+  the nav item lights for both sections and their details. Footer,
+  hero and 404 labels merged; Explore Events tile lands on the feed.
+- Prayer: monthly table removed from the page. One "Download monthly
+  timetable" button makes a real one-page PDF in the browser, no
+  dependency, from the same pipeline and fields as the old table
+  (Date, Fajr, Dhuhr, Asr, Maghrib, Isha): iqamah only if published
+  and approved, otherwise adhan labelled adhan in the status line and
+  the PDF, with month, Toronto, source and today highlighted. Button
+  disabled while loading and on source failure, honest status, no
+  fake file. PDF unit-tested (31 rows, exact xref) and a sample
+  verified with pdfinfo/pdftotext: 1 page, letter.
+
+Verification: rebuild 48+404+20; npm test 22/22; checker 69 HTML,
+2,184 refs, zero broken/unversioned/duplicate/missing/unlabelled;
+JS syntax clean; secret scan clean; generated radius audit clean.
+Real-browser QA must confirm: More panel actually appears top/
+scrolled/day/night, 360px four-label fit, unified feed, PDF download
+on a phone, watermark sharpness, desktop.

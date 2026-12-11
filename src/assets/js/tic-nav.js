@@ -1,12 +1,12 @@
 /*
  * TIC navigation — state only. Exact top bar: Prayer, Donate, Free
- * Qur'an, Programs and Events in one liquid-glass capsule at logo level,
+ * Qur'an, Programs & Events as one item in the liquid-glass capsule at logo level,
  * plus More, the one dropdown (About / Announcements / Volunteer first,
  * the rest below). No hamburger, no mega-menus, no links built at
  * runtime: markup is static from the generator, site.css owns design.
  *
  * On phones the bar is two rows (logo + More, then the full capsule),
- * so all five buttons are visible at once: nothing scrolls sideways,
+ * so all four buttons are visible at once: nothing scrolls sideways,
  * nothing is truncated. The liquid indicator lives inside the capsule.
  *
  * More works by touch and click everywhere, opens on hover only where
@@ -56,7 +56,7 @@
     }, { passive: true });
     window.addEventListener('resize', onScroll);
 
-    /* ---- Liquid indicator inside the capsule. All five buttons are
+    /* ---- Liquid indicator inside the capsule. All four buttons are
        pills, Donate included (one small lime dot, never a solid fill, so
        the filled green indicator can only mean current/hovered). No
        active pill (home, More pages) = hidden until hover/focus.
@@ -112,7 +112,11 @@
       if (on) {
         openedAt = window.scrollY;
         panel.hidden = false;
-        requestAnimationFrame(function () { panel.classList.add('is-open'); });
+        /* Two frames: hidden removal must paint before is-open, or the
+           transition can be skipped; guard against a fast re-close. */
+        requestAnimationFrame(function () {
+          requestAnimationFrame(function () { if (open) panel.classList.add('is-open'); });
+        });
       } else {
         panel.classList.remove('is-open');
         hideTimer = setTimeout(function () { if (!open) panel.hidden = true; },

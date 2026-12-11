@@ -43,3 +43,26 @@ test('every local CSS/JS + search index URL in docs/ carries its own content has
   assert.ok(assets > 400, 'expected CSS+JS on every real page, saw ' + assets);
   assert.equal(indexes, 1); // the search form
 });
+
+test('More dropdown open state outranks its opaque base in generated CSS', () => {
+  const css = readFileSync(join(DOCS, 'assets/css/site.css'), 'utf8')
+    .replace(/\/\*[\s\S]*?\*\//g, '');
+  // Enough cascade for this regression: every simple rule that can set
+  // opacity/visibility on the panel, ranked by (ids, classes/attrs, order).
+  const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+    .map((m, order) => ({ sel: m[1].trim(), body: m[2], order }))
+    .filter((r) => r.sel.includes('.nav-more__panel') && !r.sel.includes('__link') && !r.sel.includes('__phone'));
+  const spec = (sel) => [(sel.match(/#/g) || []).length,
+    (sel.match(/\.[\w-]+|\[[^\]]+\]|:(?!:)[\w-]+/g) || []).length];
+  const winner = (prop, open) => rules
+    .filter((r) => new RegExp('(^|;)\\s*' + prop + ':').test(r.body))
+    .filter((r) => open || !r.sel.includes('.is-open'))
+    .sort((a, b) => spec(a.sel)[0] - spec(b.sel)[0] || spec(a.sel)[1] - spec(b.sel)[1] || a.order - b.order)
+    .at(-1);
+  const value = (r, prop) => r.body.match(new RegExp('(?:^|;)\\s*' + prop + ':([^;]+)'))[1].trim();
+  assert.equal(value(winner('opacity', false), 'opacity'), '0');
+  assert.equal(value(winner('opacity', true), 'opacity'), '1',
+    'open panel must win opacity, not the opaque base');
+  assert.equal(value(winner('visibility', true), 'visibility'), 'visible');
+  assert.equal(value(winner('pointer-events', true), 'pointer-events'), 'auto');
+});

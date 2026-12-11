@@ -54,3 +54,18 @@ test('parseTime accepts 12h and 24h in Toronto time', () => {
   assert.equal(T.parseTime('18:07', day), at(18, 7));
   assert.equal(T.parseTime('nonsense', day), null);
 });
+test('monthly PDF: real one-page PDF, 31 rows, exact xref, no invented fields', () => {
+  const rows = Array.from({ length: 31 }, (_, i) => ({ key: '2026-12-' + String(i + 1).padStart(2, '0'),
+    cells: ['Thu, Dec ' + (i + 1), '6:07 a.m.', '12:15 p.m.', '2:30 p.m.', '4:44 p.m.', i ? '6:07 p.m.' : '—'] }));
+  const pdf = T.monthlyPdf(rows, { today: day, title: 'Adhan times - December 2026 - 817 Yonge St, Toronto',
+    source: 'Source: calculated adhan (azan.quran.et, NorthAmerica, Toronto). Iqamah not published yet.',
+    footer: 'Toronto Islamic Centre' });
+  assert.ok(pdf.startsWith('%PDF-1.4\n') && pdf.endsWith('%%EOF\n'));
+  assert.ok(/^[\x00-\x7F]*$/.test(pdf), 'ASCII only, so string offsets are byte offsets');
+  assert.match(pdf, /\/Count 1/); assert.match(pdf, /Adhan times/); assert.match(pdf, /Iqamah not published/);
+  assert.equal((pdf.match(/Thu, Dec /g) || []).length, 31);
+  const xref = Number(pdf.match(/startxref\n(\d+)/)[1]);
+  assert.equal(pdf.slice(xref, xref + 4), 'xref');
+  for (const [, off] of pdf.slice(xref).matchAll(/^(\d{10}) 00000 n/gm))
+    assert.match(pdf.slice(Number(off)), /^\d 0 obj\n/);
+});

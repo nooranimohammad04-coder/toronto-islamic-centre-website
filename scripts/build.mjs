@@ -128,19 +128,20 @@ const jumuahHooks = () => (site.jumuah || []).map((j) =>
 /* Active nav state from the route itself: exact page, or the section a
    detail page belongs to (programs/x lights Programs). */
 const navState = (route, target) => {
-  const r = cleanRoute(route), t = cleanRoute(target);
-  if (r === t) return ' is-current" aria-current="page';
-  return t && r.startsWith(t + '/') ? ' is-current" aria-current="true' : '';
+  const r = cleanRoute(route);
+  const ts = (Array.isArray(target) ? target : [target]).map(cleanRoute);
+  if (ts.includes(r)) return ' is-current" aria-current="page';
+  return ts.some((t) => t && r.startsWith(t + '/')) ? ' is-current" aria-current="true' : '';
 };
 const navPill = (route, target, label, cls = '', attrs = '') =>
-  `<a class="nav-link${cls}${navState(route, target)}" data-nav-pill${attrs} href="${url(route, target)}">${label}</a>`;
+  `<a class="nav-link${cls}${navState(route, target)}" data-nav-pill${attrs} href="${url(route, Array.isArray(target) ? target[0] : target)}">${label}</a>`;
 
 /* Exact top bar (user, Dec 10 2026): Prayer, Donate, Free Qur'an,
-   Programs and Events as buttons at logo level, plus ONE dropdown
+   and Programs & Events as ONE button at logo level, plus ONE dropdown
    category, More, holding About / Announcements / Volunteer first and
    the rest below so nothing is lost. No hamburger, no mega-menus.
    On phones the bar is two honest rows (logo + More, then the full
-   capsule): all five buttons visible at once, never scrolled or cut. */
+   capsule): all four buttons visible at once, never scrolled or cut. */
 const MORE_ROUTES = ['about','announcements','volunteer','contact','khutbahs','live-stream','search'];
 const moreLink = (route, target, label, cls = '') =>
   `<a class="nav-more__link${cls}${navState(route, target)}" href="${url(route, target)}">${label}</a>`;
@@ -155,7 +156,7 @@ function header(route) {
 </div></div>
 <nav class="navbar" aria-label="Primary"><div class="navbar-content container">
 <a class="brand" href="${url(route)}" aria-label="${esc(site.name)} — home"><img class="brand__logo brand__logo--colour" src="${ASSETS.logo}" alt="${esc(site.name)}" width="220" height="48"><img class="brand__logo brand__logo--white" src="${ASSETS.logoWhite}" alt="" aria-hidden="true" width="220" height="48"></a>
-<div class="nav-quick" data-nav-capsule role="group" aria-label="Main pages"><span class="nav-liquid" data-nav-liquid aria-hidden="true"></span>${navPill(route, 'prayer', 'Prayer')}${navPill(route, 'donations', 'Donate', ' nav-donate')}${navPill(route, 'order-free-quran', "Free Qur'an")}${navPill(route, 'programs', 'Programs')}${navPill(route, 'events', 'Events')}</div>
+<div class="nav-quick" data-nav-capsule role="group" aria-label="Main pages"><span class="nav-liquid" data-nav-liquid aria-hidden="true"></span>${navPill(route, 'prayer', 'Prayer')}${navPill(route, 'donations', 'Donate', ' nav-donate')}${navPill(route, 'order-free-quran', "Free Qur'an")}${navPill(route, ['programs','events'], 'Programs &amp; Events')}</div>
 <div class="nav-more" data-nav-more>
 <button class="nav-more__button${moreCurrent ? ' is-current' : ''}" type="button" data-nav-more-button aria-expanded="false" aria-haspopup="true" aria-controls="nav-more-panel">More<span class="nav-more__chevron" aria-hidden="true"></span></button>
 <div class="nav-panel nav-more__panel" id="nav-more-panel" data-nav-more-panel hidden>
@@ -193,8 +194,7 @@ function footer(route, { bulletin = true } = {}) {
 <p>${esc(site.address.full)}<br>Office: ${esc(site.officeHours)}<br><a href="${esc(site.phoneHref)}">${esc(site.phoneDisplay)}</a><br><a href="mailto:${esc(site.email)}">${esc(site.email)}</a></p>
 <p class="cluster"><a class="button button--donate" href="${url(route, 'donations')}">Donate</a> <a class="button button--secondary" href="${url(route, 'volunteer')}">Volunteer</a></p></div>
 <nav aria-label="Take part"><p class="footer__heading">Take part</p><ul class="footer__links">
-<li><a href="${url(route, 'prayer')}">Prayer times</a></li><li><a href="${url(route, 'programs')}">Programs</a></li>
-<li><a href="${url(route, 'events')}">Events</a></li><li><a href="${url(route, 'volunteer')}">Volunteer</a></li>
+<li><a href="${url(route, 'prayer')}">Prayer times</a></li><li><a href="${url(route, 'programs')}">Programs &amp; Events</a></li><li><a href="${url(route, 'volunteer')}">Volunteer</a></li>
 <li><a href="${url(route, 'live-stream')}">Live stream</a></li><li><a href="${url(route, 'khutbahs')}">Khutbahs and videos</a></li>
 <li><a href="${url(route, 'display')}">Masjid Display</a></li></ul></nav>
 <nav aria-label="About"><p class="footer__heading">About</p><ul class="footer__links">
@@ -305,7 +305,7 @@ ${has(j.description) ? `<p class="card__body">${esc(pub(j.description))}</p>` : 
 const programCard = (route, p, opts={}) => `<article class="card program-card" data-filter-item="${esc(slugify(p.group))}" data-filter-category="${esc(slugify(p.group))}">
 <a class="card-media-link" href="${url(route, 'programs/' + p.slug)}" tabindex="-1" aria-hidden="true">${programMedia(p, '', opts)}</a>
 <div class="card__body-wrap">
-${has(p.days) || has(p.label) ? `<p><span class="card__pill">${esc(pub(p.days || p.label))}</span></p>` : ''}
+${has(p.days) || has(p.label) ? `<p><span class="card__pill">Program · ${esc(pub(p.days || p.label))}</span></p>` : '<p><span class="card__pill">Program</span></p>'}
 <h3 class="card__title"><a href="${url(route, 'programs/' + p.slug)}">${esc(p.name)}</a></h3>
 ${has(p.details) ? `<p class="card__meta">${esc(pub(p.details))}</p>` : ''}
 ${has(p.description) ? `<p class="card__body">${esc(pub(p.description))}</p>` : ''}
@@ -323,7 +323,7 @@ ${chip}</div>`;
   return `<article class="card event-card" data-filter-item="${esc(slugify(e.kind))}" data-filter-category="${esc(slugify(e.kind))}" data-date="${esc(d)}">
 ${media}
 <div class="card__body-wrap">
-<p><span class="card__pill">${esc(e.kind || 'Event')}${isFuture(e) ? '' : ' · Past'}</span></p>
+<p><span class="card__pill">Event${e.kind ? ' · ' + esc(e.kind) : ''}${isFuture(e) ? '' : ' · Past'}</span></p>
 <h3 class="card__title"><a href="${url(route, 'events/' + e.slug)}">${esc(e.name)}</a></h3>
 <p class="card__meta"><time datetime="${esc(d)}">${esc(fmtDate(e.date))}</time>${has(e.time) ? ' · ' + esc(pub(e.time)) : ''}${has(e.location) ? '<br>' + esc(pub(e.location)) : ''}</p>
 ${has(e.summary) ? `<p class="card__body">${esc(pub(e.summary))}</p>` : ''}
@@ -445,12 +445,12 @@ const past = sortedEvents.filter((e) => !isFuture(e));
 <p class="hero-prayer__jumuah">Jumu'ah khutbah ${(site.jumuah || []).map((j) => esc(j.khutbah)).join(' &amp; ')} · <span data-hero-date></span></p>
 <p class="prayer-card__meta" data-hero-adhan hidden></p><p class="prayer-card__meta" data-hero-asof hidden></p>
 </div>
-<p class="hero-actions cluster"><a class="button button--glass" href="${url(r, 'prayer')}">Prayer times</a> <a class="button button--glass" href="${url(r, 'programs')}">Programs</a></p>
+<p class="hero-actions cluster"><a class="button button--glass" href="${url(r, 'prayer')}">Prayer times</a> <a class="button button--glass" href="${url(r, 'programs')}">Programs &amp; Events</a></p>
 </div></section>
 <section class="prayer-overlap"><div class="container"><div class="prayer-panel">
 ${heading('Prayer', "Today's prayer times")}${prayerTable()}
 <div class="jumuah-band"><strong>Jumu'ah, every Friday</strong>${(site.jumuah||[]).map((j)=>`<span>${esc(j.name)}: khutbah ${esc(j.khutbah)} · iqamah ${esc(j.iqamah)}</span>`).join('')}</div>
-<p class="card__cta"><a class="button button--card" href="${url(r, 'prayer')}">Full prayer timetable</a></p>
+<p class="card__cta"><a class="button button--card" href="${url(r, 'prayer')}">Prayer times</a></p>
 </div></div></section>
 ${section(`${heading('Programs', 'Programs this season')}<div class="home-programs">${featured.map((p) => homeProgram(r, p)).join('')}</div><p class="home-more"><a class="button button--card" href="${url(r, 'programs')}">All programs</a></p>`, 'section--home')}
 <section class="section section--deep section--loan-strip"><div class="container">${loanStrip(r)}</div></section>
@@ -467,18 +467,29 @@ ${exploreTile(r, 'about', 'About', 'The centre and its story')}
     { type: 'Home' });
 }
 
-/* ---- Programs ---- */
+/* ---- Programs & Events: ONE unified feed ----
+   User corrections Dec 10 2026: "Programs and event is one", then
+   "Not separate". No tabs, no sections: upcoming events first (when
+   real ones exist), then every program, past events last, each card
+   labelled Program or Event. One filter row over the whole feed.
+   /programs/ and /events/ ship this same page; details unchanged. */
+function combinedPage(r) {
+  const cats = [...new Set([...programs.map((p) => p.group),
+    ...events.map((e) => e.kind && e.kind[0].toUpperCase() + e.kind.slice(1))].filter(Boolean))];
+  const feed = [...upcoming.map((e) => eventCard(r, e)),
+    ...programs.map((p) => programCard(r, p)),
+    ...past.map((e) => eventCard(r, e))];
+  addPage(r, 'Programs & Events | Toronto Islamic Centre',
+    'Weekly circles, Qur\'an classes for every age, open houses and community events at the Toronto Islamic Centre.',
+    pageHero(r, 'Programs & Events', 'What is on at the centre', 'Weekly circles and classes for every age, plus open houses, halaqas and planning nights — all in one place.', [{ label: 'Programs & Events' }])
+    + section(`<div data-filter-group="category">${filterBar(cats, 'category')}
+<div class="card-grid card-grid--3">${feed.join('\n')}</div>
+<p class="empty-state" data-filter-empty hidden>Nothing in this group yet.</p></div>
+<hr class="divider"><p><span data-prayer-loading>Loading prayer times…</span> <span data-hero-next-name></span> <span data-hero-next-time></span> · <a class="text-link" href="${url(r, 'prayer')}">Prayer times</a></p>`),
+    { type: 'Programs & Events' });
+}
 {
-  const r = 'programs';
-  const groups = [...new Set(programs.map((p) => p.group).filter(Boolean))];
-  addPage(r, 'Programs | Toronto Islamic Centre', 'Weekly circles, Qur\'an classes for every age, and family services at the Toronto Islamic Centre.',
-    pageHero(r, 'Programs', 'Everything running this season', 'Weekly circles, classes for every age, and the services families ask for most. Times and registration details are on each program page.', [{ label: 'Programs' }])
-    + section(`<div data-filter-group="group">${filterBar(groups, 'group')}
-<div class="card-grid card-grid--3">${programs.map((p) => programCard(r, p)).join('\n')}</div>
-<p class="empty-state" data-filter-empty hidden>No programs in this group.</p></div>
-<hr class="divider"><p><span data-prayer-loading>Loading prayer times…</span> <span data-hero-next-name></span> <span data-hero-next-time></span> · <a class="text-link" href="${url(r, 'prayer')}">Full prayer timetable</a></p>`),
-    { type: 'Programs' });
-
+  combinedPage('programs');
   for (const p of programs) {
     const d = 'programs/' + p.slug;
     const facts = [['Teacher', has(p.teacher)], ['Days', has(p.days)], ['Times', has(p.times)], ['Who it is for', has(p.label) && pub(p.label) !== pub(p.days) ? has(p.label) : '']].filter(([, v]) => v);
@@ -523,19 +534,7 @@ ${check('Newsletter', 'Send me the weekly bulletin')}
 ${honeypot()}<button class="button button--primary" type="submit">Register</button>${formStatus()}</form>`;
 }
 {
-  const r = 'events';
-  const kinds = ['community', 'youth', 'fundraising', 'interfaith'];
-  addPage(r, 'Events | Toronto Islamic Centre', 'Open houses, halaqas, iftars and planning nights at the Toronto Islamic Centre.',
-    pageHero(r, 'Events', 'What is on at the centre', 'Open houses, halaqas, iftars and planning nights. Everyone is welcome unless a listing says otherwise.', [{ label: 'Events' }])
-    + section(`<div data-filter-group="kind">${filterBar(kinds, 'kind')}
-<h2>Upcoming</h2>
-${upcoming.length ? `<div class="card-grid card-grid--3">${upcoming.map((e) => eventCard(r, e)).join('')}</div>`
-      : `<div class="notice"><p><strong>The weekly rhythm continues:</strong> five daily prayers, Jumu'ah every Friday, Qur'an circle daily after Fajr, Youth Night Fridays and classes all week.</p><p><a class="button button--card" href="${url(r,'programs')}">See weekly programs</a></p></div>`}
-<h2>Past events</h2>
-${past.length ? `<div class="card-grid card-grid--3">${past.map((e) => eventCard(r, e)).join('')}</div>` : '<p class="empty-state">No past events are archived yet.</p>'}
-<p class="empty-state" data-filter-empty hidden>No events of this kind.</p></div>`),
-    { type: 'Events' });
-
+  combinedPage('events');
   for (const e of events) {
     const d = 'events/' + e.slug;
     const facts = [['Date', fmtDate(e.date)], ['Time', has(e.time)], ['Location', has(e.location)], ['Kind', has(e.kind)],
@@ -633,11 +632,9 @@ ${photoFrame(ASSETS.masjid, '817 Yonge Street, bought outright in 2019', '817 Yo
     pageHero(r, 'Prayer', 'Prayer times today', 'Adhan and iqamah at 817 Yonge Street, updated daily.', [{ label: 'Prayer times' }])
     + section(prayerTable())
     + section(`${heading('Jumu\'ah', "Jumu'ah, every Friday")}${jumuahBlock()}`, 'section--cream')
-    + section(`${heading('This month', 'Monthly prayer times')}
-<p class="muted" data-monthly-iqamah-status>Loading this month's prayer times…</p>
-<div class="table-wrap"><table class="prayer-table" data-monthly-iqamah>
-<thead><tr><th scope="col">Date</th><th scope="col">Fajr</th><th scope="col">Dhuhr</th><th scope="col">Asr</th><th scope="col">Maghrib</th><th scope="col">Isha</th></tr></thead>
-<tbody></tbody></table></div>`)
+    + section(`<div class="monthly-download"><div><p class="eyebrow">This month</p><h2>The whole month, one page</h2>
+<p class="muted" data-monthly-download-status role="status" aria-live="polite">Loading this month's prayer times…</p></div>
+<button class="button button--primary monthly-download__button" type="button" data-monthly-download disabled><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 21h16"/></svg>Download monthly timetable</button></div>`)
     + section(`<div class="container--narrow"><h2>Email me when prayer times change</h2>
 <form class="form" data-tic-form="prayer-notification" data-contact-email="${esc(site.email)}" data-contact-phone="${esc(site.phoneDisplay)}" novalidate>
 ${field('prayer-notify-email', 'Email address', input('prayer-notify-email', 'Email', 'email', 'required autocomplete="email"'))}
@@ -821,7 +818,7 @@ ${field('search-query', 'Search', input('search-query', 'q', 'search', 'autocomp
 addPage('', 'Page not found | Toronto Islamic Centre', 'The page you are looking for has moved or no longer exists.',
   section(`<div class="container--narrow prose stack"><p class="eyebrow">404</p><h1>This page is not here</h1>
 <p class="lead">The page you are looking for has moved or no longer exists. The masjid is still at ${esc(site.address.street)}.</p>
-<p class="cluster"><a class="button button--primary" href="${url('')}">Home</a> <a class="button button--secondary" href="${url('', 'programs')}">Programs</a> <a class="button button--ghost" href="${url('', 'contact')}">Contact us</a></p></div>`),
+<p class="cluster"><a class="button button--primary" href="${url('')}">Home</a> <a class="button button--secondary" href="${url('', 'programs')}">Programs &amp; Events</a> <a class="button button--ghost" href="${url('', 'contact')}">Contact us</a></p></div>`),
   { file: join(OUT, '404.html'), notFound: true, exclude: true });
 
 /* ---- Redirect stubs (never overwrite a real page) ---- */
@@ -855,7 +852,7 @@ if (existsSync(extraAssets)) cpSync(extraAssets, join(OUT, 'assets/images'), { r
 
 // Simple geometric mark generated for the preview — not the centre's logo.
 writeFileSync(join(OUT, 'favicon.svg'),
-`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="8" fill="#1f4429"/><path d="M32 10c7 8 12 12 12 21v23H20V31c0-9 5-13 12-21z" fill="none" stroke="#e4f0dc" stroke-width="3"/><circle cx="32" cy="8" r="2.5" fill="#5cab3b"/></svg>\n`);
+`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="6" fill="#1f4429"/><path d="M32 10c7 8 12 12 12 21v23H20V31c0-9 5-13 12-21z" fill="none" stroke="#e4f0dc" stroke-width="3"/><circle cx="32" cy="8" r="2.5" fill="#5cab3b"/></svg>\n`);
 
 writeFileSync(join(OUT, 'robots.txt'), LAUNCH
   ? `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}/sitemap.xml\n`
