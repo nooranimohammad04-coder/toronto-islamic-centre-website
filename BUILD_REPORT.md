@@ -265,3 +265,32 @@ missing/unlabelled; secret scan clean. Note: HTML itself can still be
 cached briefly by GitHub Pages/browsers, but new HTML can never again
 pair with stale CSS/JS. Real-browser re-QA after deploy should now see
 the polish; desktop still untested.
+
+## Logo correction — Dec 10, 2026 (user's call)
+
+The user loves the official stacked lockup (maple/star mark left,
+Toronto / Islamic / Centre on three lines), not the custom one-line
+night wordmark added in the polish pass.
+
+- Day / default header: official colour stacked lockup
+  (`logo-horizontal-colorful.svg`), enlarged so the three lines read
+  intentionally instead of cramped: 52px tall desktop, 46px in the
+  tight 992–1150px nav, 48px mobile.
+- Night / dawn / dusk header: custom colour-mark + one-line cream
+  wordmark removed entirely; the same official lockup all-white
+  (`logo-horizontal-white.svg`) instead. Footer/display were already white.
+- One shared `.brand__logo` box, so both themes have identical dimensions
+  and the logo always sits inside `--header-h` (72px desktop, 64px
+  mobile) — header height cannot change with theme. Max widths
+  200/170/180px keep the tight desktop nav and a 360px phone
+  (logo + 44px toggle inside 16px gutters) uncrowded.
+- Dead custom-lockup CSS/markup deleted (`.brand__logo--dark`,
+  `.brand__mark*`, `.brand__text`); the standalone mark asset stays where
+  it is really used (favicon, branded program artwork).
+
+Verification: rebuild 48+404+20; npm test 20/20; checker 69 HTML, 3,752
+internal refs, zero broken/unversioned/duplicate/missing/unlabelled;
+secret scan clean; zero references to the removed lockup classes in
+src/scripts/docs. No VM screenshots — real-browser QA should confirm the
+stacked lines' legibility at 48px on a phone and the white lockup at
+night. Desktop still untested.
